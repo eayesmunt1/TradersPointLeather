@@ -67,7 +67,8 @@ const PLAN = {
   "cygnet-newbury-balmoral-sunflower": { section: "ready", stock: 1, desc: "cygnetNewbury", meta: { one_of_a_kind: "true" } },
   "cygnus-shell-cordovan-inverse-marbled": { section: "ready", stock: 1, meta: { one_of_a_kind: "true", monogram: "true", type: "wallet" } },
   // Made to Order: one pre-built page each
-  "cygnet-horween-cavalier-mto": { section: "made", desc: "cygnetCavalier", meta: { capacity: "8-12 cards, 4 slots, cash pocket" } },
+  // Now the CygnetV3 (owner, Dec 15): $155, a stash pocket, 12-16 cards; photos from Drive "CygnetV3 Cav", led by IMG_3586.
+  "cygnet-horween-cavalier-mto": { section: "made", desc: "cygnetCavalier", meta: { capacity: "12-16 cards, 4 slots, stash pocket, cash pocket" } },
   "cygnet-newbury-balmoral-mto": { section: "made", desc: "cygnetNewbury" },
   // One Made to Order listing per photographed color, each with its own page and photos.
   "cygnet-newbury-balmoral-cognac": { section: "made", desc: "cygnetNewbury" },

@@ -13,7 +13,7 @@ export const shipLine = (ready) =>
   (ready ? " Delivery takes 5\u20137 days in the lower 48. 14-day returns if undamaged and without initials; buyer pays return shipping." : " Delivery takes 5\u20137 days in the lower 48. Made for you, so final sale unless it arrives defective or damaged.");
 
 // Closed size by model. A product's `size` in Stripe wins if the owner ever sets one. Siah and GV1 have none yet.
-const CLOSED_SIZE = { CygnetV2: "4.25 x 3.25 in", CygnusV2: "4.25 x 3.25 in", SparrowV2: "4 x 3.25 in" };
+const CLOSED_SIZE = { CygnetV2: "4.25 x 3.25 in", CygnetV3: "4.25 x 3.25 in", CygnusV2: "4.25 x 3.25 in", SparrowV2: "4 x 3.25 in" };
 // Care, as the owner gives it.
 export const CARE = "Wipe with a dry cloth. Condition lightly once or twice a year with Ashland Leather conditioner. Keep away from prolonged water and heat.";
 // About the leather, kept here by leather family. A product's `leather_note` in Stripe wins if the owner ever sets one.
