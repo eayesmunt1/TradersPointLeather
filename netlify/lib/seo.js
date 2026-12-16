@@ -15,7 +15,7 @@ export function summary(s, max = 155) {
 
 // The section pages under /shop, keyed by the path after /shop/.
 export const SECTIONS = {
-  wallets: { title: "Wallets", description: "Handmade leather wallets from Traders Point Leather in Indiana: Horween, Newbury and shell cordovan, saddle-stitched by hand. Built to order in 1\u20132 weeks, some ready to ship in 1\u20133 business days. Free US shipping." },
+  wallets: { title: "Wallets", description: "Handmade leather wallets from Traders Point Leather in Indiana: Horween, Newbury and shell cordovan, saddle-stitched by hand. Ships in 1\u20132 weeks. Free US shipping." },
   belts: { title: "Belts and Dog Collars", description: "Full-grain leather belts and dog collars made to your length or size in Indiana, shipped in 1\u20132 weeks. Free US shipping." },
 };
 

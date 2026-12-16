@@ -12,10 +12,10 @@
   })();
 
   var KEY = 'tpl-cart-v1';
-  // Matches shipLine() in product-html.js: 1-2 weeks and final sale unless every piece is Ready to Ship (section=ready).
+  // Matches shipLine() in product-html.js: everything ships in 1-2 weeks; final sale unless every piece is in section=ready.
   function shipText(ready) {
-    return 'Free shipping (US). ' + (ready ? 'Ships in 1\u20133 business days.' : 'Ships in 1\u20132 weeks.') +
-      (ready ? ' Delivery takes 5\u20137 days in the lower 48. 14-day returns if undamaged and without initials; buyer pays return shipping.' : ' Delivery takes 5\u20137 days in the lower 48. Made for you, so final sale unless it arrives defective or damaged.');
+    return 'Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. ' +
+      (ready ? '14-day returns if undamaged and without initials; buyer pays return shipping.' : 'Made for you, so final sale unless it arrives defective or damaged.');
   }
   var memory = null; // used when localStorage is unavailable
   var catalog = null;
@@ -455,9 +455,7 @@
               el('div', { class: 'row subtotal' }, [el('span', { text: 'Total' }), el('span', { text: money(o.total) })]),
             ]),
             el('h2', { text: 'What happens next' }),
-            el('p', { text: o.readyToShip
-              ? 'Your order is finished and leaves the shop in 1\u20133 business days. Delivery takes 5\u20137 days in the lower 48.'
-              : 'We make your order by hand now. It ships in 1\u20132 weeks, and delivery takes 5\u20137 days in the lower 48.' }),
+            el('p', { text: 'We make your order by hand now. It ships in 1\u20132 weeks, and delivery takes 5\u20137 days in the lower 48.' }),
             o.shipTo ? el('p', { class: 'muted', text: 'Shipping to ' + o.shipTo.name + ', ' + o.shipTo.lines.join(', ') + '.' }) : null,
             el('p', {}, [document.createTextNode('Questions about your order? Email '), el('a', { href: 'mailto:' + MAIL, text: MAIL }), document.createTextNode('.')]),
             el('p', {}, [el('a', { href: '/shop/wallets', text: 'Back to the shop' })])

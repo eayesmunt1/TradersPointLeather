@@ -10,7 +10,8 @@ const make = (metadata) =>
 test("the policy line gives each kind of piece its ship time and return rule", () => {
   assert.equal(shipLine(false), "Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. Made for you, so final sale unless it arrives defective or damaged.");
   assert.match(shipLine(true), /14-day returns if undamaged and without initials/);
-  assert.match(shipLine(true), /^Free shipping \(US\)\. Ships in 1\u20133 business days\. Delivery takes 5\u20137 days in the lower 48\./);
+  assert.match(shipLine(true), /^Free shipping \(US\)\. Ships in 1\u20132 weeks\. Delivery takes 5\u20137 days in the lower 48\./);
+  assert.doesNotMatch(shipLine(true) + shipLine(false), /business days|ready to ship|made to order/i);
 });
 
 test("the initials field is labelled Initials", () => {
@@ -70,7 +71,7 @@ test("an out-of-stock piece says so and has no cart form, a sold one offers a bu
   assert.doesNotMatch(away, /Sold\. We can make another one/);
   const sold = productHtml(make({ section: "ready", type: "wallet", stock: "0" }), {});
   assert.match(sold, /Sold\. We can make another one/);
-  assert.match(sold, /Request MTO build/);
+  assert.match(sold, /Request a new build/);
   for (const m of [{ section: "made", type: "wallet" }, { section: "ready", type: "wallet", stock: "1" }]) assert.match(productHtml(make(m), {}), /href="\/shop\/wallets">\u2190 Wallets</);
   assert.match(productHtml(make({ section: "made", type: "belt" }), {}), /href="\/shop\/belts">\u2190 Belts and Dog Collars</);
 });

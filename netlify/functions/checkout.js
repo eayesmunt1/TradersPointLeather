@@ -65,7 +65,7 @@ export async function handler(event) {
       return;
     }
     if (product.soldOut) {
-      problems.push(product.outOfStock ? `${product.name} is out of stock for now.` : `${product.name} has sold. Ask for a Made to Order build instead.`);
+      problems.push(product.outOfStock ? `${product.name} is out of stock for now.` : `${product.name} has sold. Ask us to make another one instead.`);
       return;
     }
     const qty = Number(raw.qty);
@@ -74,7 +74,7 @@ export async function handler(event) {
     if (!Number.isInteger(qty) || qty < 1 || total > maxQty(product)) {
       problems.push(
         product.section === "made"
-          ? `${product.name} is built to order, so only one can be ordered at a time.`
+          ? `${product.name} can only be ordered one at a time.`
           : `${product.name}: only ${maxQty(product)} available.`
       );
       return;
@@ -174,8 +174,7 @@ export async function handler(event) {
 
   if (problems.length) return reply(400, { error: [...new Set(problems)].join(" ") });
 
-  // 1-2 weeks to ship unless every piece is Ready to Ship (section=ready); 5-7 days in transit either way.
-  const ready = !build && items.every((raw) => catalog.get(clean(raw?.slug, 80))?.readyToShip);
+  // Every order ships in 1-2 weeks (owner, Dec 15); 5-7 days in transit.
   const origin = process.env.SITE_URL || process.env.URL || event.headers.origin;
   const now = Math.floor(Date.now() / 1000);
   try {
@@ -188,11 +187,9 @@ export async function handler(event) {
         {
           shipping_rate_data: {
             type: "fixed_amount",
-            display_name: ready ? "Free shipping · ships in 1-3 business days" : "Free shipping · ships in 1-2 weeks",
+            display_name: "Free shipping · ships in 1-2 weeks",
             fixed_amount: { amount: 0, currency: "usd" },
-            delivery_estimate: ready
-              ? { minimum: { unit: "day", value: 6 }, maximum: { unit: "day", value: 12 } }
-              : { minimum: { unit: "day", value: 12 }, maximum: { unit: "day", value: 21 } },
+            delivery_estimate: { minimum: { unit: "day", value: 12 }, maximum: { unit: "day", value: 21 } },
           },
         },
       ],

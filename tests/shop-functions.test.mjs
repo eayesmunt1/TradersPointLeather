@@ -53,11 +53,11 @@ const order = (items) => checkout({ httpMethod: "POST", headers: { "content-type
 const session = () => calls.find((c) => c.path === "/checkout/sessions" && c.method === "POST")?.body;
 const errorOf = (res) => JSON.parse(res.body).error;
 
-test("a Ready to Ship piece checks out with its ship time", async () => {
+test("every piece checks out with the 1-2 week ship time", async () => {
   stubStripe();
   const res = await order([{ slug: "plum", qty: 2, options: {} }]);
   assert.equal(res.statusCode, 200);
-  assert.match(session()["shipping_options[0][shipping_rate_data][display_name]"], /1-3 business days/);
+  assert.match(session()["shipping_options[0][shipping_rate_data][display_name]"], /1-2 weeks/);
 });
 
 test("every session opts out of Managed Payments unless STRIPE_MANAGED_PAYMENTS=true", async () => {
@@ -312,14 +312,6 @@ test("the order summary reads the shipping address and shows names with choices"
   assert.deepEqual(o.shipTo, { name: "Test Buyer", lines: ["123 Test Street", "Indianapolis IN 46201"] });
   assert.deepEqual(o.details, ["GV1 — Snap: Double Snap · Initials: EY"]);
   assert.deepEqual(o.items, [{ name: "GV1", quantity: 1, total: 6500, choices: "Snap: Double Snap · Initials: EY" }]);
-});
-
-test("the order summary says whether everything was Ready to Ship", async () => {
-  const rate = (display_name) => ({ ...paidSession, shipping_cost: { shipping_rate: { display_name } } });
-  stubStripe({ "GET /checkout/sessions/cs_test_abc123": rate("Free shipping · ships in 1-3 business days") });
-  assert.equal(JSON.parse((await orderHandler({ queryStringParameters: { session_id: "cs_test_abc123" } })).body).readyToShip, true);
-  stubStripe({ "GET /checkout/sessions/cs_test_abc123": rate("Free shipping · ships in 1-2 weeks") });
-  assert.equal(JSON.parse((await orderHandler({ queryStringParameters: { session_id: "cs_test_abc123" } })).body).readyToShip, false);
 });
 
 test("the owner email carries the shipping address and the oversold line", async () => {

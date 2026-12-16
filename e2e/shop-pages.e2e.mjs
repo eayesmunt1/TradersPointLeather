@@ -40,12 +40,12 @@ test("the old CygnetV3 Cavalier address now lands on the Whiskey page", async ()
   assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/cygnet-horween-cavalier-whiskey");
 });
 
-test("Wallets lists every wallet, Ready to Ship and Made to Order together, and no belts or collar", async () => {
+test("Wallets lists every wallet, every wallet together, and no belts or collar", async () => {
   const { page, ctx } = await open("/shop/wallets");
   assert.equal(await page.textContent("#shop-title"), "Wallets");
   assert.match(await page.title(), /^Wallets/);
   const slugs = (await cards(page)).map((c) => c.href.replace("/shop/", ""));
-  assert.ok(slugs.includes("gv1-horween-cypress"), "a Made to Order wallet is missing");
+  assert.ok(slugs.includes("gv1-horween-cypress"), "a wallet is missing");
   assert.ok(slugs.includes("cygnet-horween-cavalier-carolina-brown") && slugs.includes("cygnet-horween-cavalier-whiskey"), "the Cavalier colors are separate cards");
   assert.ok(!slugs.includes("cygnet-horween-cavalier-mto"), "the retired combined Cavalier page is listed");
   assert.ok(!slugs.includes("collar-horween-cxl"), "the collar is on the Wallets page");

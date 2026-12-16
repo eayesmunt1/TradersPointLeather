@@ -5,14 +5,14 @@ export const money = (cents) => "$" + (cents / 100).toFixed(2).replace(/\.00$/, 
 export const CONTACT = "customer-support@traderspointleather.com";
 // What a sold Ready to Ship piece asks the owner for. Crisp sends it as the first chat message;
 // without Crisp the button is a mailto link carrying the same text.
-export const mtoMessage = (p) => `I'd like a ${p.name} built to order. It shows as sold.`;
+export const mtoMessage = (p) => `I'd like a ${p.name} made for me. It shows as sold.`;
 // What an out-of-stock piece asks the owner for, sent the same way.
 export const stockMessage = (p) => `Please let me know when the ${p.name} is back in stock.`;
-// Ready to Ship pieces (section=ready in Stripe) ship in 1-3 business days; Made to Order in 1-2 weeks.
+// Every piece ships in 1-2 weeks (owner, Dec 15: too hard to keep ready-to-ship stock up to date).
+// Pieces in section=ready keep their 14-day return rule.
 export const shipLine = (ready) =>
-  "Free shipping (US). " +
-  (ready ? "Ships in 1\u20133 business days." : "Ships in 1\u20132 weeks.") +
-  (ready ? " Delivery takes 5\u20137 days in the lower 48. 14-day returns if undamaged and without initials; buyer pays return shipping." : " Delivery takes 5\u20137 days in the lower 48. Made for you, so final sale unless it arrives defective or damaged.");
+  "Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. " +
+  (ready ? "14-day returns if undamaged and without initials; buyer pays return shipping." : "Made for you, so final sale unless it arrives defective or damaged.");
 
 // Closed size by model. A product's `size` in Stripe wins if the owner ever sets one. Siah and GV1 have none yet.
 const CLOSED_SIZE = { CygnetV2: "4.25 x 3.25 in", CygnetV3: "4.25 x 3.25 in", CygnusV2: "4.25 x 3.25 in", SparrowV2: "4 x 3.25 in" };
@@ -132,8 +132,8 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <a class="btn" id="mto-request" href="mailto:${CONTACT}?subject=${encodeURIComponent("Back in stock: " + p.name)}&body=${encodeURIComponent(stockMessage(p))}" data-message="${esc(stockMessage(p))}">Ask about availability</a>`
         : p.soldOut
         ? `<p class="notice">Sold. We can make another one for you.</p>
-    <a class="btn" id="mto-request" href="mailto:${CONTACT}?subject=${encodeURIComponent("Made to Order: " + p.name)}&body=${encodeURIComponent(mtoMessage(p))}" data-message="${esc(mtoMessage(p))}">Request MTO build</a>`
-        : `${ready ? (p.stock > 1 ? `<p class="notice">Only ${p.stock} left.</p>` : "") : `<p class="notice">Built for you after you order.</p>`}
+    <a class="btn" id="mto-request" href="mailto:${CONTACT}?subject=${encodeURIComponent("New build: " + p.name)}&body=${encodeURIComponent(mtoMessage(p))}" data-message="${esc(mtoMessage(p))}">Request a new build</a>`
+        : `${ready ? (p.stock > 1 ? `<p class="notice">Only ${p.stock} left.</p>` : "") : ""}
     <form id="add-form" method="post" action="/api/checkout">
       <input type="hidden" name="slug" value="${esc(p.slug)}">
       ${fields}
