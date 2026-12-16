@@ -1,3 +1,4 @@
+// Skipped while the designer page is hidden (netlify.toml redirects it to the shop).
 // End-to-end tests for design.html, driven with real mouse clicks in a real browser.
 //
 // The repo has no package manager, so Playwright is not a dependency. To run these:
@@ -49,7 +50,7 @@ async function seen(page) {
 const ids = (s) => PARTS.map((k) => s[k].chip);
 const drawn = (s) => PARTS.map((k) => s[k].painted);
 
-test("a fresh page starts all Newbury Cognac", async () => {
+test.skip("a fresh page starts all Newbury Cognac", async () => {
   const { page, ctx, errors } = await open();
   const s = await seen(page);
   assert.deepEqual(ids(s), ["nb-cognac", "nb-cognac", "nb-cognac", "nb-cognac"]);
@@ -57,7 +58,7 @@ test("a fresh page starts all Newbury Cognac", async () => {
   await ctx.close();
 });
 
-test("the first Outside pick sets every part, in the chips and in the drawing", async () => {
+test.skip("the first Outside pick sets every part, in the chips and in the drawing", async () => {
   const { page, ctx } = await open();
   await pick(page, "exterior", "nb-red");
   const s = await seen(page);
@@ -66,7 +67,7 @@ test("the first Outside pick sets every part, in the chips and in the drawing", 
   await ctx.close();
 });
 
-test("after that, choosing a part changes only that part", async () => {
+test.skip("after that, choosing a part changes only that part", async () => {
   const { page, ctx } = await open();
   await pick(page, "exterior", "nb-red");
   await pick(page, "interior", "nb-navy");
@@ -80,7 +81,7 @@ test("after that, choosing a part changes only that part", async () => {
   await ctx.close();
 });
 
-test("changing the Outside again changes only the Outside", async () => {
+test.skip("changing the Outside again changes only the Outside", async () => {
   const { page, ctx } = await open();
   await pick(page, "exterior", "nb-red");
   await pick(page, "interior", "nb-navy");
@@ -91,7 +92,7 @@ test("changing the Outside again changes only the Outside", async () => {
   await ctx.close();
 });
 
-test("a part chosen before the Outside is not overwritten by it", async () => {
+test.skip("a part chosen before the Outside is not overwritten by it", async () => {
   const { page, ctx } = await open();
   await pick(page, "pocketLower", "nb-navy");
   await pick(page, "exterior", "nb-red");
@@ -99,7 +100,7 @@ test("a part chosen before the Outside is not overwritten by it", async () => {
   await ctx.close();
 });
 
-test("only Newbury Balmoral is offered, with its ten colors and no leather toggle", async () => {
+test.skip("only Newbury Balmoral is offered, with its ten colors and no leather toggle", async () => {
   const { page, ctx } = await open();
   const shown = await page.$$eval('[data-group="exterior"].swatch', (els) => els.filter((e) => !e.hidden).map((e) => e.dataset.value));
   assert.equal(shown.length, 10);
@@ -108,7 +109,7 @@ test("only Newbury Balmoral is offered, with its ten colors and no leather toggl
   await ctx.close();
 });
 
-test("Newbury locks the stash pocket on", async () => {
+test.skip("Newbury locks the stash pocket on", async () => {
   const { page, ctx } = await open();
   assert.equal(await page.locator('[data-group="stash"][data-value="none"]').isDisabled(), true);
   assert.equal(await page.getAttribute('[data-group="stash"][data-value="stash"]', "aria-checked"), "true");
@@ -117,7 +118,7 @@ test("Newbury locks the stash pocket on", async () => {
   await ctx.close();
 });
 
-test("there is no stitching choice", async () => {
+test.skip("there is no stitching choice", async () => {
   const { page, ctx } = await open();
   assert.equal(await page.locator('[data-opt="thread"]').count(), 0);
   const spec = await page.evaluate(() => buildSpec());
@@ -126,7 +127,7 @@ test("there is no stitching choice", async () => {
   await ctx.close();
 });
 
-test("the same flow works on a phone, with real taps", async () => {
+test.skip("the same flow works on a phone, with real taps", async () => {
   const { page, ctx, errors } = await open({ width: 390, height: 800 });
   await pick(page, "exterior", "nb-red");
   await pick(page, "interior", "nb-navy");
@@ -138,7 +139,7 @@ test("the same flow works on a phone, with real taps", async () => {
   await ctx.close();
 });
 
-test("the build spec and code say what was chosen", async () => {
+test.skip("the build spec and code say what was chosen", async () => {
   const { page, ctx } = await open();
   await pick(page, "exterior", "nb-red");
   await pick(page, "interior", "nb-navy");
@@ -151,7 +152,7 @@ test("the build spec and code say what was chosen", async () => {
   await ctx.close();
 });
 
-test("Buy posts the build to /api/checkout, and initials add a $10 line without changing the style", async () => {
+test.skip("Buy posts the build to /api/checkout, and initials add a $10 line without changing the style", async () => {
   const { page, ctx, errors } = await open();
   const posts = [];
   await page.route("**/api/checkout", (route) => { posts.push(JSON.parse(route.request().postData())); route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ error: "stub" }) }); });

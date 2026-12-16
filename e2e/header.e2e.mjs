@@ -45,7 +45,7 @@ test("home, shop, product and cart carry the same header", async () => {
   }
   assert.deepEqual(seen[0].links, [
     "Process -> /#craft", "Details -> /#details", "Wallets -> /shop/wallets",
-    "Belts -> /shop/belts", "Design Your Wallet -> /design.html", "Contact -> /#contact",
+    "Belts -> /shop/belts", "Contact -> /#contact",
   ]);
 });
 

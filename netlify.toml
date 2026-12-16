@@ -212,3 +212,17 @@
   from = "/api/*"
   to = "/.netlify/functions/:splat"
   status = 200
+
+# The wallet designer is hidden for now: its links are gone from every page and both
+# addresses send visitors to the wallets shop. Remove these two rules to bring it back.
+[[redirects]]
+  from = "/design.html"
+  to = "/shop/wallets"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/design"
+  to = "/shop/wallets"
+  status = 302
+  force = true

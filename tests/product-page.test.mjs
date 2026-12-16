@@ -18,10 +18,9 @@ test("the initials field is labelled Initials", () => {
   assert.doesNotMatch(html, /Monogram initials/);
 });
 
-test("only wallets offer the designer", () => {
-  for (const type of ["belt", "collar"]) assert.doesNotMatch(productHtml(make({ section: "made", type }), {}), /Open the designer/);
-  assert.match(productHtml(make({ section: "made", type: "wallet" }), {}), /Open the designer/);
-  assert.doesNotMatch(productHtml(make({ section: "ready", type: "wallet" }), {}), /Open the designer/);
+test("no product page offers the designer while it is hidden", () => {
+  for (const type of ["belt", "collar", "wallet"]) assert.doesNotMatch(productHtml(make({ section: "made", type }), {}), /designer/);
+  assert.doesNotMatch(productHtml(make({ section: "ready", type: "wallet" }), {}), /designer/);
 });
 
 test("a blank spec value never makes a row", () => {

@@ -141,7 +141,6 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     </form>
     <noscript><p class="hint">Without JavaScript this button goes straight to checkout for this item.</p></noscript>`
     }
-    ${ready || p.type !== "wallet" ? "" : `<p class="hint">Want something different? <a href="/design">Open the designer</a>.</p>`}
     <p class="terms">${esc(shipLine())}</p>
     <section class="product-reviews" aria-label="Reviews">
       <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 4.9 from 38 reviews</a></p>

@@ -115,7 +115,8 @@ test("shop cards split the color from the leather, and prices line up", async ()
   await ctx.close();
 });
 
-test("the designer has the shared header, one buy block and no page errors", async () => {
+// Skipped while the designer page is hidden (netlify.toml redirects it to the shop).
+test.skip("the designer has the shared header, one buy block and no page errors", async () => {
   for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const { page, ctx, errors } = await open("/design.html", vp);
     assert.equal(await page.locator(".site-header").count(), 1);
