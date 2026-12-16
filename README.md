@@ -58,7 +58,7 @@ Netlify deploys `main`. Nothing here changes Stripe.
 
 `img/<slug>/` holds web-sized photos from the owner's TPL-photos folder; `img/manifest.json` maps each
 slug to its photos (made-to-order products tag each photo with its colour, and picking a colour on the
-product page shows just those). Products with no folder fall back to Stripe's product images, then to
+product page shows just those). The first photo listed for a slug leads its product page and is its shop card, so for a wallet it is an open-wallet shot. Products with no folder fall back to Stripe's product images, then to
 "Photos coming soon". `img/details/` has the TanneryStamp detail shots, not yet placed on a page.
 Without JavaScript a product page's button posts straight to checkout for that one item.
 

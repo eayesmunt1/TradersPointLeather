@@ -1,6 +1,12 @@
 {
  "cygnet-horween-cavalier-carolina-brown": [
   {
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/03.jpg",
+   "color": "Carolina Brown",
+   "source": "IMG_3589.jpg",
+   "drive": "https://drive.google.com/file/d/1ifuKmxG6xi8qOuveBwRpMOf_ed2RDQl7/view"
+  },
+  {
    "src": "/img/cygnet-horween-cavalier-carolina-brown/01.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3586.jpg",
@@ -11,12 +17,6 @@
    "color": "Carolina Brown",
    "source": "IMG_3590.jpg",
    "drive": "https://drive.google.com/file/d/1gB5QcC7ZmxiKYw_lS_XXNRd2gKPjCZGC/view"
-  },
-  {
-   "src": "/img/cygnet-horween-cavalier-carolina-brown/03.jpg",
-   "color": "Carolina Brown",
-   "source": "IMG_3589.jpg",
-   "drive": "https://drive.google.com/file/d/1ifuKmxG6xi8qOuveBwRpMOf_ed2RDQl7/view"
   },
   {
    "src": "/img/cygnet-horween-cavalier-carolina-brown/04.jpg",
@@ -39,6 +39,12 @@
  ],
  "cygnet-horween-cavalier-whiskey": [
   {
+   "src": "/img/cygnet-horween-cavalier-whiskey/03.jpg",
+   "color": "Whiskey",
+   "source": "IMG_3864.jpg",
+   "drive": "https://drive.google.com/file/d/17ZoqLpnncbwelkypk9u0PcoUPMf3B1Vf/view"
+  },
+  {
    "src": "/img/cygnet-horween-cavalier-whiskey/01.jpg",
    "color": "Whiskey",
    "source": "IMG_3863.jpg",
@@ -49,12 +55,6 @@
    "color": "Whiskey",
    "source": "IMG_3861.jpg",
    "drive": "https://drive.google.com/file/d/15M61MxP-ulaUCTou6Js7iMGKgTUMsI62/view"
-  },
-  {
-   "src": "/img/cygnet-horween-cavalier-whiskey/03.jpg",
-   "color": "Whiskey",
-   "source": "IMG_3864.jpg",
-   "drive": "https://drive.google.com/file/d/17ZoqLpnncbwelkypk9u0PcoUPMf3B1Vf/view"
   },
   {
    "src": "/img/cygnet-horween-cavalier-whiskey/04.jpg",
@@ -115,6 +115,9 @@
  ],
  "cygnet-newbury-balmoral-navy": [
   {
+   "src": "/img/cygnet-newbury-balmoral-navy/05.jpg"
+  },
+  {
    "src": "/img/cygnet-newbury-balmoral-navy/06.jpg"
   },
   {
@@ -130,16 +133,16 @@
    "src": "/img/cygnet-newbury-balmoral-navy/04.jpg"
   },
   {
-   "src": "/img/cygnet-newbury-balmoral-navy/05.jpg"
-  },
-  {
    "src": "/img/cygnet-newbury-balmoral-navy/07.jpg"
   },
   {
    "src": "/img/cygnet-newbury-balmoral-navy/08.jpg"
   }
  ],
- "jonas-horween-cavalier": [
+ "jonas-horween-cavalier-mto": [
+  {
+   "src": "/img/jonas-horween-cavalier/06.jpg"
+  },
   {
    "src": "/img/jonas-horween-cavalier/01.jpg"
   },
@@ -154,9 +157,6 @@
   },
   {
    "src": "/img/jonas-horween-cavalier/05.jpg"
-  },
-  {
-   "src": "/img/jonas-horween-cavalier/06.jpg"
   },
   {
    "src": "/img/jonas-horween-cavalier/07.jpg"
@@ -222,13 +222,13 @@
  ],
  "cygnus-shell-cordovan-marbled": [
   {
+   "src": "/img/cygnus-shell-cordovan-marbled/03.jpg"
+  },
+  {
    "src": "/img/cygnus-shell-cordovan-marbled/01.jpg"
   },
   {
    "src": "/img/cygnus-shell-cordovan-marbled/02.jpg"
-  },
-  {
-   "src": "/img/cygnus-shell-cordovan-marbled/03.jpg"
   },
   {
    "src": "/img/cygnus-shell-cordovan-marbled/04.jpg"
@@ -285,6 +285,9 @@
  ],
  "sparrow-horween-cavalier-mto": [
   {
+   "src": "/img/sparrow-horween-cavalier-two-tone/05.jpg"
+  },
+  {
    "src": "/img/sparrow-horween-cavalier-two-tone/06.jpg"
   },
   {
@@ -298,9 +301,6 @@
   },
   {
    "src": "/img/sparrow-horween-cavalier-two-tone/03.jpg"
-  },
-  {
-   "src": "/img/sparrow-horween-cavalier-two-tone/05.jpg"
   },
   {
    "src": "/img/sparrow-horween-cavalier-two-tone/07.jpg"
@@ -322,6 +322,9 @@
  ],
  "gv1-horween-cypress": [
   {
+   "src": "/img/gv1-horween-cypress/03.jpg"
+  },
+  {
    "src": "/img/gv1-horween-cypress/06.jpg"
   },
   {
@@ -329,9 +332,6 @@
   },
   {
    "src": "/img/gv1-horween-cypress/02.jpg"
-  },
-  {
-   "src": "/img/gv1-horween-cypress/03.jpg"
   },
   {
    "src": "/img/gv1-horween-cypress/04.jpg"
@@ -376,11 +376,11 @@
  ],
  "cygnet-newbury-balmoral-cognac": [
   {
-   "src": "/img/cygnet-newbury-balmoral-cognac/08.jpg",
+   "src": "/img/cygnet-newbury-balmoral-cognac/01.jpg",
    "color": "Cognac"
   },
   {
-   "src": "/img/cygnet-newbury-balmoral-cognac/01.jpg",
+   "src": "/img/cygnet-newbury-balmoral-cognac/08.jpg",
    "color": "Cognac"
   },
   {
@@ -410,6 +410,10 @@
  ],
  "cygnet-newbury-balmoral-sunflower": [
   {
+   "src": "/img/cygnet-newbury-balmoral-sunflower/02.jpg",
+   "color": "Sunflower"
+  },
+  {
    "src": "/img/cygnet-newbury-balmoral-sunflower/06.jpg",
    "color": "Sunflower"
   },
@@ -419,10 +423,6 @@
   },
   {
    "src": "/img/cygnet-newbury-balmoral-sunflower/01.jpg",
-   "color": "Sunflower"
-  },
-  {
-   "src": "/img/cygnet-newbury-balmoral-sunflower/02.jpg",
    "color": "Sunflower"
   },
   {
@@ -440,11 +440,11 @@
  ],
  "cygnet-newbury-balmoral-antique-copper": [
   {
-   "src": "/img/cygnet-newbury-balmoral-antique-copper/02.jpg",
+   "src": "/img/cygnet-newbury-balmoral-antique-copper/01.jpg",
    "color": "Antique Copper"
   },
   {
-   "src": "/img/cygnet-newbury-balmoral-antique-copper/01.jpg",
+   "src": "/img/cygnet-newbury-balmoral-antique-copper/02.jpg",
    "color": "Antique Copper"
   },
   {
@@ -500,13 +500,13 @@
  ],
  "cygnus-shell-cordovan-inverse-marbled": [
   {
+   "src": "/img/cygnus-shell-cordovan-inverse-marbled/03.jpg"
+  },
+  {
    "src": "/img/cygnus-shell-cordovan-inverse-marbled/01.jpg"
   },
   {
    "src": "/img/cygnus-shell-cordovan-inverse-marbled/02.jpg"
-  },
-  {
-   "src": "/img/cygnus-shell-cordovan-inverse-marbled/03.jpg"
   },
   {
    "src": "/img/cygnus-shell-cordovan-inverse-marbled/04.jpg"
