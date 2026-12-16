@@ -1450,6 +1450,8 @@ state.stash = STASH[0].id;
    after that every part changes on its own. */
 state.seeded = false;
 state.family = LEATHER_LINES[0].id;
+// Newbury always carries its stash pockets, so a page that starts in Newbury starts with them on.
+if (stashLocked()) state.stash = 'stash';
 
 const byId = (list, id) => list.find((x) => x.id === id) || list[0];
 

@@ -112,6 +112,8 @@ test("Newbury locks the stash pocket on", async () => {
   const { page, ctx } = await open();
   assert.equal(await page.locator('[data-group="stash"][data-value="none"]').isDisabled(), true);
   assert.equal(await page.getAttribute('[data-group="stash"][data-value="stash"]', "aria-checked"), "true");
+  assert.match(await page.evaluate(() => buildSpec()), /Stash Pocket: Yes/);
+  assert.match(await page.evaluate(() => buildCode()), /STASH:yes/);
   await ctx.close();
 });
 
