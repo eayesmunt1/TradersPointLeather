@@ -138,7 +138,8 @@
     var m = /^(.+?) in (.+?)(?: - (.+))?$/.exec(p.name || '');
     if (!m) return { title: p.name, sub: '' };
     // A wallet's leather line always ends in "Leather": "Newbury Balmoral Leather", never "Italian Leather Leather" (owner, Dec 15).
-    var leather = p.type === 'wallet' && !/leather$/i.test(m[2]) ? m[2] + ' Leather' : m[2];
+    // A line that goes on past the leather ("... Shell Cordovan with Tannery Stamp") is left as written.
+    var leather = p.type === 'wallet' && !/leather$/i.test(m[2]) && !/ with /i.test(m[2]) ? m[2] + ' Leather' : m[2];
     if (m[3] && p.build && p.build.color && /wallet|sleeve|bifold|belt|collar/i.test(m[3])) {
       return { title: m[1] + ' \u00b7 ' + p.build.color, sub: leather + ' \u00b7 ' + m[3].charAt(0) + m[3].slice(1).toLowerCase() };
     }
