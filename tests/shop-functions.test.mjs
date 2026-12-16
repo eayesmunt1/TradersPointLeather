@@ -74,15 +74,15 @@ test("every session opts out of Managed Payments unless STRIPE_MANAGED_PAYMENTS=
   }
 });
 
-test("a designer build is one $145 line plus a $10 initials line, priced on the server", async () => {
+test("a designer classic is one $155 line plus a $10 initials line, priced on the server", async () => {
   stubStripe();
-  const build = { model: "classic", spec: "TITLE\nClassic Bifold \u2014 x\nExterior: Horween Whiskey\nInitials: ABC\n\nBuild code: TPL-CB", code: "TPL-CB / EXT:whiskey / MON:abc", initials: "abc", amount: 1 };
+  const build = { model: "classic", spec: "TITLE\nClassic Bifold \u2014 x\nExterior: Newbury Cognac\nInitials: ABC\n\nBuild code: TPL-CB", code: "TPL-CB / EXT:nb-cognac / MON:abc", initials: "abc", amount: 1 };
   const res = await checkout({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ build }) });
   assert.equal(res.statusCode, 200);
   const s = session();
-  assert.equal(s["line_items[0][price_data][unit_amount]"], "14500");
+  assert.equal(s["line_items[0][price_data][unit_amount]"], "15500");
   assert.match(s["line_items[0][price_data][product_data][name]"], /Custom wallet/);
-  assert.match(s["line_items[0][price_data][product_data][description]"], /Exterior: Horween Whiskey/);
+  assert.match(s["line_items[0][price_data][product_data][description]"], /Exterior: Newbury Cognac/);
   assert.equal(s["line_items[1][price_data][unit_amount]"], "1000");
   assert.equal(s["line_items[1][price_data][product_data][name]"], "Initials for custom wallet");
   assert.match(s["metadata[item_1]"], /^designer-classic x1/);

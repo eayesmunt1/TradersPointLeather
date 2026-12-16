@@ -139,62 +139,62 @@
    "src": "/img/cygnet-newbury-balmoral-navy/08.jpg"
   }
  ],
- "jonas-horween-cavalier-mto": [
+ "jonas-horween-cavalier-ink-blue": [
   {
-   "src": "/img/jonas-horween-cavalier-mto/01.jpg",
+   "src": "/img/jonas-horween-cavalier-ink-blue/01.jpg",
    "color": "Ink Blue",
    "source": "IMG_3801.jpg",
    "drive": "https://drive.google.com/file/d/1VIV_soxHvcL7NCauFPRYHfO0L5A4XJVp/view"
   },
   {
-   "src": "/img/jonas-horween-cavalier-mto/02.jpg",
+   "src": "/img/jonas-horween-cavalier-ink-blue/02.jpg",
    "color": "Ink Blue",
    "source": "IMG_3818.jpg",
    "drive": "https://drive.google.com/file/d/1jsIhXuWphAUY9OpI89X33LUXRbw9XiCJ/view"
   },
   {
-   "src": "/img/jonas-horween-cavalier-mto/03.jpg",
+   "src": "/img/jonas-horween-cavalier-ink-blue/03.jpg",
    "color": "Ink Blue",
    "source": "IMG_3804.jpg",
    "drive": "https://drive.google.com/file/d/1XtXwZFzsoAAQ74Ad6PvtuIhzMQvq5xQZ/view"
   },
   {
-   "src": "/img/jonas-horween-cavalier-mto/04.jpg",
+   "src": "/img/jonas-horween-cavalier-ink-blue/04.jpg",
    "color": "Ink Blue",
    "source": "IMG_3812.jpg",
    "drive": "https://drive.google.com/file/d/1a3UDAAEwH5FK3-os72kSU49dkIqmzRvr/view"
   }
  ],
- "sparrow-newbury-balmoral-mto": [
+ "sparrow-newbury-balmoral": [
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/01.jpg"
+   "src": "/img/sparrow-newbury-balmoral/01.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/02.jpg"
+   "src": "/img/sparrow-newbury-balmoral/02.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/03.jpg"
+   "src": "/img/sparrow-newbury-balmoral/03.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/04.jpg"
+   "src": "/img/sparrow-newbury-balmoral/04.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/05.jpg"
+   "src": "/img/sparrow-newbury-balmoral/05.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/06.jpg"
+   "src": "/img/sparrow-newbury-balmoral/06.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/07.jpg"
+   "src": "/img/sparrow-newbury-balmoral/07.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/08.jpg"
+   "src": "/img/sparrow-newbury-balmoral/08.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/09.jpg"
+   "src": "/img/sparrow-newbury-balmoral/09.jpg"
   },
   {
-   "src": "/img/sparrow-newbury-balmoral-mto/10.jpg"
+   "src": "/img/sparrow-newbury-balmoral/10.jpg"
   }
  ],
  "cygnus-shell-cordovan-marbled": [
@@ -260,7 +260,7 @@
    "src": "/img/belt-horween-cxl-raven/03.jpg"
   }
  ],
- "sparrow-horween-cavalier-mto": [
+ "sparrow-horween-cavalier-whiskey": [
   {
    "src": "/img/sparrow-horween-cavalier-whiskey/01.jpg",
    "color": "Whiskey",
@@ -624,6 +624,50 @@
    "color": "Cognac Minerva",
    "source": "IMG_3934.jpg",
    "drive": "https://drive.google.com/file/d/1uCzhGbsMeJiAfzLZT5ThuyQ9elZAumaR/view"
+  }
+ ],
+ "sparrow-horween-cavalier-ink-blue": [
+  {
+   "src": "/img/sparrow-horween-cavalier-ink-blue/01.jpg",
+   "color": "Ink Blue",
+   "source": "IMG_3581.jpg",
+   "drive": "https://drive.google.com/file/d/13ZCeZtzr1HBNGhRGsHM-7oSsi9H5ngsq/view"
+  },
+  {
+   "src": "/img/sparrow-horween-cavalier-ink-blue/02.jpg",
+   "color": "Ink Blue",
+   "source": "IMG_3575.jpg",
+   "drive": "https://drive.google.com/file/d/1fL8VcfIpFjSYIjEy02Fk1sQ32U8_A5Nd/view"
+  },
+  {
+   "src": "/img/sparrow-horween-cavalier-ink-blue/03.jpg",
+   "color": "Ink Blue",
+   "source": "IMG_3576.jpg",
+   "drive": "https://drive.google.com/file/d/1bAYmOCHCdNpmDvIxUvtvwx45Vc9KL0NJ/view"
+  },
+  {
+   "src": "/img/sparrow-horween-cavalier-ink-blue/04.jpg",
+   "color": "Ink Blue",
+   "source": "IMG_3584.jpg",
+   "drive": "https://drive.google.com/file/d/1r0yekXui-mHH5I_rhFueUAx1TCPQ8-gB/view"
+  },
+  {
+   "src": "/img/sparrow-horween-cavalier-ink-blue/05.jpg",
+   "color": "Ink Blue",
+   "source": "IMG_3574.jpg",
+   "drive": "https://drive.google.com/file/d/1uHP5mZIlg2L_jbX2J8rsjiWX-6Gl1B_j/view"
+  },
+  {
+   "src": "/img/sparrow-horween-cavalier-ink-blue/06.jpg",
+   "color": "Ink Blue",
+   "source": "IMG_3572.jpg",
+   "drive": "https://drive.google.com/file/d/1CPNOOYAy2OfZMl9s5Kwy-Cy2x7Audxn6/view"
+  },
+  {
+   "src": "/img/sparrow-horween-cavalier-ink-blue/07.jpg",
+   "color": "Ink Blue",
+   "source": "IMG_3573.jpg",
+   "drive": "https://drive.google.com/file/d/1taaFm2TbF0P35qhG8zTQCLE61VbCQSpg/view"
   }
  ]
 }

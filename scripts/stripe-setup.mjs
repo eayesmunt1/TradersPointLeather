@@ -81,14 +81,14 @@ const PLAN = {
   // One Made to Order listing per photographed color, each with its own page and photos.
   "cygnet-newbury-balmoral-cognac": { section: "made", desc: "cygnetNewbury" },
   "cygnet-newbury-balmoral-antique-copper": { section: "made", desc: "cygnetNewbury" },
-  "sparrow-horween-cavalier-mto": { section: "made", desc: "sparrow" },
+  "sparrow-horween-cavalier-whiskey": { section: "made", desc: "sparrow" },
   // Every Marbled Shell Cordovan wallet is out of stock for now (owner, Dec 15): delete the key to put it back on sale.
   // The Ocean Blue one and the Inverse Marbled one below carry the same key in Stripe.
   "cygnus-shell-cordovan-marbled": { section: "made", meta: { stock: "", one_of_a_kind: "", out_of_stock: "true" } },
-  "sparrow-newbury-balmoral-mto": { section: "made", desc: "sparrow" },
+  "sparrow-newbury-balmoral": { section: "made", desc: "sparrow" },
   // SparrowV2 in Marbled Shell Cordovan, $175, for sale (owner, Dec 15), photos from the Drive folder "SparrowV2 - Marbled Shell".
   "sparrow-shell-cordovan-marbled": { section: "made", desc: "sparrow", meta: { leather: "Marbled Shell Cordovan", size: "4 x 3.25 in" } },
-  "jonas-horween-cavalier": { section: "made" },
+  "jonas-horween-cavalier-ink-blue": { section: "made" },
   "gv1-horween-cypress": { section: "made", meta: { options_snap: "Single Snap|Double Snap", options_thread: "" } },
   "siah-horween-cavalier": { section: "made" },
   // Not sold any more: archived, never deleted, so past orders keep their history.

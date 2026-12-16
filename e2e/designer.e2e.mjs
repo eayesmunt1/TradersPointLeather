@@ -49,102 +49,103 @@ async function seen(page) {
 const ids = (s) => PARTS.map((k) => s[k].chip);
 const drawn = (s) => PARTS.map((k) => s[k].painted);
 
-test("a fresh page starts all Whiskey", async () => {
+test("a fresh page starts all Newbury Cognac", async () => {
   const { page, ctx, errors } = await open();
   const s = await seen(page);
-  assert.deepEqual(ids(s), ["whiskey", "whiskey", "whiskey", "whiskey"]);
+  assert.deepEqual(ids(s), ["nb-cognac", "nb-cognac", "nb-cognac", "nb-cognac"]);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test("the first Outside pick sets every part, in the chips and in the drawing", async () => {
   const { page, ctx } = await open();
-  await pick(page, "exterior", "plum");
+  await pick(page, "exterior", "nb-red");
   const s = await seen(page);
-  assert.deepEqual(ids(s), ["plum", "plum", "plum", "plum"]);
-  assert.deepEqual(drawn(s), ["plum", "plum", "plum", "plum"]);
+  assert.deepEqual(ids(s), ["nb-red", "nb-red", "nb-red", "nb-red"]);
+  assert.deepEqual(drawn(s), ["nb-red", "nb-red", "nb-red", "nb-red"]);
   await ctx.close();
 });
 
 test("after that, choosing a part changes only that part", async () => {
   const { page, ctx } = await open();
-  await pick(page, "exterior", "plum");
-  await pick(page, "interior", "ink");
-  assert.deepEqual(ids(await seen(page)), ["plum", "ink", "plum", "plum"]);
-  await pick(page, "pocketUpper", "redbus");
-  assert.deepEqual(ids(await seen(page)), ["plum", "ink", "redbus", "plum"]);
-  await pick(page, "pocketLower", "whiskey");
+  await pick(page, "exterior", "nb-red");
+  await pick(page, "interior", "nb-navy");
+  assert.deepEqual(ids(await seen(page)), ["nb-red", "nb-navy", "nb-red", "nb-red"]);
+  await pick(page, "pocketUpper", "nb-forest");
+  assert.deepEqual(ids(await seen(page)), ["nb-red", "nb-navy", "nb-forest", "nb-red"]);
+  await pick(page, "pocketLower", "nb-cognac");
   const s = await seen(page);
-  assert.deepEqual(ids(s), ["plum", "ink", "redbus", "whiskey"]);
-  assert.deepEqual(drawn(s), ["plum", "ink", "redbus", "whiskey"]);
+  assert.deepEqual(ids(s), ["nb-red", "nb-navy", "nb-forest", "nb-cognac"]);
+  assert.deepEqual(drawn(s), ["nb-red", "nb-navy", "nb-forest", "nb-cognac"]);
   await ctx.close();
 });
 
 test("changing the Outside again changes only the Outside", async () => {
   const { page, ctx } = await open();
-  await pick(page, "exterior", "plum");
-  await pick(page, "interior", "ink");
-  await pick(page, "exterior", "whiskey");
+  await pick(page, "exterior", "nb-red");
+  await pick(page, "interior", "nb-navy");
+  await pick(page, "exterior", "nb-cognac");
   const s = await seen(page);
-  assert.deepEqual(ids(s), ["whiskey", "ink", "plum", "plum"]);
-  assert.deepEqual(drawn(s), ["whiskey", "ink", "plum", "plum"]);
+  assert.deepEqual(ids(s), ["nb-cognac", "nb-navy", "nb-red", "nb-red"]);
+  assert.deepEqual(drawn(s), ["nb-cognac", "nb-navy", "nb-red", "nb-red"]);
   await ctx.close();
 });
 
 test("a part chosen before the Outside is not overwritten by it", async () => {
   const { page, ctx } = await open();
-  await pick(page, "pocketLower", "ink");
-  await pick(page, "exterior", "plum");
-  assert.deepEqual(ids(await seen(page)), ["plum", "whiskey", "whiskey", "ink"]);
+  await pick(page, "pocketLower", "nb-navy");
+  await pick(page, "exterior", "nb-red");
+  assert.deepEqual(ids(await seen(page)), ["nb-red", "nb-cognac", "nb-cognac", "nb-navy"]);
   await ctx.close();
 });
 
-test("switching to Newbury restarts every part and offers only Newbury colors", async () => {
+test("only Newbury Balmoral is offered, with its ten colors and no leather toggle", async () => {
   const { page, ctx } = await open();
-  await pick(page, "exterior", "plum");
-  await pick(page, "family", "newbury");
-  assert.deepEqual(ids(await seen(page)), ["nb-cognac", "nb-cognac", "nb-cognac", "nb-cognac"]);
   const shown = await page.$$eval('[data-group="exterior"].swatch', (els) => els.filter((e) => !e.hidden).map((e) => e.dataset.value));
   assert.equal(shown.length, 10);
   assert.ok(shown.every((v) => v.startsWith("nb-")));
-  // The first Outside pick in the new family sets everything again.
-  await pick(page, "exterior", "nb-red");
-  assert.deepEqual(ids(await seen(page)), ["nb-red", "nb-red", "nb-red", "nb-red"]);
+  assert.equal(await page.locator(".family-toggle").isHidden(), true);
   await ctx.close();
 });
 
-test("Newbury locks the stash pocket on; Horween leaves it optional", async () => {
+test("Newbury locks the stash pocket on", async () => {
   const { page, ctx } = await open();
-  await pick(page, "family", "newbury");
   assert.equal(await page.locator('[data-group="stash"][data-value="none"]').isDisabled(), true);
   assert.equal(await page.getAttribute('[data-group="stash"][data-value="stash"]', "aria-checked"), "true");
-  await pick(page, "family", "horween");
-  assert.equal(await page.locator('[data-group="stash"][data-value="none"]').isDisabled(), false);
+  await ctx.close();
+});
+
+test("there is no stitching choice", async () => {
+  const { page, ctx } = await open();
+  assert.equal(await page.locator('[data-opt="thread"]').count(), 0);
+  const spec = await page.evaluate(() => buildSpec());
+  assert.doesNotMatch(spec, /Stitching/);
+  assert.doesNotMatch(await page.evaluate(() => buildCode()), /THR:/);
   await ctx.close();
 });
 
 test("the same flow works on a phone, with real taps", async () => {
   const { page, ctx, errors } = await open({ width: 390, height: 800 });
-  await pick(page, "exterior", "plum");
-  await pick(page, "interior", "ink");
-  await pick(page, "exterior", "whiskey");
+  await pick(page, "exterior", "nb-red");
+  await pick(page, "interior", "nb-navy");
+  await pick(page, "exterior", "nb-cognac");
   const s = await seen(page);
-  assert.deepEqual(ids(s), ["whiskey", "ink", "plum", "plum"]);
-  assert.deepEqual(drawn(s), ["whiskey", "ink", "plum", "plum"]);
+  assert.deepEqual(ids(s), ["nb-cognac", "nb-navy", "nb-red", "nb-red"]);
+  assert.deepEqual(drawn(s), ["nb-cognac", "nb-navy", "nb-red", "nb-red"]);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test("the build spec and code say what was chosen", async () => {
   const { page, ctx } = await open();
-  await pick(page, "exterior", "plum");
-  await pick(page, "interior", "ink");
+  await pick(page, "exterior", "nb-red");
+  await pick(page, "interior", "nb-navy");
   const spec = await page.evaluate(() => buildSpec());
-  assert.match(spec, /Leather: Horween Cavalier\nOutside: Plum/);
-  assert.match(spec, /Inside: Ink Blue/);
-  assert.match(spec, /Upper Card Pockets: Plum/);
+  assert.match(spec, /Leather: Newbury Balmoral\nOutside: Red/);
+  assert.match(spec, /Inside: Navy Blue/);
+  assert.match(spec, /Upper Card Pockets: Red/);
   const code = await page.evaluate(() => buildCode());
-  assert.match(code, /EXT:plum \/ INT:ink \/ PU:plum \/ PL:plum/);
+  assert.match(code, /EXT:nb-red \/ INT:nb-navy \/ PU:nb-red \/ PL:nb-red/);
   await ctx.close();
 });
 
@@ -154,11 +155,11 @@ test("Buy posts the build to /api/checkout, and initials add a $10 line without 
   await page.route("**/api/checkout", (route) => { posts.push(JSON.parse(route.request().postData())); route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ error: "stub" }) }); });
   page.on("dialog", (d) => d.dismiss());
   const buy = page.locator("a[data-buy]:visible").first();
-  assert.equal((await buy.textContent()).trim(), "Buy \u2014 $145");
-  assert.match(await page.textContent("#send-note-side"), /\$145\. Initials \+\$10/);
-  await page.fill("#monogram", "ABC");
   assert.equal((await buy.textContent()).trim(), "Buy \u2014 $155");
-  assert.match(await page.textContent("#send-note-side"), /\$145 \+ Initials \(\+\$10\) = \$155/);
+  assert.match(await page.textContent("#send-note-side"), /\$155\. Initials \+\$10/);
+  await page.fill("#monogram", "ABC");
+  assert.equal((await buy.textContent()).trim(), "Buy \u2014 $165");
+  assert.match(await page.textContent("#send-note-side"), /\$155 \+ Initials \(\+\$10\) = \$165/);
   await buy.click();
   await page.waitForTimeout(300);
   assert.equal(posts.length, 1);
@@ -167,7 +168,7 @@ test("Buy posts the build to /api/checkout, and initials add a $10 line without 
   assert.match(posts[0].build.spec, /Initials: ABC/);
   assert.equal(JSON.stringify(posts[0]).includes("amount"), false, "the request carries no price");
   await page.fill("#monogram", "");
-  assert.equal((await page.locator("a[data-buy]:visible").first().textContent()).trim(), "Buy \u2014 $145");
+  assert.equal((await page.locator("a[data-buy]:visible").first().textContent()).trim(), "Buy \u2014 $155");
   assert.deepEqual(errors, []);
   await ctx.close();
 });

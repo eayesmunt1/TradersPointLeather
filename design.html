@@ -588,8 +588,7 @@ body { padding-top: 64px; }
     <nav class="site-nav" id="site-nav" aria-label="Main">
     <a href="/#craft">Process</a>
     <a href="/#details">Details</a>
-    <a href="/shop/ready-to-ship">Shop</a>
-    <a href="/shop/made-to-order">Wallets</a>
+    <a href="/shop/wallets">Wallets</a>
     <a href="/shop/belts">Belts</a>
     <a href="/design.html" aria-current="page">Design Your Wallet</a>
     <a href="/#contact">Contact</a>
@@ -672,10 +671,10 @@ body { padding-top: 64px; }
 
     <div class="preview-send">
       <div class="send-actions">
-        <a class="btn-shop" data-buy href="#" aria-describedby="send-note-side">Buy — $145</a>
+        <a class="btn-shop" data-buy href="#" aria-describedby="send-note-side">Buy — $155</a>
         <a class="btn-shop btn-ghost" data-send href="#" aria-describedby="send-note-side">Discuss Your Build</a>
       </div>
-      <span class="spec-note" id="send-note-side">$145. Initials +$10. Secure checkout by Stripe.</span>
+      <span class="spec-note" id="send-note-side">$155. Initials +$10. Secure checkout by Stripe.</span>
     </div>
   </div>
 
@@ -702,10 +701,10 @@ body { padding-top: 64px; }
 
 <div class="send-bar" id="send-bar">
   <div class="send-actions">
-    <a class="btn-shop" data-buy href="#" aria-describedby="send-note-bar">Buy — $145</a>
+    <a class="btn-shop" data-buy href="#" aria-describedby="send-note-bar">Buy — $155</a>
     <a class="btn-shop btn-ghost" data-send href="#" aria-describedby="send-note-bar">Discuss Your Build</a>
   </div>
-  <span class="spec-note" id="send-note-bar">$145. Initials +$10. Secure checkout by Stripe.</span>
+  <span class="spec-note" id="send-note-bar">$155. Initials +$10. Secure checkout by Stripe.</span>
 </div>
 
 <!-- REAL PIECES -->
@@ -774,14 +773,7 @@ body { padding-top: 64px; }
             in the preview. Leave it off and the hex is used.
    ══════════════════════════════════════════════════════════════════════ */
 const LEATHERS = [
-  { id: 'whiskey', name: 'Whiskey',         line: 'Horween Cavalier', hex: '#5e331c', shade: '#361d10',
-    tex: 'leather-whiskey.jpg' },
-  { id: 'redbus',  name: 'London Bus Red',  line: 'Horween Cavalier', hex: '#4c1820', shade: '#2c0e13',
-    tex: 'leather-redbus.jpg' },
-  { id: 'ink',     name: 'Ink Blue',        line: 'Horween Cavalier', hex: '#0a2339', shade: '#061422',
-    tex: 'leather-ink.jpg' },
-  { id: 'plum',    name: 'Plum',            line: 'Horween Cavalier', hex: '#2a2833', shade: '#18171e',
-    tex: 'leather-plum.jpg' },
+  /* Horween Cavalier is no longer offered in the designer (owner, Dec 15). */
   /* Newbury Balmoral. Every color has a
      swatch photo (leather-nb-*.jpg), 1080x800 like the Horween ones. Cognac, Antique Copper, Navy and
      Sunflower are real patches from the shop's photos (Cognac uses the photo previously labeled Copper;
@@ -817,13 +809,6 @@ const LEATHERS = [
    `def` is the colour a wallet starts in when its family is picked. The copy uses
    only what the owner has said about each leather. */
 const LEATHER_LINES = [
-  { id: 'horween', line: 'Horween Cavalier', short: 'Horween', def: 'whiskey',
-    tag: 'Chicago-tanned, and limited',
-    blurb: 'Horween of Chicago has been tanning leather since 1905, and it is one of the most celebrated tanneries in the world. '
-         + 'Cavalier, a sub-class of its signature CXL, is hot-stuffed over twenty-eight days into a leather with a soft hand '
-         + 'and deep, dimensional pull-up. It takes on a patina that is different for every owner, the way heirloom boots and '
-         + 'the finest American-made wallets do. And it will not come around again: Horween has stopped producing Cavalier, '
-         + 'and what remains is limited.' },
   { id: 'newbury', line: 'Newbury Balmoral', short: 'Newbury', def: 'nb-cognac',
     tag: 'East Coast, American-made',
     blurb: 'Tanned on the American East Coast, Newbury Balmoral is dual-tanned to stand beside Horween Cavalier. Its color is '
@@ -853,15 +838,15 @@ const THREADS = [
 /* The parts of the wallet a customer picks a leather for. `def` is the
    default selection — it must be an id from LEATHERS above. */
 const TARGETS = [
-  { key: 'exterior',    code: 'EXT', label: 'Outside',            def: 'whiskey',
+  { key: 'exterior',    code: 'EXT', label: 'Outside',            def: 'nb-cognac',
     help: 'The outside of the wallet — all that shows when it is closed. Choose this first: '
         + 'the whole wallet takes this leather, and you can then change any part below on its own.' },
-  { key: 'interior',    code: 'INT', label: 'Inside',             def: 'whiskey',
+  { key: 'interior',    code: 'INT', label: 'Inside',             def: 'nb-cognac',
     help: 'The inside panels the pockets are sewn to, and what shows behind them. '
         + 'Starts matching the outside; change it here on its own.' },
-  { key: 'pocketUpper', code: 'PU',  label: 'Upper Card Pockets', def: 'whiskey',
+  { key: 'pocketUpper', code: 'PU',  label: 'Upper Card Pockets', def: 'nb-cognac',
     help: 'The two pockets sitting higher on each side.' },
-  { key: 'pocketLower', code: 'PL',  label: 'Lower Card Pockets', def: 'whiskey',
+  { key: 'pocketLower', code: 'PL',  label: 'Lower Card Pockets', def: 'nb-cognac',
     help: 'The two front pockets, closest to you.' },
 ];
 
@@ -1428,7 +1413,7 @@ const MODELS = {
     name: 'Classic Bifold',
     detail: '4 card slots, 2 pockets',
     code: 'TPL-CB',
-    price: 145,
+    price: 155,
     geo: CLASSIC_GEO,
     offersStash: true,
     closed: walletClosed,
@@ -1456,6 +1441,7 @@ const stashLocked = () => !!currentModel().offersStash && state.family === 'newb
 /* ── State ──────────────────────────────────────────────────────────── */
 const state = {};
 TARGETS.forEach((t) => { state[t.key] = t.def; });
+// No thread choice (owner, Dec 15): the drawing stitches in one colour.
 state.thread = THREADS[0].id;
 state.model = DEFAULT_MODEL;
 state.monogram = '';
@@ -1558,15 +1544,13 @@ function render() {
   const stashNote = document.getElementById('stash-note');
   stashNote.textContent = locked
     ? 'Newbury is always built with its two stash pockets, which hold 12\u201316 cards.'
-    : hasStash() && state.family === 'horween'
-      ? 'Heads up: stash pockets add bulk in Horween Cavalier, a thick leather.'
-      : '';
+    : '';
   stashNote.hidden = !stashNote.textContent;
 
   const href = buildMailtoHref();
   sendBtns.forEach((a) => { a.href = href; });
   // Each style has its own price and Payment Link; a style without a link yet cannot be bought here.
-  // Checkout is /api/checkout: $145 for the build and, with initials, a $10 line. The server sets the money.
+  // Checkout is /api/checkout: the style's price for the build and, with initials, a $10 line. The server sets the money.
   const withInitials = !!state.monogram, price = m.price + (withInitials ? INITIALS_PRICE : 0);
   buyBtns.forEach((a) => { a.hidden = false; a.href = '#'; a.textContent = `Buy \u2014 $${price}`; });
   document.querySelectorAll('[id^="send-note"]').forEach((n) => {
@@ -1634,18 +1618,14 @@ function buildOptions() {
     help: 'Each inside panel sewn across its top, closing the space behind the card '
         + 'pockets into a hidden pocket that opens at the fold.',
   });
-  groups.push({
-    key: 'thread', label: 'Stitching', help: 'The thread colour running around every seam.',
-    items: THREADS, kind: 'thread',
-  });
 
   const swatchRow = (grp, items) => `<div class="swatch-row">${items.map((it) => swatchMarkup(grp.key, it, grp.kind)).join('')}</div>`;
   document.getElementById('options').innerHTML = groups.map((grp) => grp.kind === 'family' ? `
     <div class="opt-group family-pick" data-opt="${grp.key}">
       <h2 id="lbl-${grp.key}">${grp.label}</h2>
-      <p class="opt-help">Choose one leather for the whole wallet. The two are built a little differently, so they are not mixed.</p>
+      <p class="opt-help">${LEATHER_LINES.length > 1 ? 'Choose one leather for the whole wallet. The two are built a little differently, so they are not mixed.' : 'The whole wallet is made in one leather.'}</p>
       <div class="family-row">
-        <div class="family-toggle" role="radiogroup" aria-labelledby="lbl-${grp.key}" data-group="${grp.key}">
+        <div class="family-toggle" role="radiogroup"${LEATHER_LINES.length > 1 ? '' : ' hidden'} aria-labelledby="lbl-${grp.key}" data-group="${grp.key}">
           ${LEATHER_LINES.map((l) => `
           <button type="button" class="swatch" role="radio" aria-checked="false" tabindex="-1"
                   aria-label="${l.line}" data-group="${grp.key}" data-value="${l.id}"><span>${l.short}</span></button>`).join('')}
@@ -1759,7 +1739,6 @@ function buildCode() {
   return [m.code]
     .concat(TARGETS.map((t) => `${t.code}:${state[t.key]}`))
     .concat(`LEA:${state.family}`)
-    .concat(`THR:${state.thread}`)
     .concat(m.offersStash ? [`STASH:${hasStash() ? 'yes' : 'no'}`] : [])
     .concat(`MON:${state.monogram || 'none'}`)
     .join(' / ');
@@ -1773,7 +1752,6 @@ function buildSpec() {
     return `${t.label}: ${l.name}`; // the Leather row below names the line once
   });
   rows.unshift(`Leather: ${LEATHER_LINES.find((l) => l.id === state.family).line}`);
-  rows.push(`Stitching: ${byId(THREADS, state.thread).name}`);
   if (currentModel().offersStash) rows.push(`Stash Pocket: ${hasStash() ? 'Yes' : 'No'}`);
   /* Written out even when there isn't one: a row saying None tells whoever cuts
      the wallet that no stamp was wanted, rather than leaving them to wonder

@@ -140,7 +140,27 @@
 # Archived Oct 26: Sparrow Whiskey is made to order only.
 [[redirects]]
   from = "/shop/sparrow-horween-cavalier-two-tone"
-  to = "/shop/sparrow-horween-cavalier-mto"
+  to = "/shop/sparrow-horween-cavalier-whiskey"
+  status = 301
+  force = true
+
+# Addresses renamed Dec 15: no "-mto" (every piece is made to order). The Stripe lookup keys moved with them.
+
+[[redirects]]
+  from = "/shop/sparrow-horween-cavalier-mto"
+  to = "/shop/sparrow-horween-cavalier-whiskey"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/shop/jonas-horween-cavalier-mto"
+  to = "/shop/jonas-horween-cavalier-ink-blue"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/shop/sparrow-newbury-balmoral-mto"
+  to = "/shop/sparrow-newbury-balmoral"
   status = 301
   force = true
 

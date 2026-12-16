@@ -146,12 +146,20 @@ test("no wallet page asks for a thread, and each CygnetV3 Cavalier color has its
   }
 });
 
-test("the archived Sparrow address sends buyers to the Made to Order Sparrow", async () => {
+test("the archived Sparrow address sends buyers to the Whiskey Sparrow", async () => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto(`${BASE}/shop/sparrow-horween-cavalier-two-tone`, { waitUntil: "networkidle" });
-  assert.match(page.url(), /\/shop\/sparrow-horween-cavalier-mto$/);
+  assert.match(page.url(), /\/shop\/sparrow-horween-cavalier-whiskey$/);
   await ctx.close();
+});
+
+test("the renamed product addresses send buyers to the new ones", async () => {
+  for (const [from, to] of [["sparrow-horween-cavalier-mto", "sparrow-horween-cavalier-whiskey"], ["jonas-horween-cavalier-mto", "jonas-horween-cavalier-ink-blue"], ["sparrow-newbury-balmoral-mto", "sparrow-newbury-balmoral"]]) {
+    const res = await fetch(`${BASE}/shop/${from}`, { redirect: "manual" });
+    assert.equal(res.status, 301, from);
+    assert.match(res.headers.get("location"), new RegExp(`/shop/${to}$`));
+  }
 });
 
 test("the four policy pages load, and the footer and cart link to them", async () => {

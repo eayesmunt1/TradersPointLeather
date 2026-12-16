@@ -5,7 +5,7 @@ const MAX_LINES = 20;
 const clean = (v, n = 40) => String(v ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
 
 // The designer's styles and their price. Money is decided here, never read from the request.
-const DESIGNER = { classic: { name: "Classic Bifold", amount: 14500 }, vertical: { name: "Vertical Bifold", amount: 14500 } };
+const DESIGNER = { classic: { name: "Classic Bifold", amount: 15500 }, vertical: { name: "Vertical Bifold", amount: 14500 } };
 
 // Builds a Stripe Checkout Session from {slug, qty, options, initials} entries.
 // Prices are looked up here from Stripe; nothing about money is read from the request.
