@@ -119,7 +119,7 @@ test("Ready to Ship cannot exceed stock, Made to Order is one per line", async (
   assert.equal((await order([{ slug: "plum", qty: 3, options: {} }])).statusCode, 400);
   const made = await order([{ slug: "cygnet", qty: 2, options: {} }]);
   assert.equal(made.statusCode, 400);
-  assert.match(errorOf(made), /one can be ordered/);
+  assert.match(errorOf(made), /only be ordered one at a time/);
 });
 
 test("a split line cannot over-order stock", async () => {
