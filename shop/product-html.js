@@ -5,12 +5,13 @@ export const money = (cents) => "$" + (cents / 100).toFixed(2).replace(/\.00$/, 
 export const CONTACT = "customer-support@traderspointleather.com";
 // What a sold Ready to Ship piece asks the owner for. Crisp sends it as the first chat message;
 // without Crisp the button is a mailto link carrying the same text.
-export const mtoMessage = (p) => `I'd like a ${p.name} built to order. It shows as sold.`;
-// Ready to Ship pieces (section=ready in Stripe) ship in 1-3 business days; Made to Order in 1-2 weeks.
-export const shipLine = (ready) =>
-  "Free shipping (US). " +
-  (ready ? "Ships in 1\u20133 business days." : "Ships in 1\u20132 weeks.") +
-  (ready ? " Delivery takes 5\u20137 days in the lower 48. 14-day returns if undamaged and without initials; buyer pays return shipping." : " Delivery takes 5\u20137 days in the lower 48. Made for you, so final sale unless it arrives defective or damaged.");
+export const mtoMessage = (p) => `I'd like a ${p.name} made for me. It shows as sold.`;
+// What an out-of-stock piece asks the owner for, sent the same way.
+export const stockMessage = (p) => `Please let me know when the ${p.name} is back in stock.`;
+// Every piece ships in 1-2 weeks (owner, Dec 15: too hard to keep ready-to-ship stock up to date).
+// 14-day returns on every piece (owner, Dec 15), except pieces with initials.
+export const shipLine = () =>
+  "Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. 14-day returns if undamaged and without initials; buyer pays return shipping.";
 
 // Closed size by model. A product's `size` in Stripe wins if the owner ever sets one. Siah and GV1 have none yet.
 const CLOSED_SIZE = { CygnetV2: "4.25 x 3.25 in", CygnetV3: "4.25 x 3.25 in", CygnusV2: "4.25 x 3.25 in", SparrowV2: "4 x 3.25 in" };
@@ -72,7 +73,7 @@ function select(id, label, list) {
 
 // photos: [{src, color?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {
-  const cap = p.section === "made" ? 1 : p.soldOut ? 0 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
+  const cap = p.soldOut ? 0 : p.section === "made" ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
   // A page with a pre-built color shows that color's photos when there are any.
   const photos = p.build.color && allPhotos.some((ph) => ph.color === p.build.color) ? allPhotos.filter((ph) => ph.color === p.build.color) : allPhotos;
   // Photos are shown whole (mostly 2:3 portrait) in a swipeable strip; thumbnails jump to one.
@@ -97,8 +98,8 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <div class="dots">${photos.map((ph, i) => `<button type="button" aria-label="Show photo ${i + 1}" aria-current="${i === 0}" data-color="${esc(ph.color || "")}"></button>`).join("")}</div>` : ""}
   </div>`;
   const ready = p.section === "ready";
-  // Its own category page: belts have one, and so do Ready to Ship and Made to Order.
-  const [catHref, catName] = p.type === "belt" || p.type === "collar" ? ["/shop/belts", "Belts and Dog Collars"] : ready ? ["/shop/ready-to-ship", "Ready to Ship"] : ["/shop/made-to-order", "Made to Order"];
+  // Its own category page: belts and the collar have one, every wallet shares another.
+  const [catHref, catName] = p.type === "belt" || p.type === "collar" ? ["/shop/belts", "Belts and Dog Collars"] : ["/shop/wallets", "Wallets"];
   const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${catHref}">\u2190 ${catName}</a></nav>`;
   const fields = [
     ...Object.keys(p.options)
@@ -125,10 +126,13 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     ${p.needsReview ? `<p class="notice">Draft preview: this piece is not visible to the public yet.</p>` : ""}
     ${
-      p.soldOut
+      p.outOfStock
+        ? `<p class="notice">Out of stock for now.</p>
+    <a class="btn" id="mto-request" href="mailto:${CONTACT}?subject=${encodeURIComponent("Back in stock: " + p.name)}&body=${encodeURIComponent(stockMessage(p))}" data-message="${esc(stockMessage(p))}">Ask about availability</a>`
+        : p.soldOut
         ? `<p class="notice">Sold. We can make another one for you.</p>
-    <a class="btn" id="mto-request" href="mailto:${CONTACT}?subject=${encodeURIComponent("Made to Order: " + p.name)}&body=${encodeURIComponent(mtoMessage(p))}" data-message="${esc(mtoMessage(p))}">Request MTO build</a>`
-        : `${ready ? `<p class="notice">Ready to ship${p.stock > 1 ? `. Only ${p.stock} left` : ""}.</p>` : `<p class="notice">Built for you after you order.</p>`}
+    <a class="btn" id="mto-request" href="mailto:${CONTACT}?subject=${encodeURIComponent("New build: " + p.name)}&body=${encodeURIComponent(mtoMessage(p))}" data-message="${esc(mtoMessage(p))}">Request a new build</a>`
+        : `${ready ? (p.stock > 1 ? `<p class="notice">Only ${p.stock} left.</p>` : "") : ""}
     <form id="add-form" method="post" action="/api/checkout">
       <input type="hidden" name="slug" value="${esc(p.slug)}">
       ${fields}
@@ -138,7 +142,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <noscript><p class="hint">Without JavaScript this button goes straight to checkout for this item.</p></noscript>`
     }
     ${ready || p.type !== "wallet" ? "" : `<p class="hint">Want something different? <a href="/design">Open the designer</a>.</p>`}
-    <p class="terms">${esc(shipLine(ready))}</p>
+    <p class="terms">${esc(shipLine())}</p>
     <section class="product-reviews" aria-label="Reviews">
       <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 4.9 from 34 reviews</a></p>
       ${reviewsFor(p).map((r) => `<blockquote><p>\u201c${esc(r.text)}\u201d</p><footer>${esc(r.name)} \u00b7 ${esc(r.date)}</footer></blockquote>`).join("")}

@@ -27,8 +27,6 @@ export async function handler(event) {
           const choices = l.price?.product?.description;
           return `${l.description}${l.quantity > 1 ? ` x${l.quantity}` : ""}${choices ? ` \u2014 ${choices}` : ""}`;
         }),
-        // The shipping rate carries the promise made at checkout: 1-3 business days when everything was Ready to Ship.
-        readyToShip: /1-3 business days/.test(s.shipping_cost?.shipping_rate?.display_name || ""),
         total: s.amount_total,
         currency: s.currency,
         shipTo: ship

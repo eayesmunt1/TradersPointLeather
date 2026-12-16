@@ -12,7 +12,7 @@ const html = (statusCode, body, drafts = false) => ({
 const NOINDEX = '<meta name="robots" content="noindex, nofollow">';
 const withDraftTag = (page, drafts) => (drafts && !page.includes(NOINDEX) ? page.replace("</head>", `${NOINDEX}</head>`) : page);
 
-// Serves its three section pages and /shop/<slug>: the product page rendered into the
+// Serves its two section pages (wallets, belts) and /shop/<slug>: the product page rendered into the
 // shell, or a real 404 for anything not in the catalog. A sold-out Ready to Ship piece keeps its page.
 export async function handler(event) {
   const url = new URL(event.rawUrl);
@@ -42,7 +42,7 @@ export async function handler(event) {
       shell
         .replace("<title>Product — Traders Point Leather</title>", "<title>Not found — Traders Point Leather</title>")
         .replace("</head>", `${NOINDEX}</head>`)
-        .replace(SLOT, () => `<div id="product" data-missing><h1>Not available</h1><p class="lede">This piece is no longer listed.</p><a href="/shop/ready-to-ship">Back to the shop</a></div>`)
+        .replace(SLOT, () => `<div id="product" data-missing><h1>Not available</h1><p class="lede">This piece is no longer listed.</p><a href="/shop/wallets">Back to the shop</a></div>`)
     );
   }
   const photos = manifest[slug] || p.images.map((src) => ({ src }));

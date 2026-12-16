@@ -1,67 +1,69 @@
 {
- "cygnet-horween-cavalier-mto": [
+ "cygnet-horween-cavalier-carolina-brown": [
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/01.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/01.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3586.jpg",
    "drive": "https://drive.google.com/file/d/11Nat8XDXULDZeLXgB640kqqrlvs5ugCg/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/02.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/02.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3590.jpg",
    "drive": "https://drive.google.com/file/d/1gB5QcC7ZmxiKYw_lS_XXNRd2gKPjCZGC/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/03.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/03.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3589.jpg",
    "drive": "https://drive.google.com/file/d/1ifuKmxG6xi8qOuveBwRpMOf_ed2RDQl7/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/04.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/04.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3588.jpg",
    "drive": "https://drive.google.com/file/d/1n-GPk0yFxDwpor523KC-IPTqtxCgHSu4/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/05.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/05.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3592.jpg",
    "drive": "https://drive.google.com/file/d/1XUhGSi4jeCFP_1l8213TR0yuVa9JacTi/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/06.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/06.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3593.jpg",
    "drive": "https://drive.google.com/file/d/1r284_6LGyQo-6rGeMz0C5MuZ5mp-dW8d/view"
-  },
+  }
+ ],
+ "cygnet-horween-cavalier-whiskey": [
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/01.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/01.jpg",
    "color": "Whiskey",
    "source": "IMG_3863.jpg",
    "drive": "https://drive.google.com/file/d/1K_yNyFK8dn2SfqYQR2TsXdaxkPPGaxOh/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/02.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/02.jpg",
    "color": "Whiskey",
    "source": "IMG_3861.jpg",
    "drive": "https://drive.google.com/file/d/15M61MxP-ulaUCTou6Js7iMGKgTUMsI62/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/03.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/03.jpg",
    "color": "Whiskey",
    "source": "IMG_3864.jpg",
    "drive": "https://drive.google.com/file/d/17ZoqLpnncbwelkypk9u0PcoUPMf3B1Vf/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/04.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/04.jpg",
    "color": "Whiskey",
    "source": "IMG_3862.jpg",
    "drive": "https://drive.google.com/file/d/1Rg38lMyKMAaW0umRsSfN8ElfpM0NEr-7/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/05.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/05.jpg",
    "color": "Whiskey",
    "source": "IMG_3865.jpg",
    "drive": "https://drive.google.com/file/d/1CsnsmL8NtSWhEm78h76a_lMZTKQHDK5u/view"
@@ -526,6 +528,110 @@
   },
   {
    "src": "/img/cygnus-shell-cordovan-inverse-marbled/10.jpg"
+  }
+ ],
+ "sparrow-shell-cordovan-marbled": [
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/01.jpg",
+   "source": "IMG_3780.jpg",
+   "drive": "https://drive.google.com/file/d/1oflQMAxLX63RxMzGeDhf7E3rE35pnnFJ/view"
+  },
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/02.jpg",
+   "source": "IMG_3781.jpg",
+   "drive": "https://drive.google.com/file/d/1Rqod_yCGp8CM693o2byy6ew-4bmv71-M/view"
+  },
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/03.jpg",
+   "source": "IMG_3713.jpg",
+   "drive": "https://drive.google.com/file/d/1FfhPuPKj23awxa21eEwBRa6WRNaA-2OG/view"
+  },
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/04.jpg",
+   "source": "IMG_3712.jpg",
+   "drive": "https://drive.google.com/file/d/1_nFzLmIGkYPcOftr5uWgnmEn8xi4AeqB/view"
+  }
+ ],
+ "cygnus-italian-waxy-olmo": [
+  {
+   "src": "/img/cygnus-italian-waxy-olmo/01.jpg",
+   "color": "Waxy Olmo",
+   "source": "IMG_3779.jpg",
+   "drive": "https://drive.google.com/file/d/1VB_ToocaycCndqujHAUjFTQD7pxYUOs1/view"
+  },
+  {
+   "src": "/img/cygnus-italian-waxy-olmo/02.jpg",
+   "color": "Waxy Olmo",
+   "source": "IMG_3772.jpg",
+   "drive": "https://drive.google.com/file/d/1thUwMuodo9gG4WUpc5vOoodOaW_BLpZp/view"
+  },
+  {
+   "src": "/img/cygnus-italian-waxy-olmo/03.jpg",
+   "color": "Waxy Olmo",
+   "source": "IMG_3774.jpg",
+   "drive": "https://drive.google.com/file/d/1x6yqBkn640rChfLDnmq1AGiYlp_sG6pA/view"
+  },
+  {
+   "src": "/img/cygnus-italian-waxy-olmo/04.jpg",
+   "color": "Waxy Olmo",
+   "source": "IMG_3777.jpg",
+   "drive": "https://drive.google.com/file/d/1n1BgiuVpeuHiYEXSgkd9TUqPZ-degSjH/view"
+  },
+  {
+   "src": "/img/cygnus-italian-waxy-olmo/05.jpg",
+   "color": "Waxy Olmo",
+   "source": "IMG_3775.jpg",
+   "drive": "https://drive.google.com/file/d/1ky8QCHckzb447qauGd3_aWZXPuEl0BXc/view"
+  },
+  {
+   "src": "/img/cygnus-italian-waxy-olmo/06.jpg",
+   "color": "Waxy Olmo",
+   "source": "IMG_3776.jpg",
+   "drive": "https://drive.google.com/file/d/1UFZm6NNuCuT6ouiKofAx2we3GwdITjzS/view"
+  },
+  {
+   "src": "/img/cygnus-italian-waxy-olmo/07.jpg",
+   "color": "Waxy Olmo",
+   "source": "IMG_3771.jpg",
+   "drive": "https://drive.google.com/file/d/1BHa37Z2hlN5lABa4B775fC7Y19jAUbYu/view"
+  }
+ ],
+ "cygnus-italian-cognac-minerva": [
+  {
+   "src": "/img/cygnus-italian-cognac-minerva/01.jpg",
+   "color": "Cognac Minerva",
+   "source": "IMG_3926.jpg",
+   "drive": "https://drive.google.com/file/d/1hQVpozmLOtKUt9I1jJKvQWYjPs3fBkTU/view"
+  },
+  {
+   "src": "/img/cygnus-italian-cognac-minerva/02.jpg",
+   "color": "Cognac Minerva",
+   "source": "IMG_3925.jpg",
+   "drive": "https://drive.google.com/file/d/1MFmwWDXHXiUMm8TOp4FE2g_6FpsBiD8X/view"
+  },
+  {
+   "src": "/img/cygnus-italian-cognac-minerva/03.jpg",
+   "color": "Cognac Minerva",
+   "source": "IMG_3930.jpg",
+   "drive": "https://drive.google.com/file/d/1OPZwXqKPv-XIyWtkLa2lLlf_QEaA8_iI/view"
+  },
+  {
+   "src": "/img/cygnus-italian-cognac-minerva/04.jpg",
+   "color": "Cognac Minerva",
+   "source": "IMG_3927.jpg",
+   "drive": "https://drive.google.com/file/d/1Wg7z-Qk6OUn-PyetI6y735kcb_u0IZfo/view"
+  },
+  {
+   "src": "/img/cygnus-italian-cognac-minerva/05.jpg",
+   "color": "Cognac Minerva",
+   "source": "IMG_3935.jpg",
+   "drive": "https://drive.google.com/file/d/1Xjc2dXkqsJfVOPGM3atF7hdMnBYpPZmr/view"
+  },
+  {
+   "src": "/img/cygnus-italian-cognac-minerva/06.jpg",
+   "color": "Cognac Minerva",
+   "source": "IMG_3934.jpg",
+   "drive": "https://drive.google.com/file/d/1uCzhGbsMeJiAfzLZT5ThuyQ9elZAumaR/view"
   }
  ]
 }

@@ -28,6 +28,7 @@ const PRICES = [
   product("belt", "Belt", { section: "made", type: "belt", size_input: "text", size_label: "Belt length" }, 9500),
   product("collar", "Collar", { section: "made", type: "collar", size_input: "text", size_label: "Size" }, 5000),
   product("cygnet", "CygnetV2 Cavalier", { section: "made", monogram: "true", type: "wallet", build_color: "Whiskey", build_thread: "Cream" }),
+  product("away", "CygnusV3 Away", { section: "made", monogram: "true", type: "wallet", out_of_stock: "true" }),
   product("draft", "Draft", { section: "made", type: "wallet", needs_review: "draft_description" }),
   product("monogram", "Monogram", { type: "addon" }, 1000),
 ];
@@ -52,11 +53,11 @@ const order = (items) => checkout({ httpMethod: "POST", headers: { "content-type
 const session = () => calls.find((c) => c.path === "/checkout/sessions" && c.method === "POST")?.body;
 const errorOf = (res) => JSON.parse(res.body).error;
 
-test("a Ready to Ship piece checks out with its ship time", async () => {
+test("every piece checks out with the 1-2 week ship time", async () => {
   stubStripe();
   const res = await order([{ slug: "plum", qty: 2, options: {} }]);
   assert.equal(res.statusCode, 200);
-  assert.match(session()["shipping_options[0][shipping_rate_data][display_name]"], /1-3 business days/);
+  assert.match(session()["shipping_options[0][shipping_rate_data][display_name]"], /1-2 weeks/);
 });
 
 test("every session opts out of Managed Payments unless STRIPE_MANAGED_PAYMENTS=true", async () => {
@@ -106,12 +107,19 @@ test("a sold-out piece is refused", async () => {
   assert.match(errorOf(res), /has sold/);
 });
 
+test("a piece marked out of stock is refused, Made to Order included", async () => {
+  stubStripe();
+  const res = await order([{ slug: "away", qty: 1, options: {} }]);
+  assert.equal(res.statusCode, 400);
+  assert.match(errorOf(res), /out of stock for now/);
+});
+
 test("Ready to Ship cannot exceed stock, Made to Order is one per line", async () => {
   stubStripe();
   assert.equal((await order([{ slug: "plum", qty: 3, options: {} }])).statusCode, 400);
   const made = await order([{ slug: "cygnet", qty: 2, options: {} }]);
   assert.equal(made.statusCode, 400);
-  assert.match(errorOf(made), /one can be ordered/);
+  assert.match(errorOf(made), /only be ordered one at a time/);
 });
 
 test("a split line cannot over-order stock", async () => {
@@ -272,8 +280,9 @@ test("the sitemap lists only the static pages while the shop is hidden", async (
 test("the sitemap lists the shop and every published product, sold ones included", async () => {
   const xml = await sitemapFor(true);
   assert.doesNotMatch(xml, /traderspointleather\.com\/shop<\/loc>/);
-  assert.match(xml, /traderspointleather\.com\/shop\/ready-to-ship<\/loc>/);
-  for (const page of ["ready-to-ship", "made-to-order", "belts"]) assert.match(xml, new RegExp(`/shop/${page}</loc>`));
+  assert.match(xml, /traderspointleather\.com\/shop\/wallets<\/loc>/);
+  for (const page of ["wallets", "belts"]) assert.match(xml, new RegExp(`/shop/${page}</loc>`));
+  for (const gone of ["ready-to-ship", "made-to-order"]) assert.doesNotMatch(xml, new RegExp(`/shop/${gone}</loc>`)); // redirected to Wallets
   assert.match(xml, /\/shop\/plum</);
   assert.match(xml, /\/shop\/gone</); // sold out, page stays up
   assert.doesNotMatch(xml, /\/shop\/draft</);
@@ -303,14 +312,6 @@ test("the order summary reads the shipping address and shows names with choices"
   assert.deepEqual(o.shipTo, { name: "Test Buyer", lines: ["123 Test Street", "Indianapolis IN 46201"] });
   assert.deepEqual(o.details, ["GV1 — Snap: Double Snap · Initials: EY"]);
   assert.deepEqual(o.items, [{ name: "GV1", quantity: 1, total: 6500, choices: "Snap: Double Snap · Initials: EY" }]);
-});
-
-test("the order summary says whether everything was Ready to Ship", async () => {
-  const rate = (display_name) => ({ ...paidSession, shipping_cost: { shipping_rate: { display_name } } });
-  stubStripe({ "GET /checkout/sessions/cs_test_abc123": rate("Free shipping · ships in 1-3 business days") });
-  assert.equal(JSON.parse((await orderHandler({ queryStringParameters: { session_id: "cs_test_abc123" } })).body).readyToShip, true);
-  stubStripe({ "GET /checkout/sessions/cs_test_abc123": rate("Free shipping · ships in 1-2 weeks") });
-  assert.equal(JSON.parse((await orderHandler({ queryStringParameters: { session_id: "cs_test_abc123" } })).body).readyToShip, false);
 });
 
 test("the owner email carries the shipping address and the oversold line", async () => {
@@ -368,12 +369,19 @@ test("a sold piece is OutOfStock, and each section page has its own title", asyn
   stubShop();
   const gone = await shopPage({ rawUrl: "https://shop.test/shop/gone" });
   assert.match(gone.body, /schema\.org\/OutOfStock/);
+  // A Made to Order piece marked out of stock says so, offers no cart form, and asks about availability instead.
+  const away = await shopPage({ rawUrl: "https://shop.test/shop/away" });
+  assert.match(away.body, /schema\.org\/OutOfStock/);
+  assert.match(away.body, /Out of stock for now/);
+  assert.match(away.body, /Ask about availability/);
+  assert.doesNotMatch(away.body, /id="add-form"/);
+  assert.doesNotMatch(away.body, /Sold\. We can make another/);
   const titles = new Set();
-  for (const path of ["/shop/ready-to-ship", "/shop/made-to-order", "/shop/belts"]) {
+  for (const path of ["/shop/wallets", "/shop/belts"]) {
     const res = await shopPage({ rawUrl: `https://shop.test${path}` });
     assert.equal(res.statusCode, 200, path);
     titles.add(/<title>(.*?)<\/title>/.exec(res.body)[1]);
     assert.match(res.body, new RegExp(`canonical" href="https://traderspointleather\\.com${path}"`));
   }
-  assert.equal(titles.size, 3);
+  assert.equal(titles.size, 2);
 });

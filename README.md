@@ -12,7 +12,7 @@ so there is no `package.json`.
 
 | Path | Function | Purpose |
 | --- | --- | --- |
-| `/shop`, `/shop/ready-to-ship`, `/shop/made-to-order`, `/shop/belts` | `shop/index.html` + `shop/shop.js` | One static shell. `/shop` is a landing page with a tile per page; the three pages list Ready to Ship pieces in stock, Made to Order wallets and the collar, and belts. `shop.js` picks which from the address. |
+| `/shop/wallets`, `/shop/belts` | `shop/index.html` + `shop/shop.js` | One static shell. `/shop/wallets` lists every wallet, Ready to Ship and Made to Order together (pieces that can be bought first, then any marked out of stock); `/shop/belts` lists the belts and the dog collar. `shop.js` picks which from the address. `/shop`, `/shop/ready-to-ship` and `/shop/made-to-order` redirect to Wallets. |
 | `/shop/<slug>` | `netlify/functions/shop-page.js` | Product page rendered on the server (works without JavaScript); real 404 for unknown slugs |
 | `/api/catalog` | `netlify/functions/catalog.js` | Read-only catalog from Stripe |
 | `/api/checkout` | `netlify/functions/checkout.js` | Validates the cart, creates the Session |
@@ -21,9 +21,11 @@ so there is no `package.json`.
 
 The catalog lives in Stripe: each Product has one Price whose `lookup_key` is the slug. Product
 metadata drives the pages (`one_of_a_kind`, `stock`, `monogram`, `options_color`,
-`options_thread`, `options_size`, `size_input`, `size_label`, `needs_review`, `ready_to_ship`). Everything ships in 1–2 weeks unless its product has
-`ready_to_ship=true`, which switches it to 1–3 business days and adds a "Ready to ship" badge;
-a cart gets the faster estimate only when every item is ready. "Made to order" is dropped from
+`options_size`, `size_input`, `size_label`, `needs_review`, `ready_to_ship`, `out_of_stock`). `out_of_stock=true` takes any
+piece off sale for now, Ready to Ship or Made to Order: it stays listed, after the pieces that can be bought, with an
+"Out of stock" badge and no cart form, and its stock count is left alone. Delete the key to put it back. A wallet
+that comes in several colors is one Product per color (for example `cygnet-horween-cavalier-whiskey` and
+`-carolina-brown`), each with `build_color` and its own `img/<slug>/` photos. Every piece ships in 1–2 weeks, and nothing on the shop pages labels a piece as "ready to ship" or "made to order" (owner, Dec 15: too hard to keep up to date). Returns are 14 days on every piece without initials (owner, Dec 15); a product's `section` no longer changes ship time or returns. "Made to order" is dropped from
 product names on display, since every piece is made to order by default. The `monogram`
 product is the $10 add-on. Stripe sandbox and live are separate catalogs: use the sandbox key
 until launch, then recreate the catalog in live mode.
@@ -78,7 +80,7 @@ Without JavaScript a product page's button posts straight to checkout for that o
 - The home page's Shop link shows, and every buy link points at the shop. Each link keeps its old Etsy
   URL in `data-etsy`, so setting the flag to `false` swaps them back to Etsy and hides the Shop link: a
   one-line rollback.
-- `/sitemap.xml` (a function, built from the Stripe catalog) lists the three section pages and every published product
+- `/sitemap.xml` (a function, built from the Stripe catalog) lists the two section pages and every published product
   page, sold Ready to Ship pieces included. With the flag `false` it lists only the home page and the designer.
 - The shop pages have no `noindex` tag. `cart.html` and `order-thanks.html` keep theirs, and a `?drafts=1`
   preview of unapproved products is added `noindex` by the page itself.
@@ -88,7 +90,7 @@ Without JavaScript a product page's button posts straight to checkout for that o
 Locally, `npx netlify-cli dev --offline` serves the site with the functions. `python3 -m http.server`
 serves the home page and the designer but not `/shop` or `/api/*`.
 
-`ready-to-ship`, `made-to-order` and `belts` are reserved: no product's lookup key may be one of them, or its page would be hidden by the category page.
+`wallets`, `belts`, `ready-to-ship` and `made-to-order` are reserved: no product's lookup key may be one of them, or its page would be hidden by the category page or a redirect.
 
 ### Known limits
 

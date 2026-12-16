@@ -20,40 +20,56 @@ async function open(path, viewport = { width: 1280, height: 900 }) {
 }
 const cards = (page) => page.$$eval("#listing a.card", (cs) => cs.map((c) => ({ href: c.getAttribute("href"), name: c.querySelector("h2").textContent })));
 
-test("the archived Plum page sends visitors to Ready to Ship with a temporary redirect", async () => {
+test("the archived Plum page sends visitors to Wallets with a temporary redirect", async () => {
   const res = await fetch(`${BASE}/shop/cygnet-horween-cavalier-plum`, { redirect: "manual" });
   assert.equal(res.status, 302);
-  assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/ready-to-ship");
+  assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/wallets");
 });
 
-test("/shop has no landing page: it redirects permanently to Ready to Ship", async () => {
-  for (const path of ["/shop", "/shop/"]) {
+test("/shop has no landing page, and the retired Ready to Ship and Made to Order pages all redirect permanently to Wallets", async () => {
+  for (const path of ["/shop", "/shop/", "/shop/ready-to-ship", "/shop/made-to-order"]) {
     const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
     assert.equal(res.status, 301, path);
-    assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/ready-to-ship", path);
+    assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/wallets", path);
   }
 });
 
-test("Ready to Ship lists only finished pieces that are in stock, and no belts", async () => {
-  const { page, ctx } = await open("/shop/ready-to-ship");
-  assert.equal(await page.textContent("#shop-title"), "Ready to Ship");
-  assert.match(await page.title(), /^Ready to Ship/);
-  const list = await cards(page);
-  assert.ok(list.length > 0);
-  assert.ok(list.every((c) => !/belt/i.test(c.href)));
-  // A Made to Order build is never listed here.
-  const slugs = list.map((c) => c.href.replace("/shop/", ""));
-  assert.ok(!slugs.includes("gv1-horween-cypress"));
+test("the old CygnetV3 Cavalier address now lands on the Whiskey page", async () => {
+  const res = await fetch(`${BASE}/shop/cygnet-horween-cavalier-mto`, { redirect: "manual" });
+  assert.equal(res.status, 301);
+  assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/cygnet-horween-cavalier-whiskey");
+});
+
+test("the old CygnusV3 Italian address now lands on the Waxy Olmo page", async () => {
+  const res = await fetch(`${BASE}/shop/cygnus-italian-mto`, { redirect: "manual" });
+  assert.equal(res.status, 301);
+  assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/cygnus-italian-waxy-olmo");
+});
+
+test("Wallets lists every wallet, every wallet together, and no belts or collar", async () => {
+  const { page, ctx } = await open("/shop/wallets");
+  assert.equal(await page.textContent("#shop-title"), "Wallets");
+  assert.match(await page.title(), /^Wallets/);
+  const slugs = (await cards(page)).map((c) => c.href.replace("/shop/", ""));
+  assert.ok(slugs.includes("gv1-horween-cypress"), "a wallet is missing");
+  assert.ok(slugs.includes("cygnet-horween-cavalier-carolina-brown") && slugs.includes("cygnet-horween-cavalier-whiskey"), "the Cavalier colors are separate cards");
+  assert.ok(!slugs.includes("cygnet-horween-cavalier-mto"), "the retired combined Cavalier page is listed");
+  assert.ok(!slugs.includes("collar-horween-cxl"), "the collar is on the Wallets page");
+  assert.ok(slugs.every((s) => !s.startsWith("belt-")), "a belt is on the Wallets page");
   await ctx.close();
 });
 
-test("Made to Order lists the wallets, and no belts or collar", async () => {
-  const { page, ctx } = await open("/shop/made-to-order");
-  assert.equal(await page.textContent("#shop-title"), "Made to Order");
-  const slugs = (await cards(page)).map((c) => c.href.replace("/shop/", ""));
-  assert.ok(slugs.includes("gv1-horween-cypress"));
-  assert.ok(!slugs.includes("collar-horween-cxl"), "the collar is on the Made to Order page");
-  assert.ok(slugs.every((s) => !s.startsWith("belt-")), "a belt is on the Made to Order page");
+test("a wallet marked out of stock stays listed after the ones that can be bought, with a badge and no cart form", async () => {
+  const { page, ctx } = await open("/shop/wallets");
+  const rows = await page.$$eval("#listing a.card", (cs) => cs.map((c) => ({ href: c.getAttribute("href"), out: c.classList.contains("out"), badge: c.querySelector(".badge")?.textContent || "" })));
+  const marbled = rows.filter((r) => /shell-cordovan/.test(r.href));
+  assert.ok(marbled.length >= 2, "the marbled shell cordovan wallets are not listed");
+  for (const r of marbled) assert.ok(r.out && /Out of stock/.test(r.badge), `${r.href} is not marked out of stock`);
+  const firstOut = rows.findIndex((r) => r.out);
+  assert.ok(rows.slice(firstOut).every((r) => r.out), "an in-stock wallet comes after an out-of-stock one");
+  await page.goto(`${BASE}/shop/cygnus-shell-cordovan-marbled`, { waitUntil: "networkidle" });
+  assert.match(await page.innerText("main"), /Out of stock for now/);
+  assert.equal(await page.locator("#add-form").count(), 0);
   await ctx.close();
 });
 
@@ -70,19 +86,18 @@ test("Belts and Dog Collars has its own page with the belts and the collar only"
 test("the tabs and the header move between the pages and mark where you are", async () => {
   const { page, ctx } = await open("/shop/belts");
   const tabs = await page.$$eval("#shop-tabs a", (as) => as.map((a) => `${a.textContent}|${a.getAttribute("href")}|${a.getAttribute("aria-current") || ""}`));
-  assert.deepEqual(tabs, ["Ready to Ship|/shop/ready-to-ship|", "Made to Order|/shop/made-to-order|", "Belts and Dog Collars|/shop/belts|page"]);
+  assert.deepEqual(tabs, ["Wallets|/shop/wallets|", "Belts and Dog Collars|/shop/belts|page"]);
   assert.equal(await page.getAttribute('.site-nav a[href="/shop/belts"]', "aria-current"), "page");
-  await page.click('#shop-tabs a:has-text("Made to Order")');
-  await page.waitForURL(/\/shop\/made-to-order$/);
+  await page.click('#shop-tabs a:has-text("Wallets")');
+  await page.waitForURL(/\/shop\/wallets$/);
   await page.waitForSelector("#listing .grid");
-  // Made to Order highlights Wallets; Shop is Ready to Ship.
-  assert.equal(await page.getAttribute('.site-nav a[href="/shop/made-to-order"]', "aria-current"), "page");
-  assert.equal(await page.getAttribute('.site-nav a[href="/shop/ready-to-ship"]', "aria-current"), null);
+  assert.equal(await page.getAttribute('.site-nav a[href="/shop/wallets"]', "aria-current"), "page");
+  assert.equal(await page.getAttribute('.site-nav a[href="/shop/belts"]', "aria-current"), null);
   await ctx.close();
 });
 
 test("a product page links back to its own category", async () => {
-  for (const [slug, href, name] of [["gv1-horween-cypress", "/shop/made-to-order", "Made to Order"], ["belt-horween-cxl-raven", "/shop/belts", "Belts and Dog Collars"], ["collar-horween-cxl", "/shop/belts", "Belts and Dog Collars"], ["cygnet-newbury-balmoral-sunflower", "/shop/ready-to-ship", "Ready to Ship"]]) {
+  for (const [slug, href, name] of [["gv1-horween-cypress", "/shop/wallets", "Wallets"], ["belt-horween-cxl-raven", "/shop/belts", "Belts and Dog Collars"], ["collar-horween-cxl", "/shop/belts", "Belts and Dog Collars"], ["cygnet-newbury-balmoral-sunflower", "/shop/wallets", "Wallets"]]) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await page.goto(`${BASE}/shop/${slug}`, { waitUntil: "networkidle" });
@@ -93,7 +108,7 @@ test("a product page links back to its own category", async () => {
 });
 
 test("the shop pages fit a phone", async () => {
-  for (const path of ["/shop/ready-to-ship", "/shop/made-to-order", "/shop/belts"]) {
+  for (const path of ["/shop/wallets", "/shop/belts"]) {
     const { page, ctx, errors } = await open(path, { width: 390, height: 800 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${path}: sideways scroll`);
     assert.deepEqual(errors, [], path);
@@ -101,29 +116,32 @@ test("the shop pages fit a phone", async () => {
   }
 });
 
-test("GV1 asks for a thread and a snap, and will not add until both are chosen", async () => {
+test("GV1 asks for a snap only, and will not add until one is chosen", async () => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto(`${BASE}/shop/gv1-horween-cypress`, { waitUntil: "networkidle" });
   const valid = () => page.evaluate(() => document.querySelector("#add-form").checkValidity());
-  assert.equal(await page.$$eval('#add-form select[required]', (s) => s.map((e) => e.name).join(",")), "thread,snap");
+  assert.equal(await page.$$eval('#add-form select[required]', (s) => s.map((e) => e.name).join(",")), "snap");
   assert.equal(await valid(), false);
-  await page.selectOption("[name=thread]", "Havana Brown");
-  assert.equal(await valid(), false, "a thread alone is not enough");
   await page.selectOption("[name=snap]", "Double Snap");
   assert.equal(await valid(), true);
   await page.click('#add-form button[type=submit]');
   await page.waitForSelector("dialog[open]");
-  assert.match(await page.innerText("dialog .drawer-body"), /Thread: Havana Brown · Snap: Double Snap/);
+  assert.match(await page.innerText("dialog .drawer-body"), /Snap: Double Snap/);
   await ctx.close();
 });
 
-test("pages that fix their thread do not ask for one", async () => {
-  for (const slug of ["siah-horween-cavalier", "cygnet-horween-cavalier-mto"]) {
+test("no wallet page asks for a thread, and each CygnetV3 Cavalier color has its own page and photos", async () => {
+  for (const slug of ["siah-horween-cavalier", "gv1-horween-cypress", "cygnet-horween-cavalier-carolina-brown", "cygnet-horween-cavalier-whiskey"]) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await page.goto(`${BASE}/shop/${slug}`, { waitUntil: "networkidle" });
     assert.equal(await page.locator('#add-form select[name="thread"]').count(), 0, slug);
+    if (slug.startsWith("cygnet-horween-cavalier-")) {
+      assert.equal(await page.locator('#add-form select[name="color"]').count(), 0, `${slug} is one color`);
+      const srcs = await page.$$eval(".slide img", (is) => is.map((i) => i.getAttribute("src")));
+      assert.ok(srcs.length >= 5 && srcs.every((s) => s.startsWith(`/img/${slug}/`)), `${slug}: ${srcs}`);
+    }
     await ctx.close();
   }
 });

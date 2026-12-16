@@ -65,7 +65,7 @@ export async function handler(event) {
       return;
     }
     if (product.soldOut) {
-      problems.push(`${product.name} has sold. Ask for a Made to Order build instead.`);
+      problems.push(product.outOfStock ? `${product.name} is out of stock for now.` : `${product.name} has sold. Ask us to make another one instead.`);
       return;
     }
     const qty = Number(raw.qty);
@@ -74,7 +74,7 @@ export async function handler(event) {
     if (!Number.isInteger(qty) || qty < 1 || total > maxQty(product)) {
       problems.push(
         product.section === "made"
-          ? `${product.name} is built to order, so only one can be ordered at a time.`
+          ? `${product.name} can only be ordered one at a time.`
           : `${product.name}: only ${maxQty(product)} available.`
       );
       return;
@@ -174,8 +174,7 @@ export async function handler(event) {
 
   if (problems.length) return reply(400, { error: [...new Set(problems)].join(" ") });
 
-  // 1-2 weeks to ship unless every piece is Ready to Ship (section=ready); 5-7 days in transit either way.
-  const ready = !build && items.every((raw) => catalog.get(clean(raw?.slug, 80))?.readyToShip);
+  // Every order ships in 1-2 weeks (owner, Dec 15); 5-7 days in transit.
   const origin = process.env.SITE_URL || process.env.URL || event.headers.origin;
   const now = Math.floor(Date.now() / 1000);
   try {
@@ -188,11 +187,9 @@ export async function handler(event) {
         {
           shipping_rate_data: {
             type: "fixed_amount",
-            display_name: ready ? "Free shipping · ships in 1-3 business days" : "Free shipping · ships in 1-2 weeks",
+            display_name: "Free shipping · ships in 1-2 weeks",
             fixed_amount: { amount: 0, currency: "usd" },
-            delivery_estimate: ready
-              ? { minimum: { unit: "day", value: 6 }, maximum: { unit: "day", value: 12 } }
-              : { minimum: { unit: "day", value: 12 }, maximum: { unit: "day", value: 21 } },
+            delivery_estimate: { minimum: { unit: "day", value: 12 }, maximum: { unit: "day", value: 21 } },
           },
         },
       ],
@@ -202,7 +199,7 @@ export async function handler(event) {
       cancel_url: build ? `${origin}/design.html` : `${origin}/cart`,
       // Shown above the Pay button. Stripe's own consent checkbox needs the terms URL set in the
       // dashboard (Settings > Public details) first, so the links are given as text here.
-      custom_text: { submit: { message: `By paying you agree to our terms and returns policy: ${origin}/terms and ${origin}/returns. Made to Order, monogrammed and sized pieces are final sale.` } },
+      custom_text: { submit: { message: `By paying you agree to our terms and returns policy: ${origin}/terms and ${origin}/returns. Returns are accepted within 14 days if the piece is undamaged and has no initials.` } },
       ...(process.env.STRIPE_TAX === "true" ? { automatic_tax: { enabled: true } } : {}),
       // Managed Payments is off for this shop: accounts with it on by default reject our shipping
       // address collection and line items with no product tax code. Set STRIPE_MANAGED_PAYMENTS=true

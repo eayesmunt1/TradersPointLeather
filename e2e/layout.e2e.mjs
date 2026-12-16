@@ -96,7 +96,7 @@ test("thumbnails are 72px squares on a desktop, and dots replace them on a phone
 });
 
 test("the category tabs stay on one row on a phone", async () => {
-  const { page, ctx } = await open("/shop/made-to-order", { width: 390, height: 800 });
+  const { page, ctx } = await open("/shop/wallets", { width: 390, height: 800 });
   await page.waitForSelector("#listing .grid");
   const rows = await page.$$eval("#shop-tabs a", (a) => new Set(a.map((x) => Math.round(x.getBoundingClientRect().top))).size);
   assert.equal(rows, 1);
@@ -104,11 +104,11 @@ test("the category tabs stay on one row on a phone", async () => {
 });
 
 test("shop cards split the color from the leather, and prices line up", async () => {
-  const { page, ctx } = await open("/shop/made-to-order", { width: 390, height: 800 });
+  const { page, ctx } = await open("/shop/wallets", { width: 390, height: 800 });
   await page.waitForSelector("#listing .grid");
   const off = await page.$$eval(".card", (cs) => [...new Set(cs.map((c) => Math.round(c.getBoundingClientRect().bottom - c.querySelector(".price").getBoundingClientRect().bottom)))]);
   assert.equal(off.length, 1, `prices sit at different heights in their cards: ${off}`);
-  const cygnet = await page.$$eval(".card h2", (hs) => hs.map((h) => h.textContent).filter((t) => /^CygnetV2 \u00b7 /.test(t)));
+  const cygnet = await page.$$eval(".card h2", (hs) => hs.map((h) => h.textContent).filter((t) => /^CygnetV[23] \u00b7 /.test(t)));
   assert.ok(cygnet.length >= 2, "Cygnet cards lead with the color");
   const types = await page.$$eval(".card h2", (hs) => hs.map((h) => h.textContent).filter((t) => /Card Sleeve|Minimalist/.test(t)));
   assert.deepEqual(types, [], "a product type leads a card title");
@@ -127,9 +127,9 @@ test("the designer has the shared header, one buy block and no page errors", asy
   }
 });
 
-test("every shop card image is square on all three category pages", async () => {
+test("every shop card image is square on both category pages", async () => {
   for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-    for (const path of ["/shop/made-to-order", "/shop/ready-to-ship", "/shop/belts"]) {
+    for (const path of ["/shop/wallets", "/shop/belts"]) {
       const { page, ctx } = await open(path, vp);
       await page.waitForSelector("#listing .grid");
       await page.waitForTimeout(800);
@@ -140,10 +140,10 @@ test("every shop card image is square on all three category pages", async () => 
   }
 });
 
-test("the empty cart has a Shop button, the three category tiles and the footer; lines use the card naming", async () => {
+test("the empty cart has a Shop button, the Wallets and Belts tiles and the footer; lines use the card naming", async () => {
   const { page, ctx } = await open("/cart", { width: 390, height: 844 });
   await page.waitForSelector(".cart-tiles .card");
-  assert.equal(await page.locator(".cart-tiles .card").count(), 3);
+  assert.deepEqual(await page.$$eval(".cart-tiles .card h2", (hs) => hs.map((h) => h.textContent)), ["Wallets", "Belts and Dog Collars"]);
   assert.equal(await page.locator("#cart-page a.btn", { hasText: "Shop" }).count(), 1);
   assert.equal(await page.locator("footer.site-footer").isVisible(), true);
   await page.evaluate(() => localStorage.setItem("tpl-cart-v1", JSON.stringify([{ slug: "cygnet-horween-cavalier-sunflower", qty: 1, options: {}, initials: "" }])));
@@ -153,18 +153,10 @@ test("the empty cart has a Shop button, the three category tiles and the footer;
   await ctx.close();
 });
 
-test("an odd last tile spans both columns on a phone", async () => {
-  const { page, ctx } = await open("/cart", { width: 390, height: 844 });
-  await page.waitForSelector(".cart-tiles .card");
-  const [a, , c] = await page.$$eval(".cart-tiles > li", (ls) => ls.map((l) => Math.round(l.getBoundingClientRect().width)));
-  assert.ok(c > a * 1.8, `third tile is ${c}px, first is ${a}px`);
-  await ctx.close();
-});
-
 test("the warm palette is the default and ?theme=classic brings back the old one for the tab", async () => {
-  const { page, ctx } = await open("/shop/ready-to-ship", { width: 390, height: 800 });
+  const { page, ctx } = await open("/shop/wallets", { width: 390, height: 800 });
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(28, 23, 19)");
-  await page.goto(`${BASE}/shop/ready-to-ship?theme=classic`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/shop/wallets?theme=classic`, { waitUntil: "networkidle" });
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(15, 13, 11)");
   await page.goto(`${BASE}/cart`, { waitUntil: "networkidle" }); // sticks for the tab
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(15, 13, 11)");

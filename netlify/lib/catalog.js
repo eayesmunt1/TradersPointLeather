@@ -63,8 +63,11 @@ export function shape(price) {
     section,
     readyToShip: section === "ready",
     stock,
-    // A Ready to Ship piece with no stock left stays listed, but cannot be bought.
-    soldOut: section === "ready" && stock !== null && stock <= 0,
+    // `out_of_stock=true` in Stripe marks any piece, Ready to Ship or Made to Order, as out of stock for now.
+    // Delete the key to put it back on sale. Unlike a sale, it says nothing about the piece being gone for good.
+    outOfStock: m.out_of_stock === "true",
+    // A sold-out piece stays listed, but cannot be bought: a Ready to Ship piece with no stock left, or one marked out of stock.
+    soldOut: m.out_of_stock === "true" || (section === "ready" && stock !== null && stock <= 0),
     monogram: m.monogram === "true",
     options: optionLists(m),
     // The one pre-built version a Made to Order page sells, set by the owner.
@@ -94,6 +97,6 @@ export async function loadCatalog({ drafts = false } = {}) {
 }
 
 export const MAX_QTY = 10;
-// Made to Order is one per line; a Ready to Ship piece is capped at its stock.
+// Made to Order is one per line; a Ready to Ship piece is capped at its stock. Nothing out of stock can be bought.
 export const maxQty = (item) =>
-  item.section === "made" ? 1 : item.soldOut ? 0 : item.stock !== null ? Math.min(item.stock, MAX_QTY) : item.oneOfAKind ? 1 : MAX_QTY;
+  item.soldOut ? 0 : item.section === "made" ? 1 : item.stock !== null ? Math.min(item.stock, MAX_QTY) : item.oneOfAKind ? 1 : MAX_QTY;

@@ -7,10 +7,9 @@ import { productHtml, shipLine, specRows, leatherNote, reviewsFor, CARE } from "
 const make = (metadata) =>
   shape({ id: "p", lookup_key: "x", unit_amount: 9500, currency: "usd", product: { id: "x", name: "Thing", active: true, description: "d", images: [], metadata } });
 
-test("the policy line gives each kind of piece its ship time and return rule", () => {
-  assert.equal(shipLine(false), "Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. Made for you, so final sale unless it arrives defective or damaged.");
-  assert.match(shipLine(true), /14-day returns if undamaged and without initials/);
-  assert.match(shipLine(true), /^Free shipping \(US\)\. Ships in 1\u20133 business days\. Delivery takes 5\u20137 days in the lower 48\./);
+test("the policy line gives every piece the same ship time and 14-day return rule", () => {
+  assert.equal(shipLine(), "Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. 14-day returns if undamaged and without initials; buyer pays return shipping.");
+  assert.doesNotMatch(shipLine(), /business days|ready to ship|made to order|final sale/i);
 });
 
 test("the initials field is labelled Initials", () => {
@@ -60,4 +59,27 @@ test("each leather family has its owner-approved note", () => {
   assert.match(note("Horween Chromexcel No.3 Dark Navy"), /^Horween Chromexcel is a combination-tanned leather/);
   assert.match(note("Newbury Latigo, Burgundy"), /^Newbury Latigo is a tough, supple leather/);
   assert.match(note("Horween Chromexcel Cavalier"), /sub-class of Horween's signature CXL/); // Sparrow stays Cavalier
+});
+
+test("an out-of-stock piece says so and has no cart form, a sold one offers a build, and every wallet crumbs back to Wallets", () => {
+  const away = productHtml(make({ section: "made", type: "wallet", out_of_stock: "true" }), {});
+  assert.match(away, /Out of stock for now/);
+  assert.match(away, /Ask about availability/);
+  assert.doesNotMatch(away, /id="add-form"/);
+  assert.doesNotMatch(away, /Sold\. We can make another one/);
+  const sold = productHtml(make({ section: "ready", type: "wallet", stock: "0" }), {});
+  assert.match(sold, /Sold\. We can make another one/);
+  assert.match(sold, /Request a new build/);
+  for (const m of [{ section: "made", type: "wallet" }, { section: "ready", type: "wallet", stock: "1" }]) assert.match(productHtml(make(m), {}), /href="\/shop\/wallets">\u2190 Wallets</);
+  assert.match(productHtml(make({ section: "made", type: "belt" }), {}), /href="\/shop\/belts">\u2190 Belts and Dog Collars</);
+});
+
+test("nothing on a product page labels a piece as ready to ship, but a short count still shows", () => {
+  const one = productHtml(make({ section: "ready", type: "wallet", stock: "1" }), {});
+  const few = productHtml(make({ section: "ready", type: "wallet", stock: "3" }), {});
+  assert.doesNotMatch(one, /ready to ship/i);
+  assert.doesNotMatch(few, /ready to ship/i);
+  assert.doesNotMatch(few, /class="notice">Ready to ship/);
+  assert.match(few, /class="notice">Only 3 left\./);
+  assert.doesNotMatch(one, /class="notice"/);
 });
