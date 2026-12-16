@@ -60,6 +60,21 @@ test("stock, sold out and quantity caps", () => {
   assert.equal(maxQty(shape(price({ section: "made", stock: "5" }))), 1);
 });
 
+test("out_of_stock=true takes any piece off sale without changing its stock", () => {
+  const made = shape(price({ section: "made", out_of_stock: "true" }));
+  assert.equal(made.soldOut, true);
+  assert.equal(made.outOfStock, true);
+  assert.equal(maxQty(made), 0);
+  // A Ready to Ship piece keeps its count, and goes back on sale when the key is removed.
+  const ready = shape(price({ section: "ready", stock: "1", out_of_stock: "true" }));
+  assert.equal(ready.stock, 1);
+  assert.equal(ready.soldOut, true);
+  assert.equal(maxQty(shape(price({ section: "ready", stock: "1" }))), 1);
+  // Only the exact word counts, and a sale is not "out of stock for now".
+  assert.equal(shape(price({ section: "made", out_of_stock: "false" })).soldOut, false);
+  assert.equal(shape(price({ section: "ready", stock: "0" })).outOfStock, false);
+});
+
 test("build holds the pre-built color and thread", () => {
   const p = shape(price({ section: "made", build_color: "Whiskey", build_thread: "Cream" }));
   assert.deepEqual(p.build, { color: "Whiskey", thread: "Cream" });

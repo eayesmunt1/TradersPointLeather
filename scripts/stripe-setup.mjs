@@ -65,19 +65,24 @@ const PLAN = {
   "cygnet-horween-cavalier-sunflower": { section: "ready", stock: 1 },
   "cygnet-newbury-balmoral-navy": { section: "ready", stock: 1, desc: "cygnetNewbury" },
   "cygnet-newbury-balmoral-sunflower": { section: "ready", stock: 1, desc: "cygnetNewbury", meta: { one_of_a_kind: "true" } },
-  "cygnus-shell-cordovan-inverse-marbled": { section: "ready", stock: 1, meta: { one_of_a_kind: "true", monogram: "true", type: "wallet" } },
+  "cygnus-shell-cordovan-inverse-marbled": { section: "ready", stock: 1, meta: { one_of_a_kind: "true", monogram: "true", type: "wallet", out_of_stock: "true" } },
   // Made to Order: one pre-built page each
-  // Now the CygnetV3 (owner, Dec 15): $155, a stash pocket, 12-16 cards; photos from Drive "CygnetV3 Cav", led by IMG_3586.
-  "cygnet-horween-cavalier-mto": { section: "made", desc: "cygnetCavalier", meta: { capacity: "12-16 cards, 4 slots, stash pocket, cash pocket" } },
+  // The CygnetV3 in Horween Cavalier is one product per color, $155 each, with photos from the Drive folder
+  // "CygnetV3 Cav" (owner, Dec 15). The combined product is archived, not deleted. No thread: the owner removed it from every wallet.
+  "cygnet-horween-cavalier-mto": { archive: "split into one product per color: carolina-brown and whiskey (owner, Dec 15)" },
+  "cygnet-horween-cavalier-carolina-brown": { section: "made", meta: { capacity: "12-16 cards, 4 slots, stash pocket, cash pocket" } },
+  "cygnet-horween-cavalier-whiskey": { section: "made", meta: { capacity: "12-16 cards, 4 slots, stash pocket, cash pocket" } },
   "cygnet-newbury-balmoral-mto": { section: "made", desc: "cygnetNewbury" },
   // One Made to Order listing per photographed color, each with its own page and photos.
   "cygnet-newbury-balmoral-cognac": { section: "made", desc: "cygnetNewbury" },
   "cygnet-newbury-balmoral-antique-copper": { section: "made", desc: "cygnetNewbury" },
   "sparrow-horween-cavalier-mto": { section: "made", desc: "sparrow" },
-  "cygnus-shell-cordovan-marbled": { section: "made", meta: { stock: "", one_of_a_kind: "" } },
+  // Every Marbled Shell Cordovan wallet is out of stock for now (owner, Dec 15): delete the key to put it back on sale.
+  // The Ocean Blue one and the Inverse Marbled one below carry the same key in Stripe.
+  "cygnus-shell-cordovan-marbled": { section: "made", meta: { stock: "", one_of_a_kind: "", out_of_stock: "true" } },
   "sparrow-newbury-balmoral-mto": { section: "made", desc: "sparrow" },
   "jonas-horween-cavalier": { section: "made" },
-  "gv1-horween-cypress": { section: "made", meta: { options_snap: "Single Snap|Double Snap", options_thread: "Cream|Havana Brown" } },
+  "gv1-horween-cypress": { section: "made", meta: { options_snap: "Single Snap|Double Snap", options_thread: "" } },
   "siah-horween-cavalier": { section: "made" },
   // Not sold any more: archived, never deleted, so past orders keep their history.
   "belt-hermann-oak": { archive: "no longer sold" },

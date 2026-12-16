@@ -28,6 +28,7 @@ const PRICES = [
   product("belt", "Belt", { section: "made", type: "belt", size_input: "text", size_label: "Belt length" }, 9500),
   product("collar", "Collar", { section: "made", type: "collar", size_input: "text", size_label: "Size" }, 5000),
   product("cygnet", "CygnetV2 Cavalier", { section: "made", monogram: "true", type: "wallet", build_color: "Whiskey", build_thread: "Cream" }),
+  product("away", "CygnusV3 Away", { section: "made", monogram: "true", type: "wallet", out_of_stock: "true" }),
   product("draft", "Draft", { section: "made", type: "wallet", needs_review: "draft_description" }),
   product("monogram", "Monogram", { type: "addon" }, 1000),
 ];
@@ -104,6 +105,13 @@ test("a sold-out piece is refused", async () => {
   const res = await order([{ slug: "gone", qty: 1, options: {} }]);
   assert.equal(res.statusCode, 400);
   assert.match(errorOf(res), /has sold/);
+});
+
+test("a piece marked out of stock is refused, Made to Order included", async () => {
+  stubStripe();
+  const res = await order([{ slug: "away", qty: 1, options: {} }]);
+  assert.equal(res.statusCode, 400);
+  assert.match(errorOf(res), /out of stock for now/);
 });
 
 test("Ready to Ship cannot exceed stock, Made to Order is one per line", async () => {
@@ -272,8 +280,9 @@ test("the sitemap lists only the static pages while the shop is hidden", async (
 test("the sitemap lists the shop and every published product, sold ones included", async () => {
   const xml = await sitemapFor(true);
   assert.doesNotMatch(xml, /traderspointleather\.com\/shop<\/loc>/);
-  assert.match(xml, /traderspointleather\.com\/shop\/ready-to-ship<\/loc>/);
-  for (const page of ["ready-to-ship", "made-to-order", "belts"]) assert.match(xml, new RegExp(`/shop/${page}</loc>`));
+  assert.match(xml, /traderspointleather\.com\/shop\/wallets<\/loc>/);
+  for (const page of ["wallets", "belts"]) assert.match(xml, new RegExp(`/shop/${page}</loc>`));
+  for (const gone of ["ready-to-ship", "made-to-order"]) assert.doesNotMatch(xml, new RegExp(`/shop/${gone}</loc>`)); // redirected to Wallets
   assert.match(xml, /\/shop\/plum</);
   assert.match(xml, /\/shop\/gone</); // sold out, page stays up
   assert.doesNotMatch(xml, /\/shop\/draft</);
@@ -368,12 +377,19 @@ test("a sold piece is OutOfStock, and each section page has its own title", asyn
   stubShop();
   const gone = await shopPage({ rawUrl: "https://shop.test/shop/gone" });
   assert.match(gone.body, /schema\.org\/OutOfStock/);
+  // A Made to Order piece marked out of stock says so, offers no cart form, and asks about availability instead.
+  const away = await shopPage({ rawUrl: "https://shop.test/shop/away" });
+  assert.match(away.body, /schema\.org\/OutOfStock/);
+  assert.match(away.body, /Out of stock for now/);
+  assert.match(away.body, /Ask about availability/);
+  assert.doesNotMatch(away.body, /id="add-form"/);
+  assert.doesNotMatch(away.body, /Sold\. We can make another/);
   const titles = new Set();
-  for (const path of ["/shop/ready-to-ship", "/shop/made-to-order", "/shop/belts"]) {
+  for (const path of ["/shop/wallets", "/shop/belts"]) {
     const res = await shopPage({ rawUrl: `https://shop.test${path}` });
     assert.equal(res.statusCode, 200, path);
     titles.add(/<title>(.*?)<\/title>/.exec(res.body)[1]);
     assert.match(res.body, new RegExp(`canonical" href="https://traderspointleather\\.com${path}"`));
   }
-  assert.equal(titles.size, 3);
+  assert.equal(titles.size, 2);
 });

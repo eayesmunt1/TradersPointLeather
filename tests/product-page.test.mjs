@@ -61,3 +61,16 @@ test("each leather family has its owner-approved note", () => {
   assert.match(note("Newbury Latigo, Burgundy"), /^Newbury Latigo is a tough, supple leather/);
   assert.match(note("Horween Chromexcel Cavalier"), /sub-class of Horween's signature CXL/); // Sparrow stays Cavalier
 });
+
+test("an out-of-stock piece says so and has no cart form, a sold one offers a build, and every wallet crumbs back to Wallets", () => {
+  const away = productHtml(make({ section: "made", type: "wallet", out_of_stock: "true" }), {});
+  assert.match(away, /Out of stock for now/);
+  assert.match(away, /Ask about availability/);
+  assert.doesNotMatch(away, /id="add-form"/);
+  assert.doesNotMatch(away, /Sold\. We can make another one/);
+  const sold = productHtml(make({ section: "ready", type: "wallet", stock: "0" }), {});
+  assert.match(sold, /Sold\. We can make another one/);
+  assert.match(sold, /Request MTO build/);
+  for (const m of [{ section: "made", type: "wallet" }, { section: "ready", type: "wallet", stock: "1" }]) assert.match(productHtml(make(m), {}), /href="\/shop\/wallets">\u2190 Wallets</);
+  assert.match(productHtml(make({ section: "made", type: "belt" }), {}), /href="\/shop\/belts">\u2190 Belts and Dog Collars</);
+});

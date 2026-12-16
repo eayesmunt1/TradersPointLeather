@@ -11,7 +11,7 @@ const ok = (name, pass, detail = "") => {
 const get = (path, init) => fetch(`${BASE}${path}`, { redirect: "manual", ...init });
 
 // Pages
-for (const path of ["/", "/shop/ready-to-ship", "/shop/made-to-order", "/shop/belts", "/design.html", "/cart", "/shipping", "/returns", "/privacy", "/terms"]) {
+for (const path of ["/", "/shop/wallets", "/shop/belts", "/design.html", "/cart", "/shipping", "/returns", "/privacy", "/terms"]) {
   const r = await get(path);
   ok(`GET ${path}`, r.status === 200, String(r.status));
 }
@@ -41,7 +41,7 @@ ok("webhook refuses an unsigned request", hook.status === 400, hook.status === 5
 // Sitemap, headers, and files that must not be served.
 const map = await get("/sitemap.xml");
 const xml = map.status === 200 ? await map.text() : "";
-ok("sitemap lists the shop", xml.includes("/shop/ready-to-ship"), String(map.status));
+ok("sitemap lists the shop", xml.includes("/shop/wallets"), String(map.status));
 const home = await get("/");
 ok("security headers", home.headers.get("x-frame-options") === "DENY" && !!home.headers.get("strict-transport-security"));
 for (const path of ["/README.md", "/netlify/functions/checkout.js", "/api/listings"]) {

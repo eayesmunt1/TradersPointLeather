@@ -1,67 +1,69 @@
 {
- "cygnet-horween-cavalier-mto": [
+ "cygnet-horween-cavalier-carolina-brown": [
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/01.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/01.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3586.jpg",
    "drive": "https://drive.google.com/file/d/11Nat8XDXULDZeLXgB640kqqrlvs5ugCg/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/02.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/02.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3590.jpg",
    "drive": "https://drive.google.com/file/d/1gB5QcC7ZmxiKYw_lS_XXNRd2gKPjCZGC/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/03.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/03.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3589.jpg",
    "drive": "https://drive.google.com/file/d/1ifuKmxG6xi8qOuveBwRpMOf_ed2RDQl7/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/04.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/04.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3588.jpg",
    "drive": "https://drive.google.com/file/d/1n-GPk0yFxDwpor523KC-IPTqtxCgHSu4/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/05.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/05.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3592.jpg",
    "drive": "https://drive.google.com/file/d/1XUhGSi4jeCFP_1l8213TR0yuVa9JacTi/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/carolina-brown/06.jpg",
+   "src": "/img/cygnet-horween-cavalier-carolina-brown/06.jpg",
    "color": "Carolina Brown",
    "source": "IMG_3593.jpg",
    "drive": "https://drive.google.com/file/d/1r284_6LGyQo-6rGeMz0C5MuZ5mp-dW8d/view"
-  },
+  }
+ ],
+ "cygnet-horween-cavalier-whiskey": [
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/01.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/01.jpg",
    "color": "Whiskey",
    "source": "IMG_3863.jpg",
    "drive": "https://drive.google.com/file/d/1K_yNyFK8dn2SfqYQR2TsXdaxkPPGaxOh/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/02.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/02.jpg",
    "color": "Whiskey",
    "source": "IMG_3861.jpg",
    "drive": "https://drive.google.com/file/d/15M61MxP-ulaUCTou6Js7iMGKgTUMsI62/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/03.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/03.jpg",
    "color": "Whiskey",
    "source": "IMG_3864.jpg",
    "drive": "https://drive.google.com/file/d/17ZoqLpnncbwelkypk9u0PcoUPMf3B1Vf/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/04.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/04.jpg",
    "color": "Whiskey",
    "source": "IMG_3862.jpg",
    "drive": "https://drive.google.com/file/d/1Rg38lMyKMAaW0umRsSfN8ElfpM0NEr-7/view"
   },
   {
-   "src": "/img/cygnet-horween-cavalier-mto/whiskey/05.jpg",
+   "src": "/img/cygnet-horween-cavalier-whiskey/05.jpg",
    "color": "Whiskey",
    "source": "IMG_3865.jpg",
    "drive": "https://drive.google.com/file/d/1CsnsmL8NtSWhEm78h76a_lMZTKQHDK5u/view"

@@ -65,7 +65,7 @@ export async function handler(event) {
       return;
     }
     if (product.soldOut) {
-      problems.push(`${product.name} has sold. Ask for a Made to Order build instead.`);
+      problems.push(product.outOfStock ? `${product.name} is out of stock for now.` : `${product.name} has sold. Ask for a Made to Order build instead.`);
       return;
     }
     const qty = Number(raw.qty);

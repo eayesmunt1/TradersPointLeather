@@ -63,7 +63,7 @@
     document.head.append(noindex);
   }
   function visible(p) { return true; }
-  function maxQty(p) { return p.section === 'made' ? 1 : p.soldOut ? 0 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10; }
+  function maxQty(p) { return p.soldOut ? 0 : p.section === 'made' ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10; }
   function optionText(i) {
     var o = i.options || {}, parts = [];
     ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (o[k]) parts.push(k[0].toUpperCase() + k.slice(1) + ': ' + o[k]); });
@@ -91,7 +91,7 @@
     var items = readCart(), kept = [], dropped = 0;
     items.forEach(function (i) {
       var p = product(i.slug);
-      if (!p || !visible(p)) { dropped++; return; }
+      if (!p || !visible(p) || p.soldOut) { dropped++; return; }
       i.qty = Math.min(i.qty, maxQty(p));
       kept.push(i);
     });
@@ -120,12 +120,11 @@
   /* ── rendering ── */
   // Belts and the dog collar share a page: both are cut to a length or size after the order.
   function isStrap(p) { return p.type === 'belt' || p.type === 'collar'; }
-  // The three pages under /shop. Belts are made to order too, but have a page of their own.
+  // The two pages under /shop: every wallet on one, belts and the dog collar on the other.
+  // A wallet that sold for good (a Ready to Ship piece at zero stock) is left off, as before; one marked out of stock stays, so it is still seen.
   var CATS = [
-    { slug: 'ready-to-ship', title: 'Ready to Ship', lede: 'Finished pieces that leave in 1\u20133 business days.',
-      has: function (p) { return p.section === 'ready' && !p.soldOut && !isStrap(p); }, empty: 'Nothing is ready to ship right now. Everything on the Made to Order page is built for you.' },
-    { slug: 'made-to-order', title: 'Made to Order', lede: 'Built after you order, and shipped in 1\u20132 weeks.',
-      has: function (p) { return p.section === 'made' && !isStrap(p); }, empty: 'Nothing here right now.' },
+    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time. Built to order ships in 1\u20132 weeks; pieces marked ready to ship leave in 1\u20133 business days.',
+      has: function (p) { return !isStrap(p) && !(p.soldOut && !p.outOfStock); }, empty: 'Nothing here right now.' },
     { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Made to your length or size after you order, and shipped in 1\u20132 weeks.',
       has: isStrap, empty: 'Nothing here right now.' },
   ];
@@ -142,11 +141,12 @@
     }
     return { title: m[3] ? m[1] + ' \u00b7 ' + m[3] : m[1], sub: m[2] };
   }
-  // A tile for a whole category, on the /shop landing page.
+  // A tile for a whole category, on the empty cart page.
   function tile(c, items) {
     // The section's chosen lead if it is there; else a wallet, so a section is introduced by a wallet when it has any;
     // else a belt (never the dog collar); else the first piece.
     var lead = items.filter(function (p) { return p.slug === c.lead; })[0]
+      || items.filter(function (p) { return p.type === 'wallet' && !p.soldOut; })[0]
       || items.filter(function (p) { return p.type === 'wallet'; })[0]
       || items.filter(function (p) { return p.type === 'belt'; })[0]
       || items[0];
@@ -170,8 +170,8 @@
     if (notice) box.append(el('p', { class: 'notice', role: 'status', text: notice }));
     if (!catalog) { box.append(el('p', { class: 'cart-empty', text: 'Loading your cart…' })); return; }
     if (!items.length) {
-      box.append(el('p', { class: 'cart-empty', text: 'Your cart is empty.' }), el('a', { class: 'btn btn-shop', href: '/shop/ready-to-ship', text: 'Shop' }));
-      // The full page also shows the three shop sections; the drawer stays short.
+      box.append(el('p', { class: 'cart-empty', text: 'Your cart is empty.' }), el('a', { class: 'btn btn-shop', href: '/shop/wallets', text: 'Shop' }));
+      // The full page also shows the shop sections; the drawer stays short.
       if (box.id === 'cart-page') {
         var all = catalog.products.filter(function (q) { return q.slug !== 'monogram'; });
         box.append(el('ul', { class: 'grid tiles cart-tiles' }, CATS.map(function (k) { return tile(k, all.filter(k.has)); })));
@@ -348,10 +348,14 @@
       function card(p) {
         var ready = p.section === 'ready', badges = [];
         if (p.needsReview) badges.push('Draft');
-        if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
+        if (p.soldOut) badges.push('Out of stock');
+        else {
+          if (ready) badges.push('Ready to ship');
+          if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
+        }
         var ph = photos(p)[0], tileSrc = TILES.indexOf(p.slug) > -1 ? '/img/' + p.slug + '/tile.jpg' : ph && ph.src;
         var nm = cardName(p), title = nm.title, sub = nm.sub;
-        return el('li', {}, [el('a', { class: 'card', href: '/shop/' + encodeURIComponent(p.slug) + drafts }, [
+        return el('li', {}, [el('a', { class: 'card' + (p.soldOut ? ' out' : ''), href: '/shop/' + encodeURIComponent(p.slug) + drafts }, [
           el('div', { class: 'card-img' }, [tileSrc ? el('img', { src: tileSrc, alt: '', loading: 'lazy' }) : el('span', { text: 'Photos coming soon' })]),
           badges.length ? el('div', { class: 'badges' }, badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
           el('div', { class: 'card-body' }, [
@@ -361,9 +365,9 @@
           ]),
         ])]);
       }
-      // The same tabs on every shop page, so a visitor can move between the three.
+      // The same tabs on every shop page, so a visitor can move between the two.
       var tabs = document.getElementById('shop-tabs');
-      // /shop itself redirects to Ready to Ship, so the tabs are just the three sections.
+      // /shop itself redirects to Wallets, so the tabs are just the two sections.
       if (cat) CATS.forEach(function (c) {
         var href = '/shop/' + c.slug;
         var a = el('a', { href: href + drafts, text: c.title });
@@ -372,8 +376,8 @@
       });
       tabs.hidden = !cat;
 
-      // The header link for this page: its own section, else Shop (Ready to Ship).
-      var navHref = cat ? '/shop/' + cat.slug : '/shop/ready-to-ship';
+      // The header link for this page: its own section, else Wallets.
+      var navHref = cat ? '/shop/' + cat.slug : '/shop/wallets';
       document.querySelectorAll('.site-nav a').forEach(function (a) { a.removeAttribute('aria-current'); });
       var cur = [].filter.call(document.querySelectorAll('.site-nav a'), function (a) { return a.getAttribute('href') === navHref; })[0];
       if (cur) cur.setAttribute('aria-current', 'page');
@@ -389,7 +393,10 @@
         var all = c.products.filter(function (p) { return p.slug !== 'monogram'; });
         box.replaceChildren();
         if (cat) {
-          var items = all.filter(cat.has);
+          // Pieces that can be bought come first; ones that are out of stock follow. Otherwise the catalog's order.
+          var items = all.filter(cat.has).map(function (p, i) { return { p: p, i: i }; })
+            .sort(function (a, b) { return (a.p.soldOut - b.p.soldOut) || (a.i - b.i); })
+            .map(function (x) { return x.p; });
           if (!items.length) { box.append(el('p', { class: 'muted', text: cat.empty })); return; }
           box.append(el('ul', { class: 'grid' }, items.map(card)));
         } else {
@@ -405,7 +412,7 @@
       var ready = box.hasAttribute('data-ssr') ? Promise.resolve() : catalogPromise.then(function (c) {
         var p = product(slug);
         if (!p || !visible(p)) {
-          box.innerHTML = '<h1>Not available</h1><p class="lede">This piece is sold out or no longer listed.</p><a href="/shop/ready-to-ship">Back to the shop</a>';
+          box.innerHTML = '<h1>Not available</h1><p class="lede">This piece is sold out or no longer listed.</p><a href="/shop/wallets">Back to the shop</a>';
           return Promise.reject('missing');
         }
         return import('/shop/product-html.js').then(function (m) {
@@ -454,7 +461,7 @@
               : 'We make your order by hand now. It ships in 1\u20132 weeks, and delivery takes 5\u20137 days in the lower 48.' }),
             o.shipTo ? el('p', { class: 'muted', text: 'Shipping to ' + o.shipTo.name + ', ' + o.shipTo.lines.join(', ') + '.' }) : null,
             el('p', {}, [document.createTextNode('Questions about your order? Email '), el('a', { href: 'mailto:' + MAIL, text: MAIL }), document.createTextNode('.')]),
-            el('p', {}, [el('a', { href: '/shop/ready-to-ship', text: 'Back to the shop' })])
+            el('p', {}, [el('a', { href: '/shop/wallets', text: 'Back to the shop' })])
           ].filter(Boolean));
         })
         .catch(function () { box.textContent = 'We could not load that order. Your payment receipt is in your email.'; });
