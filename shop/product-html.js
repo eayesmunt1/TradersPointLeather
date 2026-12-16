@@ -133,7 +133,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
         : p.soldOut
         ? `<p class="notice">Sold. We can make another one for you.</p>
     <a class="btn" id="mto-request" href="mailto:${CONTACT}?subject=${encodeURIComponent("Made to Order: " + p.name)}&body=${encodeURIComponent(mtoMessage(p))}" data-message="${esc(mtoMessage(p))}">Request MTO build</a>`
-        : `${ready ? `<p class="notice">Ready to ship${p.stock > 1 ? `. Only ${p.stock} left` : ""}.</p>` : `<p class="notice">Built for you after you order.</p>`}
+        : `${ready ? (p.stock > 1 ? `<p class="notice">Only ${p.stock} left.</p>` : "") : `<p class="notice">Built for you after you order.</p>`}
     <form id="add-form" method="post" action="/api/checkout">
       <input type="hidden" name="slug" value="${esc(p.slug)}">
       ${fields}

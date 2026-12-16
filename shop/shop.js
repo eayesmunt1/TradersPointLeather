@@ -123,7 +123,7 @@
   // The two pages under /shop: every wallet on one, belts and the dog collar on the other.
   // A wallet that sold for good (a Ready to Ship piece at zero stock) is left off, as before; one marked out of stock stays, so it is still seen.
   var CATS = [
-    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time. Built to order ships in 1\u20132 weeks; pieces marked ready to ship leave in 1\u20133 business days.',
+    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indiana.',
       has: function (p) { return !isStrap(p) && !(p.soldOut && !p.outOfStock); }, empty: 'Nothing here right now.' },
     { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Made to your length or size after you order, and shipped in 1\u20132 weeks.',
       has: isStrap, empty: 'Nothing here right now.' },
@@ -350,7 +350,6 @@
         if (p.needsReview) badges.push('Draft');
         if (p.soldOut) badges.push('Out of stock');
         else {
-          if (ready) badges.push('Ready to ship');
           if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
         }
         var ph = photos(p)[0], tileSrc = TILES.indexOf(p.slug) > -1 ? '/img/' + p.slug + '/tile.jpg' : ph && ph.src;

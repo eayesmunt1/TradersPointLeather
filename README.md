@@ -26,8 +26,9 @@ piece off sale for now, Ready to Ship or Made to Order: it stays listed, after t
 "Out of stock" badge and no cart form, and its stock count is left alone. Delete the key to put it back. A wallet
 that comes in several colors is one Product per color (for example `cygnet-horween-cavalier-whiskey` and
 `-carolina-brown`), each with `build_color` and its own `img/<slug>/` photos. Everything ships in 1–2 weeks unless its product has
-`ready_to_ship=true`, which switches it to 1–3 business days and adds a "Ready to ship" badge;
-a cart gets the faster estimate only when every item is ready. "Made to order" is dropped from
+`ready_to_ship=true`, which switches it to 1–3 business days;
+a cart gets the faster estimate only when every item is ready. Nothing on the shop pages labels a piece as
+"ready to ship" any more (owner, Dec 15: too hard to track); the product's `section` still sets its ship time and returns terms. "Made to order" is dropped from
 product names on display, since every piece is made to order by default. The `monogram`
 product is the $10 add-on. Stripe sandbox and live are separate catalogs: use the sandbox key
 until launch, then recreate the catalog in live mode.

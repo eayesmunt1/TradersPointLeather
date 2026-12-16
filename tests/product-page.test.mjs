@@ -74,3 +74,13 @@ test("an out-of-stock piece says so and has no cart form, a sold one offers a bu
   for (const m of [{ section: "made", type: "wallet" }, { section: "ready", type: "wallet", stock: "1" }]) assert.match(productHtml(make(m), {}), /href="\/shop\/wallets">\u2190 Wallets</);
   assert.match(productHtml(make({ section: "made", type: "belt" }), {}), /href="\/shop\/belts">\u2190 Belts and Dog Collars</);
 });
+
+test("nothing on a product page labels a piece as ready to ship, but a short count still shows", () => {
+  const one = productHtml(make({ section: "ready", type: "wallet", stock: "1" }), {});
+  const few = productHtml(make({ section: "ready", type: "wallet", stock: "3" }), {});
+  assert.doesNotMatch(one, /ready to ship/i);
+  assert.doesNotMatch(few, /ready to ship/i);
+  assert.doesNotMatch(few, /class="notice">Ready to ship/);
+  assert.match(few, /class="notice">Only 3 left\./);
+  assert.doesNotMatch(one, /class="notice"/);
+});
