@@ -529,5 +529,27 @@
   {
    "src": "/img/cygnus-shell-cordovan-inverse-marbled/10.jpg"
   }
+ ],
+ "sparrow-shell-cordovan-marbled": [
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/01.jpg",
+   "source": "IMG_3780.jpg",
+   "drive": "https://drive.google.com/file/d/1oflQMAxLX63RxMzGeDhf7E3rE35pnnFJ/view"
+  },
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/02.jpg",
+   "source": "IMG_3781.jpg",
+   "drive": "https://drive.google.com/file/d/1Rqod_yCGp8CM693o2byy6ew-4bmv71-M/view"
+  },
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/03.jpg",
+   "source": "IMG_3713.jpg",
+   "drive": "https://drive.google.com/file/d/1FfhPuPKj23awxa21eEwBRa6WRNaA-2OG/view"
+  },
+  {
+   "src": "/img/sparrow-shell-cordovan-marbled/04.jpg",
+   "source": "IMG_3712.jpg",
+   "drive": "https://drive.google.com/file/d/1_nFzLmIGkYPcOftr5uWgnmEn8xi4AeqB/view"
+  }
  ]
 }
