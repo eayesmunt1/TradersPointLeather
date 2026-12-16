@@ -149,7 +149,7 @@ test("the empty cart has a Shop button, the Wallets and Belts tiles and the foot
   await page.evaluate(() => localStorage.setItem("tpl-cart-v1", JSON.stringify([{ slug: "cygnet-horween-cavalier-sunflower", qty: 1, options: {}, initials: "" }])));
   await page.reload({ waitUntil: "networkidle" });
   assert.equal((await page.textContent(".cart-line h3")).trim(), "CygnetV2 · Sunflower");
-  assert.equal((await page.textContent(".cart-line .leather")).trim(), "Horween Cavalier");
+  assert.equal((await page.textContent(".cart-line .leather")).trim(), "Horween Cavalier Leather");
   await ctx.close();
 });
 
