@@ -81,14 +81,14 @@ Without JavaScript a product page's button posts straight to checkout for that o
   URL in `data-etsy`, so setting the flag to `false` swaps them back to Etsy and hides the Shop link: a
   one-line rollback.
 - `/sitemap.xml` (a function, built from the Stripe catalog) lists the two section pages and every published product
-  page, sold Ready to Ship pieces included. With the flag `false` it lists only the home page and the designer.
+  page, sold Ready to Ship pieces included. With the flag `false` it lists only the home page. (The wallet designer is hidden for now: netlify.toml redirects `/design` to the shop.)
 - The shop pages have no `noindex` tag. `cart.html` and `order-thanks.html` keep theirs, and a `?drafts=1`
   preview of unapproved products is added `noindex` by the page itself.
 - `robots.txt` does not mention the shop.
 - Products with `needs_review` in Stripe are never listed or sold. Approve a description, then delete that metadata key.
 
 Locally, `npx netlify-cli dev --offline` serves the site with the functions. `python3 -m http.server`
-serves the home page and the designer but not `/shop` or `/api/*`.
+serves the home page but not `/shop` or `/api/*`.
 
 `wallets`, `belts`, `ready-to-ship` and `made-to-order` are reserved: no product's lookup key may be one of them, or its page would be hidden by the category page or a redirect.
 

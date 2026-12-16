@@ -196,7 +196,7 @@ export async function handler(event) {
       // Stripe's minimum lifetime is 30 minutes; a minute of slack keeps the request valid.
       expires_at: now + 31 * 60,
       success_url: `${origin}/order/thanks?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: build ? `${origin}/design.html` : `${origin}/cart`,
+      cancel_url: build ? `${origin}/shop/wallets` : `${origin}/cart`,
       // Shown above the Pay button. Stripe's own consent checkbox needs the terms URL set in the
       // dashboard (Settings > Public details) first, so the links are given as text here.
       custom_text: { submit: { message: `By paying you agree to our terms and returns policy: ${origin}/terms and ${origin}/returns. Returns are accepted within 14 days if the piece is undamaged and has no initials.` } },
