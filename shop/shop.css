@@ -85,9 +85,10 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; list-style: none; }
 .card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--bg-warm); border: 1px solid var(--edge); height: 100%; }
 .card:hover { border-color: rgba(196,168,130,0.25); }
-/* 2:3, the shape of the product photos, so a tile shows the whole photo; square belt tiles sit centred, uncropped. */
+/* 2:3, the shape of the product photos. The photo fills the tile edge to edge: no bands, and a photo a little
+   wider than 2:3 (857x1200) loses only a sliver at the sides. Wide photos are swapped for a portrait one (TILES in shop.js). */
 .card-img { aspect-ratio: 2/3; overflow: hidden; flex: none; min-height: 0; background: var(--panel); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.8rem; }
-.card-img img { width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: 50% 50%; display: block; }
+.card-img img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 50%; display: block; }
 .card-body { padding: 1.25rem 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; }
 .card-body .price { margin-top: auto; }
 /* Two lines at most, with room for two, so every price lines up across a row. */

@@ -1,7 +1,7 @@
 // Head tags for the server-rendered shop pages: title, description, canonical, social cards
 // and, on product pages, Product + Offer structured data.
 export const SITE = "https://traderspointleather.com";
-export const SUFFIX = "Handmade in Indiana | Traders Point Leather";
+export const SUFFIX = "Handmade in Indianapolis | Traders Point Leather";
 
 const attr = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const text = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -15,8 +15,8 @@ export function summary(s, max = 155) {
 
 // The section pages under /shop, keyed by the path after /shop/.
 export const SECTIONS = {
-  wallets: { title: "Wallets", description: "Handmade leather wallets from Traders Point Leather in Indiana: Horween, Newbury and shell cordovan, saddle-stitched by hand. Ships in 1\u20132 weeks. Free US shipping." },
-  belts: { title: "Belts and Dog Collars", description: "Full-grain leather belts and dog collars made to your length or size in Indiana, shipped in 1\u20132 weeks. Free US shipping." },
+  wallets: { title: "Wallets", description: "Handmade leather wallets from Traders Point Leather in Indianapolis: Horween, Newbury and shell cordovan, saddle-stitched by hand. Ships in 1\u20132 weeks. Free US shipping." },
+  belts: { title: "Belts and Dog Collars", description: "Full-grain leather belts and dog collars made to your length or size in Indianapolis, shipped in 1\u20132 weeks. Free US shipping." },
 };
 
 // Replaces the shell's title and description and adds the rest before </head>.

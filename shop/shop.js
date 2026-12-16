@@ -122,16 +122,17 @@
   // The two pages under /shop: every wallet on one, belts and the dog collar on the other.
   // A wallet that sold for good (a Ready to Ship piece at zero stock) is left off, as before; one marked out of stock stays, so it is still seen.
   var CATS = [
-    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indiana.',
+    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indianapolis.',
       // A wallet with no photos yet stays off the list (its own page still works) rather than showing an empty tile.
       has: function (p) { return !isStrap(p) && !(p.soldOut && !p.outOfStock) && photos(p).length > 0; }, empty: 'Nothing here right now.' },
     { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Made to your length or size after you order, and shipped in 1\u20132 weeks.',
       has: isStrap, empty: 'Nothing here right now.' },
   ];
 
-  // Square card images cropped from the owner's originals, where the first gallery photo crops badly.
-  // Wallets have none: a wallet's card is its first gallery photo, an open-wallet shot.
-  var TILES = ['belt-newbury-latigo-burgundy', 'belt-horween-cxl-raven'];
+  // A card shows its first gallery photo unless it is listed here. Cards are 2:3 and fill edge to edge,
+  // so a piece whose first photo is wide gets a portrait one from its own gallery instead.
+  var TILES = { 'collar-horween-cxl': '/img/collar-horween-cxl/01.jpg' };
+  function tileSrc(p) { var ph = photos(p)[0]; return TILES[p.slug] || (ph && ph.src); }
   // "Model in Leather - Color" reads as Model \u00b7 Color over the leather, so the color is never cut off.
   // When the part after " - " is a product type, not a color, lead with the build color and put the type under the leather.
   function cardName(p) {
@@ -154,9 +155,9 @@
       || items.filter(function (p) { return p.type === 'wallet'; })[0]
       || items.filter(function (p) { return p.type === 'belt'; })[0]
       || items[0];
-    var ph = lead ? (TILES.indexOf(lead.slug) > -1 ? { src: '/img/' + lead.slug + '/tile.jpg' } : photos(lead)[0]) : null;
+    var src = lead ? tileSrc(lead) : null;
     return el('li', {}, [el('a', { class: 'card', href: '/shop/' + c.slug + (DRAFTS ? '?drafts=1' : '') }, [
-      el('div', { class: 'card-img' }, [ph ? el('img', { src: ph.src, alt: '', loading: 'lazy' }) : el('span', { text: 'Coming soon' })]),
+      el('div', { class: 'card-img' }, [src ? el('img', { src: src, alt: '', loading: 'lazy' }) : el('span', { text: 'Coming soon' })]),
       el('div', { class: 'card-body' }, [
         el('h2', { text: c.title }),
         el('p', { class: 'leather', text: c.lede }),
@@ -356,10 +357,10 @@
         else {
           if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
         }
-        var ph = photos(p)[0], tileSrc = TILES.indexOf(p.slug) > -1 ? '/img/' + p.slug + '/tile.jpg' : ph && ph.src;
+        var src = tileSrc(p);
         var nm = cardName(p), title = nm.title, sub = nm.sub;
         return el('li', {}, [el('a', { class: 'card' + (p.soldOut ? ' out' : ''), href: '/shop/' + encodeURIComponent(p.slug) + drafts }, [
-          el('div', { class: 'card-img' }, [tileSrc ? el('img', { src: tileSrc, alt: '', loading: 'lazy' }) : el('span', { text: 'Photos coming soon' })]),
+          el('div', { class: 'card-img' }, [src ? el('img', { src: src, alt: '', loading: 'lazy' }) : el('span', { text: 'Photos coming soon' })]),
           badges.length ? el('div', { class: 'badges' }, badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
           el('div', { class: 'card-body' }, [
             el('h2', { text: title }),
@@ -386,7 +387,7 @@
       if (cur) cur.setAttribute('aria-current', 'page');
 
       if (cat) {
-        document.title = cat.title + ' \u2014 Handmade in Indiana | Traders Point Leather';
+        document.title = cat.title + ' \u2014 Handmade in Indianapolis | Traders Point Leather';
         document.getElementById('shop-title').textContent = cat.title;
         document.getElementById('shop-lede').textContent = cat.lede;
         document.getElementById('shop-lede').hidden = false;
@@ -420,7 +421,7 @@
         }
         return import('/shop/product-html.js').then(function (m) {
           box.innerHTML = m.productHtml(p, { photos: photos(p), monogram: c.monogram });
-          document.title = p.name + ' \u2014 Handmade in Indiana | Traders Point Leather';
+          document.title = p.name + ' \u2014 Handmade in Indianapolis | Traders Point Leather';
         });
       });
       ready.then(function () { return catalogPromise.catch(function () {}); }).then(function () { hydrate(box, slug); }, function () {});

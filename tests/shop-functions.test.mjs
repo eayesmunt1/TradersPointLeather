@@ -356,7 +356,7 @@ test("a product page has its own title, description, canonical, image and Produc
   stubShop();
   const res = await shopPage({ rawUrl: "https://shop.test/shop/plum" });
   assert.equal(res.statusCode, 200);
-  assert.match(res.body, /<title>CygnetV2 Plum — Handmade in Indiana \| Traders Point Leather<\/title>/);
+  assert.match(res.body, /<title>CygnetV2 Plum — Handmade in Indianapolis \| Traders Point Leather<\/title>/);
   assert.match(res.body, /<link rel="canonical" href="https:\/\/traderspointleather\.com\/shop\/plum">/);
   assert.match(res.body, /og:image" content="https:\/\/traderspointleather\.com\/img\/plum\/01\.jpg"/);
   const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(res.body)[1]);
