@@ -108,6 +108,14 @@
   status = 301
   force = true
 
+# The CygnusV3 in Italian Leather page was split into one page per color (Dec 15), photos from the Drive
+# folder "CygnusV3 Italian". Waxy Olmo is the first color the old product listed.
+[[redirects]]
+  from = "/shop/cygnus-italian-mto"
+  to = "/shop/cygnus-italian-waxy-olmo"
+  status = 301
+  force = true
+
 # Policy pages.
 [[redirects]]
   from = "/shipping"

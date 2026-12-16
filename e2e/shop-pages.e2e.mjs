@@ -40,6 +40,12 @@ test("the old CygnetV3 Cavalier address now lands on the Whiskey page", async ()
   assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/cygnet-horween-cavalier-whiskey");
 });
 
+test("the old CygnusV3 Italian address now lands on the Waxy Olmo page", async () => {
+  const res = await fetch(`${BASE}/shop/cygnus-italian-mto`, { redirect: "manual" });
+  assert.equal(res.status, 301);
+  assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/shop/cygnus-italian-waxy-olmo");
+});
+
 test("Wallets lists every wallet, every wallet together, and no belts or collar", async () => {
   const { page, ctx } = await open("/shop/wallets");
   assert.equal(await page.textContent("#shop-title"), "Wallets");

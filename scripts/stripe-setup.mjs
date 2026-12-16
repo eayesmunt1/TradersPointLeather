@@ -72,6 +72,11 @@ const PLAN = {
   "cygnet-horween-cavalier-mto": { archive: "split into one product per color: carolina-brown and whiskey (owner, Dec 15)" },
   "cygnet-horween-cavalier-carolina-brown": { section: "made", meta: { capacity: "12-16 cards, 4 slots, stash pocket, cash pocket" } },
   "cygnet-horween-cavalier-whiskey": { section: "made", meta: { capacity: "12-16 cards, 4 slots, stash pocket, cash pocket" } },
+  // CygnusV3 in Italian Leather is one product per color, $170 each, with photos from the Drive folder
+  // "CygnusV3 Italian" (owner, Dec 15). The combined product is archived, not deleted.
+  "cygnus-italian-mto": { archive: "split into one product per color: waxy-olmo and cognac-minerva (owner, Dec 15)" },
+  "cygnus-italian-waxy-olmo": { section: "made", meta: { capacity: "14-18 cards", leather: "Italian leather" } },
+  "cygnus-italian-cognac-minerva": { section: "made", meta: { capacity: "14-18 cards", leather: "Italian leather" } },
   "cygnet-newbury-balmoral-mto": { section: "made", desc: "cygnetNewbury" },
   // One Made to Order listing per photographed color, each with its own page and photos.
   "cygnet-newbury-balmoral-cognac": { section: "made", desc: "cygnetNewbury" },
