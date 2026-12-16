@@ -9,10 +9,9 @@ export const mtoMessage = (p) => `I'd like a ${p.name} made for me. It shows as 
 // What an out-of-stock piece asks the owner for, sent the same way.
 export const stockMessage = (p) => `Please let me know when the ${p.name} is back in stock.`;
 // Every piece ships in 1-2 weeks (owner, Dec 15: too hard to keep ready-to-ship stock up to date).
-// Pieces in section=ready keep their 14-day return rule.
-export const shipLine = (ready) =>
-  "Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. " +
-  (ready ? "14-day returns if undamaged and without initials; buyer pays return shipping." : "Made for you, so final sale unless it arrives defective or damaged.");
+// 14-day returns on every piece (owner, Dec 15), except pieces with initials.
+export const shipLine = () =>
+  "Free shipping (US). Ships in 1\u20132 weeks. Delivery takes 5\u20137 days in the lower 48. 14-day returns if undamaged and without initials; buyer pays return shipping.";
 
 // Closed size by model. A product's `size` in Stripe wins if the owner ever sets one. Siah and GV1 have none yet.
 const CLOSED_SIZE = { CygnetV2: "4.25 x 3.25 in", CygnetV3: "4.25 x 3.25 in", CygnusV2: "4.25 x 3.25 in", SparrowV2: "4 x 3.25 in" };
@@ -143,7 +142,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <noscript><p class="hint">Without JavaScript this button goes straight to checkout for this item.</p></noscript>`
     }
     ${ready || p.type !== "wallet" ? "" : `<p class="hint">Want something different? <a href="/design">Open the designer</a>.</p>`}
-    <p class="terms">${esc(shipLine(ready))}</p>
+    <p class="terms">${esc(shipLine())}</p>
     <section class="product-reviews" aria-label="Reviews">
       <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 4.9 from 34 reviews</a></p>
       ${reviewsFor(p).map((r) => `<blockquote><p>\u201c${esc(r.text)}\u201d</p><footer>${esc(r.name)} \u00b7 ${esc(r.date)}</footer></blockquote>`).join("")}
