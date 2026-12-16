@@ -285,25 +285,40 @@
  ],
  "sparrow-horween-cavalier-mto": [
   {
-   "src": "/img/sparrow-horween-cavalier-two-tone/05.jpg"
+   "src": "/img/sparrow-horween-cavalier-whiskey/01.jpg",
+   "color": "Whiskey",
+   "source": "IMG_4013.jpg",
+   "drive": "https://drive.google.com/file/d/19iCnSQ_ai6uR8PQSdBfoB2qyB7l5YlhB/view"
   },
   {
-   "src": "/img/sparrow-horween-cavalier-two-tone/06.jpg"
+   "src": "/img/sparrow-horween-cavalier-whiskey/02.jpg",
+   "color": "Whiskey",
+   "source": "IMG_4008.jpg",
+   "drive": "https://drive.google.com/file/d/1LARUvKGtRQwYnYUzo4Wv3c0WUIsijsNy/view"
   },
   {
-   "src": "/img/sparrow-horween-cavalier-two-tone/04.jpg"
+   "src": "/img/sparrow-horween-cavalier-whiskey/03.jpg",
+   "color": "Whiskey",
+   "source": "IMG_4006.jpg",
+   "drive": "https://drive.google.com/file/d/1LVx7dsMfMQcsIy9iGz-9mP6sOdSMEyn5/view"
   },
   {
-   "src": "/img/sparrow-horween-cavalier-two-tone/01.jpg"
+   "src": "/img/sparrow-horween-cavalier-whiskey/04.jpg",
+   "color": "Whiskey",
+   "source": "IMG_4010.jpg",
+   "drive": "https://drive.google.com/file/d/1n1WHB3Nv3wDit6zk42cL6-rGui1C1yqL/view"
   },
   {
-   "src": "/img/sparrow-horween-cavalier-two-tone/02.jpg"
+   "src": "/img/sparrow-horween-cavalier-whiskey/05.jpg",
+   "color": "Whiskey",
+   "source": "IMG_4014.jpg",
+   "drive": "https://drive.google.com/file/d/1ExtwUokPp8icOQm9W6W9_KpnulnTFnoW/view"
   },
   {
-   "src": "/img/sparrow-horween-cavalier-two-tone/03.jpg"
-  },
-  {
-   "src": "/img/sparrow-horween-cavalier-two-tone/07.jpg"
+   "src": "/img/sparrow-horween-cavalier-whiskey/06.jpg",
+   "color": "Whiskey",
+   "source": "IMG_4012.jpg",
+   "drive": "https://drive.google.com/file/d/1vqfuoJH5oBXiUI7f_nNw_tTuB7Pr5vrr/view"
   }
  ],
  "collar-horween-cxl": [
