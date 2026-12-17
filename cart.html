@@ -28,6 +28,20 @@
 <link rel="stylesheet" href="/shop/shop.css">
 <script src="/shop-config.js"></script>
 <script src="/shop/shop.js" defer></script>
+<!-- Crisp live chat, copied from index.html. Loaded on page load; its launcher stays hidden and
+     opens when a visitor taps Contact. -->
+<script>
+  window.CRISP_WEBSITE_ID = '555f5fde-3295-4ab0-9e41-d1ddb720f2e4';
+  window.$crisp = [['do', 'chat:hide']];
+  if (window.CRISP_WEBSITE_ID) {
+    window.addEventListener('load', function () {
+      var s = document.createElement('script');
+      s.src = 'https://client.crisp.chat/l.js';
+      s.async = 1;
+      document.head.appendChild(s);
+    });
+  }
+</script>
 </head>
 <body data-page="cart">
 <header class="site-header">
@@ -38,7 +52,7 @@
     <a href="/#details">Details</a>
     <a href="/shop/wallets">Wallets</a>
     <a href="/shop/belts">Belts</a>
-    <a href="/#contact">Contact</a>
+    <a href="/#contact" data-chat>Contact</a>
     </nav>
     <button class="cart-btn" type="button" aria-label="Open cart">Cart <span class="cart-count" aria-live="polite">0</span></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
@@ -65,5 +79,18 @@
   </div>
   <p class="footer-copy">&copy; 2026 Traders Point Leather. All rights reserved.</p>
 </footer>
+<script>
+// Contact in the top nav opens the Crisp chat. Until Crisp has loaded (or if a blocker stops it),
+// $crisp is still the plain queue array and the link goes to /#contact as before.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[data-chat]');
+  if (!a || !window.$crisp || typeof $crisp.is !== 'function') return;
+  e.preventDefault();
+  // A page that keeps the launcher hidden hides it again when the chat is closed.
+  if (!$crisp.is('chat:visible')) $crisp.push(['on', 'chat:closed', function () { $crisp.push(['do', 'chat:hide']); }]);
+  $crisp.push(['do', 'chat:show']);
+  $crisp.push(['do', 'chat:open']);
+});
+</script>
 </body>
 </html>

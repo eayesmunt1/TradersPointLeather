@@ -591,7 +591,7 @@ body { padding-top: 64px; }
     <a href="/shop/wallets">Wallets</a>
     <a href="/shop/belts">Belts</a>
     <a href="/design.html" aria-current="page">Design Your Wallet</a>
-    <a href="/#contact">Contact</a>
+    <a href="/#contact" data-chat>Contact</a>
     </nav>
     <a class="cart-btn" href="/cart" aria-label="Open cart">Cart <span class="cart-count">0</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
@@ -1909,6 +1909,19 @@ reveals.forEach(el => observer.observe(el));
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); btn.focus(); } });
   })();
+</script>
+<script>
+// Contact in the top nav opens the Crisp chat. Until Crisp has loaded (or if a blocker stops it),
+// $crisp is still the plain queue array and the link goes to /#contact as before.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[data-chat]');
+  if (!a || !window.$crisp || typeof $crisp.is !== 'function') return;
+  e.preventDefault();
+  // A page that keeps the launcher hidden hides it again when the chat is closed.
+  if (!$crisp.is('chat:visible')) $crisp.push(['on', 'chat:closed', function () { $crisp.push(['do', 'chat:hide']); }]);
+  $crisp.push(['do', 'chat:show']);
+  $crisp.push(['do', 'chat:open']);
+});
 </script>
 </body>
 </html>
