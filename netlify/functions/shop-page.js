@@ -1,6 +1,6 @@
 import { loadCatalog } from "../lib/catalog.js";
 import { productHtml } from "../../shop/product-html.js";
-import { SECTIONS, SITE, SUFFIX, productJsonLd, summary, withHead } from "../lib/seo.js";
+import { PRODUCT_SEO, SECTIONS, SITE, SUFFIX, productJsonLd, summary, withHead } from "../lib/seo.js";
 
 const SLOT = /<div id="product"[^>]*>[\s\S]*?<\/div>/;
 const html = (statusCode, body, drafts = false) => ({
@@ -51,9 +51,10 @@ export async function handler(event) {
   const shown = p.build.color && photos.some((ph) => ph.color === p.build.color) ? photos.filter((ph) => ph.color === p.build.color) : photos;
   const images = shown.slice(0, 3).map((ph) => (/^https?:/.test(ph.src) ? ph.src : `${SITE}${ph.src}`));
   const description = summary(p.description || `Handmade ${p.name}, made one at a time in Traders Point, Indianapolis.`);
+  const seo = Object.hasOwn(PRODUCT_SEO, slug) ? PRODUCT_SEO[slug] : null;
   const page = withHead(shell, {
-    title: `${p.name} \u2014 ${SUFFIX}`,
-    description,
+    title: seo ? seo.title : `${p.name} \u2014 ${SUFFIX}`,
+    description: seo ? seo.description : description,
     path: `/shop/${p.slug}`,
     image: images[0],
     jsonLd: productJsonLd(p, { description: p.description || description, images }),
