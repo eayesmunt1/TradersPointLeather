@@ -49,6 +49,21 @@
     (kids || []).forEach(function (c) { if (c) n.append(c); });
     return n;
   }
+  // A grid tile loads a small WebP copy of its photo (600 or 800 wide, made by scripts/tiles), not the
+  // full 800x1200 JPEG; the JPEG stays as the fallback, and product pages keep the full photos.
+  // If a copy is missing (a new photo before the script was re-run), the tile drops back to the JPEG.
+  var TILE_SIZES = '(max-width: 599px) calc(50vw - 30px), 300px';
+  function tileImg(src) {
+    var m = /^(\/img\/.+\/)([^/]+)\.jpe?g$/i.exec(src);
+    var square = m && m[2] === 'tile';
+    var img = el('img', { src: src, alt: '', loading: 'lazy', decoding: 'async', width: square ? '600' : '800', height: square ? '600' : '1200' });
+    if (!m) return img;
+    var base = m[1] + 'tile/' + m[2];
+    var source = el('source', { type: 'image/webp', sizes: TILE_SIZES,
+      srcset: square ? base + '-600.webp 600w' : base + '-600.webp 600w, ' + base + '-800.webp 800w' });
+    img.addEventListener('error', function () { if (source.parentNode) { source.remove(); img.src = src; } });
+    return el('picture', {}, [source, img]);
+  }
   function product(slug) {
     if (!catalog) return null;
     for (var i = 0; i < catalog.products.length; i++) if (catalog.products[i].slug === slug) return catalog.products[i];
@@ -157,7 +172,7 @@
       || items[0];
     var src = lead ? tileSrc(lead) : null;
     return el('li', {}, [el('a', { class: 'card', href: '/shop/' + c.slug + (DRAFTS ? '?drafts=1' : '') }, [
-      el('div', { class: 'card-img' }, [src ? el('img', { src: src, alt: '', loading: 'lazy' }) : el('span', { text: 'Coming soon' })]),
+      el('div', { class: 'card-img' }, [src ? tileImg(src) : el('span', { text: 'Coming soon' })]),
       el('div', { class: 'card-body' }, [
         el('h2', { text: c.title }),
         el('p', { class: 'leather', text: c.lede }),
@@ -360,7 +375,7 @@
         var src = tileSrc(p);
         var nm = cardName(p), title = nm.title, sub = nm.sub;
         return el('li', {}, [el('a', { class: 'card' + (p.soldOut ? ' out' : ''), href: '/shop/' + encodeURIComponent(p.slug) + drafts }, [
-          el('div', { class: 'card-img' }, [src ? el('img', { src: src, alt: '', loading: 'lazy' }) : el('span', { text: 'Photos coming soon' })]),
+          el('div', { class: 'card-img' }, [src ? tileImg(src) : el('span', { text: 'Photos coming soon' })]),
           badges.length ? el('div', { class: 'badges' }, badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
           el('div', { class: 'card-body' }, [
             el('h2', { text: title }),
