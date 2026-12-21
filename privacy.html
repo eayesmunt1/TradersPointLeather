@@ -2,21 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-85D0D5YL87"></script>
+<!-- Google Analytics (G-85D0D5YL87) and Microsoft Clarity (xu1ikt3qv4) load only once the page has
+     loaded and gone idle (requestIdleCallback, 3s at most; setTimeout where it is missing), so neither
+     holds up a tap on a phone. gtag() and clarity() queue from the start: the config and page_view are
+     the same as before, sent when gtag.js arrives. whenIdle is shared with the Crisp loader below. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-85D0D5YL87');
-</script>
-<!-- Microsoft Clarity -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xu1ikt3qv4");
+  window.clarity = window.clarity || function(){(window.clarity.q = window.clarity.q || []).push(arguments);};
+  window.whenIdle = function (fn) {
+    function idle() {
+      if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 3000 });
+      else setTimeout(fn, 200);
+    }
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle);
+  };
+  whenIdle(function () {
+    ['https://www.googletagmanager.com/gtag/js?id=G-85D0D5YL87', 'https://www.clarity.ms/tag/xu1ikt3qv4'].forEach(function (src) {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = src;
+      document.head.appendChild(s);
+    });
+  });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Privacy | Traders Point Leather</title>
@@ -27,19 +38,21 @@
 <link rel="stylesheet" href="/shop/shop.css">
 <script src="/shop-config.js"></script>
 <script src="/shop/shop.js" defer></script>
-<!-- Crisp live chat, copied from index.html. Loaded on page load; its launcher stays hidden and
+<!-- Crisp live chat, copied from index.html. Preloaded once the page is idle; its launcher stays hidden and
      opens when a visitor taps Contact. -->
 <script>
   window.CRISP_WEBSITE_ID = '555f5fde-3295-4ab0-9e41-d1ddb720f2e4';
   window.$crisp = [['do', 'chat:hide']];
-  if (window.CRISP_WEBSITE_ID) {
-    window.addEventListener('load', function () {
-      var s = document.createElement('script');
-      s.src = 'https://client.crisp.chat/l.js';
-      s.async = 1;
-      document.head.appendChild(s);
-    });
-  }
+  window.loadCrisp = function () {
+    if (!window.CRISP_WEBSITE_ID || window.loadCrisp.started) return;
+    window.loadCrisp.started = true;
+    var s = document.createElement('script');
+    s.src = 'https://client.crisp.chat/l.js';
+    s.async = 1;
+    document.head.appendChild(s);
+  };
+  // Preloaded once the page is idle; a Contact tap before then starts it straight away.
+  whenIdle(window.loadCrisp);
 </script>
 </head>
 <body data-page="policy">
@@ -100,16 +113,33 @@
   <p class="footer-copy">&copy; 2026 Traders Point Leather. All rights reserved.</p>
 </footer>
 <script>
-// Contact in the top nav opens the Crisp chat. Until Crisp has loaded (or if a blocker stops it),
-// $crisp is still the plain queue array and the link goes to /#contact as before.
+// Contact in the top nav opens the Crisp chat. The tap paints "Opening chat…" in its own frame and the
+// chat opens on the next one, so it never waits on Crisp. If Crisp has not loaded yet the tap starts it
+// and the open waits in Crisp's queue; if it never loads (a blocker), the link goes to /#contact.
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[data-chat]');
-  if (!a || !window.$crisp || typeof $crisp.is !== 'function') return;
+  if (!a || !window.$crisp || !window.loadCrisp || a.hasAttribute('aria-busy')) return;
   e.preventDefault();
-  // A page that keeps the launcher hidden hides it again when the chat is closed.
-  if (!$crisp.is('chat:visible')) $crisp.push(['on', 'chat:closed', function () { $crisp.push(['do', 'chat:hide']); }]);
-  $crisp.push(['do', 'chat:show']);
-  $crisp.push(['do', 'chat:open']);
+  var label = a.textContent;
+  a.setAttribute('aria-busy', 'true');
+  a.textContent = 'Opening chat\u2026';
+  function done() { a.removeAttribute('aria-busy'); a.textContent = label; }
+  requestAnimationFrame(function () { setTimeout(function () {
+    var ready = typeof $crisp.is === 'function';
+    // A page that keeps the launcher hidden hides it again when the chat is closed.
+    var hidden = ready ? !$crisp.is('chat:visible') : $crisp.some(function (c) { return c[1] === 'chat:hide'; });
+    if (hidden) $crisp.push(['on', 'chat:closed', function () { $crisp.push(['do', 'chat:hide']); }]);
+    $crisp.push(['do', 'chat:show']);
+    $crisp.push(['do', 'chat:open']);
+    if (ready) return done();
+    window.loadCrisp();
+    var waited = 0;
+    (function check() {
+      if (typeof $crisp.is === 'function') return done();
+      if ((waited += 200) > 6000) { done(); location.href = a.href; return; }
+      setTimeout(check, 200);
+    })();
+  }, 0); });
 });
 </script>
 </body>
