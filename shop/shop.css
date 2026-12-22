@@ -119,7 +119,8 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
 /* Whole photos, never cropped, in one 4:5 frame for every album (portrait or landscape), sized so the
    frame and its thumbnails fit the screen height. */
 .gallery { width: min(100%, calc((100vh - 160px) * 4 / 5)); margin: 0 auto; }
-.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; aspect-ratio: 4/5; max-height: calc(100vh - 160px); background: var(--panel); scrollbar-width: none; }
+/* The frame takes the page colour, so the bands beside a 2:3 photo in the 4:5 frame melt into the page. */
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; aspect-ratio: 4/5; max-height: calc(100vh - 160px); background: var(--bg); scrollbar-width: none; }
 .slides::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; scroll-snap-align: start; margin: 0; display: flex; align-items: center; justify-content: center; }
 .slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -150,6 +151,8 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
 .product .leather { color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .product .price { font-size: 1.3rem; margin: 0.5rem 0 1.25rem; }
 .product .desc { color: var(--text-muted); line-height: 1.8; margin-bottom: 1.5rem; white-space: pre-line; }
+/* The buy block comes straight after the price; the description, specs and leather note follow it. */
+.product .terms { margin-bottom: 1.75rem; }
 .specs { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1.25rem; margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; }
 .specs dt { color: var(--text-muted); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 0.15rem; }
 .specs dd { margin: 0; color: var(--cream); }
@@ -221,7 +224,8 @@ dialog.drawer::backdrop { background: rgba(0,0,0,0.6); }
 .policy a { color: var(--tan); }
 .placeholder { background: #f3d36b; color: #111; padding: 0 0.25rem; }
 .footer-policy { font-size: 0.8rem; }
-.cart-policy { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.75rem; }
+/* Clear of the Checkout button below it, on the cart page and in the side panel. */
+.cart-policy { font-size: 0.8rem; color: var(--text-muted); margin: 0.75rem 0 1.25rem; }
 .cart-policy a { color: var(--tan); }
 
 .leather-note { font-size: 0.9rem; line-height: 1.7; color: var(--text-muted); margin: 0 0 1.5rem; }
@@ -239,3 +243,12 @@ dialog.drawer::backdrop { background: rgba(0,0,0,0.6); }
 .order-choices { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.5; }
 .thanks h2 { font-size: 1.2rem; margin: 2rem 0 0.75rem; }
 .thanks #thanks > p { margin-bottom: 0.9rem; line-height: 1.6; }
+
+/* More like this, under a product page: three across, two on a phone. */
+.related { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid rgba(196,168,130,0.15); }
+.related h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); margin-bottom: 1.25rem; }
+.related .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 599px) {
+  .related .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .related .grid > li:nth-child(3) { display: none; }
+}
