@@ -44,7 +44,7 @@ export const PRODUCT_SEO = {
   "siah-horween-cavalier": { title: "SiahV2 Horween Cavalier Leather Card Sleeve, Whiskey", description: "Siah minimalist card sleeve in Horween Cavalier, a soft leather Horween has discontinued. Hand-stitched with two needles, up to 4 initials. Handmade in Indiana." },
   "belt-horween-cxl-raven": { title: "Horween Chromexcel Dark Navy Leather Belt, 1.5 in", description: "1.5 in belt in Horween Chromexcel, Dark Navy, with a solid brass heel bar buckle in matte black and Chicago screws. Sized to your length. Handmade in Indiana." },
   "belt-newbury-latigo-burgundy": { title: "Newbury Latigo Burgundy Leather Belt, Brass Buckle", description: "Belt in burgundy Newbury Latigo leather with a solid brass heel bar buckle in natural brass or matte nickel. Sized to your length. Handmade in Indiana." },
-  "collar-horween-cxl": { title: "Horween Chromexcel Dark Navy Leather Dog Collar", description: "Dog collar in Horween Chromexcel, Dark Navy, with a matte black solid brass buckle and D-ring. Small, medium or large breed sizes. Handmade in Indiana." },
+  "collar-horween-cxl": { title: "Horween Chromexcel Dark Navy Leather Dog Collar", description: "Dog collar in Horween Chromexcel, Dark Navy, with a matte black solid brass buckle and D-ring. X-small to large breed sizes. Handmade in Indiana." },
 };
 
 // Replaces the shell's title and description and adds the rest before </head>.

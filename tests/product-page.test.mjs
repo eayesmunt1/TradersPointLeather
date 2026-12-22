@@ -94,9 +94,9 @@ test("a Newbury color choice is a set of labelled swatches, and any other color 
   assert.match(productHtml(make({ type: "wallet", leather: "Newbury Balmoral", choices: "color", options_color: "Black|Teal" }), {}), /<select[^>]*name="color"/);
 });
 
-test("the initials hint says final sale, the collar explains its size, and every photo has alt text", () => {
+test("the initials hint says final sale, the collar offers four breed sizes, and every photo has alt text", () => {
   assert.match(productHtml(make({ type: "wallet", monogram: "true" }), { monogram: { amount: 1000 } }), /aria-describedby="initials-help".*Pieces with initials are final sale\./);
-  assert.match(productHtml(make({ type: "collar", size_input: "text", size_label: "Size" }), {}), /aria-describedby="opt-sizeText-help".*breed size/);
+  assert.match(productHtml(make({ type: "collar", size_input: "text", size_label: "Size" }), {}), /<select id="opt-sizeText" name="sizeText" required>.*X-Small.*Small.*Medium.*Large/);
   const html = productHtml(make({ type: "wallet" }), { photos: [{ src: "/a.jpg" }, { src: "/b.jpg" }] });
   assert.match(html, /src="\/b\.jpg" alt="Thing, photo 2 of 2"/);
   assert.match(html, /<a href="\/returns">14-day returns<\/a>/);

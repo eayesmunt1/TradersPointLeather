@@ -50,7 +50,7 @@ export async function handler(event) {
   // The same photos the page shows: a pre-built color shows that color's photos when there are any.
   const shown = p.build.color && photos.some((ph) => ph.color === p.build.color) ? photos.filter((ph) => ph.color === p.build.color) : photos;
   const images = shown.slice(0, 3).map((ph) => (/^https?:/.test(ph.src) ? ph.src : `${SITE}${ph.src}`));
-  const description = summary(p.description || `Handmade ${p.name}, made one at a time in Traders Point, Indianapolis.`);
+  const description = summary(p.description || `Handmade ${p.name}, made one at a time in Traders Point, Indiana.`);
   const seo = Object.hasOwn(PRODUCT_SEO, slug) ? PRODUCT_SEO[slug] : null;
   const page = withHead(shell, {
     title: seo ? seo.title : `${p.name} \u2014 ${SUFFIX}`,

@@ -73,7 +73,7 @@ const SWATCHES = {
 };
 export const swatchSrc = (p, color) =>
   /Newbury Balmoral/.test(p.leather || p.name || "") && Object.hasOwn(SWATCHES, color || "") ? `/img/swatch/nb-${SWATCHES[color]}.jpg` : "";
-export const COLOR_HELP = "Swatches are a guide to the color. The photos show one example of this wallet; yours is made in the color you choose.";
+export const COLOR_HELP = "Swatches are a guide to the color. The photos show an earlier two-tone wallet; yours is made in the color you choose.";
 // Every color as a labelled swatch: radio buttons, so arrow keys, "required" and a plain form post all work.
 function colorPicker(p) {
   return `<fieldset class="field colors" aria-describedby="color-help"><legend>Color<span class="picked" aria-hidden="true"></span></legend>
@@ -92,10 +92,12 @@ function select(id, label, list) {
 
 // How to measure, beside the field that asks for it (the same method the belt descriptions give).
 export const BELT_HELP = "Measure a belt you own, from the tip of the buckle prong to the hole you use most. For example: 36.";
-export const COLLAR_HELP = "Give a breed size (small, medium or large) or your dog's neck in inches, measured where the collar sits. For example: Medium, or 16 inches.";
+// The collar comes in breed sizes, chosen from a list. No measurements on the page (owner, Dec 22).
+export const COLLAR_SIZES = ["X-Small", "Small", "Medium", "Large"];
 function sizeField(p) {
+  if (p.type === "collar") return select("opt-sizeText", "Breed size", COLLAR_SIZES);
   const belt = /length/i.test(p.sizeInput.label || "");
-  const text = belt ? BELT_HELP : p.type === "collar" ? COLLAR_HELP : "";
+  const text = belt ? BELT_HELP : "";
   const help = text ? `<p class="hint" id="opt-sizeText-help">${esc(text)}</p>` : "";
   return `<div class="field"><label for="opt-sizeText">${esc(p.sizeInput.label)}</label><input id="opt-sizeText" name="sizeText" type="text" required maxlength="${p.sizeInput.max || 20}" autocomplete="off"${belt ? ' inputmode="decimal"' : ""}${text ? ' aria-describedby="opt-sizeText-help"' : ""}>${help}</div>`;
 }

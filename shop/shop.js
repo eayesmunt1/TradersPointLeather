@@ -142,7 +142,7 @@
   // The two pages under /shop: every wallet on one, belts and the dog collar on the other.
   // A wallet that sold for good (a Ready to Ship piece at zero stock) is left off, as before; one marked out of stock stays, so it is still seen.
   var CATS = [
-    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indianapolis.',
+    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indiana.',
       // A wallet with no photos yet stays off the list (its own page still works) rather than showing an empty tile.
       has: function (p) { return !isStrap(p) && !(p.soldOut && !p.outOfStock) && photos(p).length > 0; }, empty: 'Nothing here right now.' },
     { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Cut to your length or size by hand, and shipped in 1\u20132 weeks.',
