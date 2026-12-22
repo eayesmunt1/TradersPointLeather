@@ -53,10 +53,11 @@
   // full 800x1200 JPEG; the JPEG stays as the fallback, and product pages keep the full photos.
   // If a copy is missing (a new photo before the script was re-run), the tile drops back to the JPEG.
   var TILE_SIZES = '(max-width: 599px) calc(50vw - 30px), 300px';
-  function tileImg(src) {
+  // eager: the first row of a listing loads at once rather than waiting on lazy loading.
+  function tileImg(src, eager) {
     var m = /^(\/img\/.+\/)([^/]+)\.jpe?g$/i.exec(src);
     var square = m && m[2] === 'tile';
-    var img = el('img', { src: src, alt: '', loading: 'lazy', decoding: 'async', width: square ? '600' : '800', height: square ? '600' : '1200' });
+    var img = el('img', { src: src, alt: '', loading: eager ? 'eager' : 'lazy', decoding: 'async', width: square ? '600' : '800', height: square ? '600' : '1200' });
     if (!m) return img;
     var base = m[1] + 'tile/' + m[2];
     var source = el('source', { type: 'image/webp', sizes: TILE_SIZES,
@@ -150,7 +151,17 @@
   function tileSrc(p) { var ph = photos(p)[0]; return TILES[p.slug] || (ph && ph.src); }
   // "Model in Leather - Color" reads as Model \u00b7 Color over the leather, so the color is never cut off.
   // When the part after " - " is a product type, not a color, lead with the build color and put the type under the leather.
+  // A plain type on the leather line for models whose names do not say what they are. Never in the title.
+  var WALLET_TYPES = [[/^(Sparrow|Jonas)/, 'Vertical wallet'], [/^(Cygnet|Cygnus)/, 'Bifold']];
   function cardName(p) {
+    var nm = cardName0(p), type = '';
+    if (p.type === 'wallet') WALLET_TYPES.forEach(function (t) { if (t[0].test(p.name || '')) type = t[1]; });
+    var colors = p.options && p.options.color ? p.options.color.length : 0;
+    var extra = [type, colors > 1 ? colors + ' colors' : ''].filter(Boolean);
+    if (extra.length) nm.sub = [nm.sub].concat(extra).filter(Boolean).join(' \u00b7 ');
+    return nm;
+  }
+  function cardName0(p) {
     var m = /^(.+?) in (.+?)(?: - (.+))?$/.exec(p.name || '');
     if (!m) return { title: p.name, sub: '' };
     // A wallet's leather line always ends in "Leather": "Newbury Balmoral Leather", never "Italian Leather Leather" (owner, Dec 15).
@@ -161,6 +172,37 @@
     }
     return { title: m[3] ? m[1] + ' \u00b7 ' + m[3] : m[1], sub: leather };
   }
+  // A product card on a listing, and under "More like this" on a product page. i is its place in the
+  // list: the first four (a full first row on a wide screen) load eagerly.
+  function card(p, i) {
+    var ready = p.section === 'ready', badges = [];
+    if (p.needsReview) badges.push('Draft');
+    if (p.soldOut) badges.push('Out of stock');
+    else {
+      if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
+    }
+    var src = tileSrc(p);
+    var nm = cardName(p), title = nm.title, sub = nm.sub;
+    return el('li', {}, [el('a', { class: 'card' + (p.soldOut ? ' out' : ''), href: '/shop/' + encodeURIComponent(p.slug) + (DRAFTS ? '?drafts=1' : '') }, [
+      el('div', { class: 'card-img' }, [src ? tileImg(src, i < 4) : el('span', { text: 'Photos coming soon' })]),
+      badges.length ? el('div', { class: 'badges' }, badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
+      el('div', { class: 'card-body' }, [
+        el('h2', { text: title }),
+        sub ? el('div', { class: 'leather', text: sub }) : null,
+        el('div', { class: 'price', text: money(p.amount) }),
+      ]),
+    ])]);
+  }
+
+  // Up to three pieces like this one, to buy now: the same type first (belt, wallet...), then the same
+  // shop page, in the catalog's order.
+  function similar(p) {
+    var all = catalog.products.filter(function (q) { return q.slug !== p.slug && q.slug !== 'monogram' && !q.soldOut && photos(q).length; });
+    var same = all.filter(function (q) { return q.type === p.type; });
+    var near = all.filter(function (q) { return q.type !== p.type && isStrap(q) === isStrap(p); });
+    return same.concat(near).slice(0, 3);
+  }
+
   // A tile for a whole category, on the empty cart page.
   function tile(c, items) {
     // The section's chosen lead if it is there; else a wallet, so a section is introduced by a wallet when it has any;
@@ -365,25 +407,6 @@
       var drafts = DRAFTS ? '?drafts=1' : '';
       var cat = CATS.filter(function (c) { return path === '/shop/' + c.slug; })[0] || null;
 
-      function card(p) {
-        var ready = p.section === 'ready', badges = [];
-        if (p.needsReview) badges.push('Draft');
-        if (p.soldOut) badges.push('Out of stock');
-        else {
-          if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
-        }
-        var src = tileSrc(p);
-        var nm = cardName(p), title = nm.title, sub = nm.sub;
-        return el('li', {}, [el('a', { class: 'card' + (p.soldOut ? ' out' : ''), href: '/shop/' + encodeURIComponent(p.slug) + drafts }, [
-          el('div', { class: 'card-img' }, [src ? tileImg(src) : el('span', { text: 'Photos coming soon' })]),
-          badges.length ? el('div', { class: 'badges' }, badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
-          el('div', { class: 'card-body' }, [
-            el('h2', { text: title }),
-            sub ? el('div', { class: 'leather', text: sub }) : null,
-            el('div', { class: 'price', text: money(p.amount) }),
-          ]),
-        ])]);
-      }
       // The same tabs on every shop page, so a visitor can move between the two.
       var tabs = document.getElementById('shop-tabs');
       // /shop itself redirects to Wallets, so the tabs are just the two sections.
@@ -417,7 +440,7 @@
             .sort(function (a, b) { return (a.p.soldOut - b.p.soldOut) || (a.i - b.i); })
             .map(function (x) { return x.p; });
           if (!items.length) { box.append(el('p', { class: 'muted', text: cat.empty })); return; }
-          box.append(el('ul', { class: 'grid' }, items.map(card)));
+          box.append(el('ul', { class: 'grid' }, items.map(function (p, i) { return card(p, i); })));
         } else {
           box.append(el('ul', { class: 'grid tiles' }, CATS.map(function (k) { return tile(k, all.filter(k.has)); })));
         }
@@ -439,7 +462,14 @@
           document.title = p.name + ' \u2014 Handmade in Indianapolis | Traders Point Leather';
         });
       });
-      ready.then(function () { return catalogPromise.catch(function () {}); }).then(function () { hydrate(box, slug); }, function () {});
+      ready.then(function () { return catalogPromise.catch(function () {}); }).then(function () {
+        hydrate(box, slug);
+        var p = product(slug), more = p ? similar(p) : [];
+        if (more.length && !box.querySelector('.related')) box.append(el('section', { class: 'related', 'aria-labelledby': 'related-title' }, [
+          el('h2', { id: 'related-title', text: 'More like this' }),
+          el('ul', { class: 'grid' }, more.map(function (q) { return card(q, 9); })),
+        ]));
+      }, function () {});
     },
 
     cart: function () { /* rendered by renderAll once the catalog loads */ },

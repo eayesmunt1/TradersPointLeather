@@ -71,6 +71,14 @@ function select(id, label, list) {
       .join("")}</select></div>`;
 }
 
+// How to measure, beside the field that asks for it (the same method the belt descriptions give).
+export const BELT_HELP = "Measure a belt you own, from the tip of the buckle prong to the hole you use most. For example: 36.";
+function sizeField(p) {
+  const belt = /length/i.test(p.sizeInput.label || "");
+  const help = belt ? `<p class="hint" id="opt-sizeText-help">${esc(BELT_HELP)}</p>` : "";
+  return `<div class="field"><label for="opt-sizeText">${esc(p.sizeInput.label)}</label><input id="opt-sizeText" name="sizeText" type="text" required maxlength="${p.sizeInput.max || 20}" autocomplete="off"${belt ? ' inputmode="decimal" aria-describedby="opt-sizeText-help"' : ""}>${help}</div>`;
+}
+
 // photos: [{src, color?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {
   const cap = p.soldOut ? 0 : p.section === "made" ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
@@ -105,9 +113,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ...Object.keys(p.options)
       .filter((k) => p.options[k].length)
       .map((k) => select(`opt-${k}`, k[0].toUpperCase() + k.slice(1), p.options[k])),
-    p.sizeInput
-      ? `<div class="field"><label for="opt-sizeText">${esc(p.sizeInput.label)}</label><input id="opt-sizeText" name="sizeText" type="text" required maxlength="${p.sizeInput.max || 20}" autocomplete="off"></div>`
-      : "",
+    p.sizeInput ? sizeField(p) : "",
     p.monogram && monogram
       ? `<div class="field"><label for="initials">Initials (optional, +${money(monogram.amount)})</label><input id="initials" name="initials" type="text" maxlength="4" pattern="[A-Za-z]{1,4}" autocomplete="off"><p class="hint">Up to 4 letters.</p></div>`
       : "",
@@ -121,9 +127,6 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <h1>${esc(p.name)}</h1>
     ${[p.build.color && `Color: ${p.build.color}`, p.build.thread && `Thread: ${p.build.thread}`].filter(Boolean).length ? `<p class="leather">${esc([p.build.color && `Color: ${p.build.color}`, p.build.thread && `Thread: ${p.build.thread}`].filter(Boolean).join(" \u00b7 "))}</p>` : ""}
     <div class="price">${money(p.amount)}</div>
-    ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
-    <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-    ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     ${p.needsReview ? `<p class="notice">Draft preview: this piece is not visible to the public yet.</p>` : ""}
     ${
       p.outOfStock
@@ -142,6 +145,9 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <noscript><p class="hint">Without JavaScript this button goes straight to checkout for this item.</p></noscript>`
     }
     <p class="terms">${esc(shipLine())}</p>
+    ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
+    <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     <section class="product-reviews" aria-label="Reviews">
       <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 4.9 from 38 reviews</a></p>
       ${reviewsFor(p).map((r) => `<blockquote><p>\u201c${esc(r.text)}\u201d</p><footer>${esc(r.name)} \u00b7 ${esc(r.date)}</footer></blockquote>`).join("")}
