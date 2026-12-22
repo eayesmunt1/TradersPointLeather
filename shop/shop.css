@@ -27,7 +27,7 @@
 html { scroll-padding-top: 72px; }
 body { font-family: 'Jost', sans-serif; background: var(--bg); color: var(--cream); padding-top: 64px; min-height: 100vh; }
 a { color: var(--tan); }
-a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 2px; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, .slides:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 2px; }
 /* First Tab stop on every page: jumps past the header. */
 .skip-link { position: fixed; top: -100px; left: 1rem; z-index: 200; padding: 0.85rem 1.25rem; background: var(--tan); color: #0f0d0b; text-decoration: none; font-weight: 600; }
 .skip-link:focus { top: 0.5rem; }

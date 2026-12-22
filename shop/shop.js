@@ -82,9 +82,10 @@
   }
   function visible(p) { return true; }
   function maxQty(p) { return p.soldOut ? 0 : p.section === 'made' ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10; }
-  function optionText(i) {
+  // title: the line's name; a color already in it is not said again.
+  function optionText(i, title) {
     var o = i.options || {}, parts = [];
-    ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (o[k]) parts.push(k[0].toUpperCase() + k.slice(1) + ': ' + o[k]); });
+    ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (o[k] && !(k === 'color' && title && title.slice(-o[k].length) === o[k])) parts.push(k[0].toUpperCase() + k.slice(1) + ': ' + o[k]); });
     if (o.sizeText) parts.push((o.sizeLabel || 'Size') + ': ' + o.sizeText);
     if (i.initials) parts.push('Initials: ' + i.initials + (catalog && catalog.monogram ? ' (+' + money(catalog.monogram.amount) + ')' : '') + ', final sale');
     return parts.join(' · ');
@@ -284,7 +285,7 @@
           el('h3', { text: nm.title }),
           nm.sub ? el('div', { class: 'leather', text: nm.sub }) : null,
           nm.kind ? el('div', { class: 'leather', text: nm.kind }) : null,
-          el('div', { class: 'opts', text: optionText(i) }),
+          el('div', { class: 'opts', text: optionText(i, nm.title) }),
           // A piece sold one per line has no stepper: "+" could never add, and "\u2212" would only remove it.
           el('div', { class: 'qty' }, maxQty(p) > 1 ? [minus, el('output', { 'aria-label': 'Quantity', text: String(i.qty) }), plus, remove] : [remove]),
         ]),
@@ -480,8 +481,7 @@
       var ready = box.hasAttribute('data-ssr') ? Promise.resolve() : catalogPromise.then(function (c) {
         var p = product(slug);
         if (!p || !visible(p)) {
-          box.innerHTML = '<h1>Not available</h1><p class="lede">This piece is sold out or no longer listed.</p><a href="/shop/wallets">Back to the shop</a>';
-          return Promise.reject('missing');
+          return import('/shop/product-html.js').then(function (m) { box.innerHTML = m.NOT_FOUND; return Promise.reject('missing'); });
         }
         return import('/shop/product-html.js').then(function (m) {
           box.innerHTML = m.productHtml(p, { photos: photos(p), monogram: c.monogram });

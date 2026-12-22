@@ -718,8 +718,8 @@ main:focus { outline: none; }
   margin-bottom: 1rem;
 }
 .proof-line { color: var(--tan-light); font-size: 0.9rem; letter-spacing: 0.08em; margin-bottom: 2.5rem; }
-.proof-line a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(196,168,130,0.4); }
-.proof-line a:hover { border-bottom-color: var(--tan); }
+.proof-line a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-color: rgba(196,168,130,0.4); text-underline-offset: 5px; }
+.proof-line a:hover { text-decoration-color: var(--tan); }
 .proof-line a:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
 /* Four reviews: four across, two by two, or one column. Never three, which leaves one alone. */
 .review-list {

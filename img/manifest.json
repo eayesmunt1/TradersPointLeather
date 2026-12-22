@@ -71,7 +71,8 @@
  ],
  "cygnet-horween-cavalier-sunflower": [
   {
-   "src": "/img/cygnet-horween-cavalier-sunflower/02.jpg"
+   "src": "/img/cygnet-horween-cavalier-sunflower/02.jpg",
+   "landscape": true
   },
   {
    "src": "/img/cygnet-horween-cavalier-sunflower/01.jpg"
@@ -300,7 +301,8 @@
  ],
  "collar-horween-cxl": [
   {
-   "src": "/img/collar-horween-cxl/02.jpg"
+   "src": "/img/collar-horween-cxl/02.jpg",
+   "landscape": true
   },
   {
    "src": "/img/collar-horween-cxl/01.jpg"

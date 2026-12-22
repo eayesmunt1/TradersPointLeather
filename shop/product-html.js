@@ -65,14 +65,16 @@ export function reviewsFor(p) {
 }
 
 // A small leather swatch per Newbury Balmoral color, cut down from the leather-nb-*.jpg files the wallet
-// designer uses. Some of those are recolored stand-ins (see LEATHERS in design.html), so the picker calls
-// them a guide. shop.js shows the same swatch beside a cart line.
+// designer uses, except Cognac and Antique Copper, which are cropped from their CygnetV3 photos. Some are
+// recolored stand-ins (see LEATHERS in design.html), so the picker calls them a guide. shop.js shows the same swatch beside a cart line.
 const SWATCHES = {
   Black: "black", Chocolate: "chocolate", "Antique Copper": "copper", Cognac: "cognac", "Navy Blue": "navy",
   "Forest Green": "forest", "Kelly Green": "kelly", "Stone Brown": "stone", Red: "red", Sunflower: "sunflower",
 };
 export const swatchSrc = (p, color) =>
   /Newbury Balmoral/.test(p.leather || p.name || "") && Object.hasOwn(SWATCHES, color || "") ? `/img/swatch/nb-${SWATCHES[color]}.jpg` : "";
+// What an address with no piece behind it shows, on the server and in the browser; the same words as 404.html.
+export const NOT_FOUND = `<h1>We couldn\u2019t find that page</h1><p class="lede">It may have moved, or the piece may no longer be listed. Everything we make is in the shop.</p><p class="not-found-links"><a class="btn" href="/shop/wallets">Wallets</a> <a class="btn" href="/shop/belts">Belts</a></p>`;
 export const COLOR_HELP = "Swatches are a guide to the color. The photos show an earlier two-tone wallet; yours is made in the color you choose.";
 // Every color as a labelled swatch: radio buttons, so arrow keys, "required" and a plain form post all work.
 function colorPicker(p) {
@@ -117,7 +119,8 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
         .join("")
     : `<figure class="slide empty"><span>Photos coming soon</span></figure>`;
   const many = photos.length > 1;
-  const gallery = `<div class="gallery">
+  // A wide lead photo (marked `landscape` in the manifest) gets its wide frame from the start, so nothing moves when it loads.
+  const gallery = `<div class="gallery${photos[0]?.landscape ? " landscape" : ""}">
     <div class="slides" tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}">${slides}</div>
     ${many ? `<div class="gallery-nav"><button type="button" class="prev" aria-label="Previous photo">\u2039</button><span class="count" aria-live="polite">1 / ${photos.length}</span><button type="button" class="next" aria-label="Next photo">\u203a</button></div>
     <div class="thumbs">${photos

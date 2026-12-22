@@ -1,5 +1,5 @@
 import { loadCatalog } from "../lib/catalog.js";
-import { productHtml } from "../../shop/product-html.js";
+import { NOT_FOUND, productHtml } from "../../shop/product-html.js";
 import { PRODUCT_SEO, SECTIONS, SITE, SUFFIX, productJsonLd, summary, withHead } from "../lib/seo.js";
 
 const SLOT = /<div id="product"[^>]*>[\s\S]*?<\/div>/;
@@ -42,7 +42,7 @@ export async function handler(event) {
       shell
         .replace("<title>Product — Traders Point Leather</title>", "<title>Not found — Traders Point Leather</title>")
         .replace("</head>", `${NOINDEX}</head>`)
-        .replace(SLOT, () => `<div id="product" data-missing><h1>Not available</h1><p class="lede">This piece is no longer listed.</p><a href="/shop/wallets">Back to the shop</a></div>`)
+        .replace(SLOT, () => `<div id="product" data-missing>${NOT_FOUND}</div>`)
     );
   }
   const photos = manifest[slug] || p.images.map((src) => ({ src }));
