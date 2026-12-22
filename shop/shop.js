@@ -20,6 +20,7 @@
   var catalog = null;
   var manifest = {}; // /img/manifest.json: local photos per slug, [{src, color?}]
   var notice = '';
+  var swatchSrc = null; // from product-html.js, loaded with the catalog
 
   /* ── storage ── */
   function readCart() {
@@ -38,6 +39,8 @@
   function lineKey(i) { return [i.slug, JSON.stringify(i.options || {}), i.initials || ''].join('|'); }
 
   /* ── helpers ── */
+  // The same leather swatches the color picker uses, for a cart line (see SWATCHES in product-html.js).
+  function swatch(p, color) { return swatchSrc ? swatchSrc(p, color) : ''; }
   function money(cents) { return '$' + (cents / 100).toFixed(2).replace(/\.00$/, ''); }
   function el(tag, props, kids) {
     var n = document.createElement(tag);
@@ -83,7 +86,7 @@
     var o = i.options || {}, parts = [];
     ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (o[k]) parts.push(k[0].toUpperCase() + k.slice(1) + ': ' + o[k]); });
     if (o.sizeText) parts.push((o.sizeLabel || 'Size') + ': ' + o.sizeText);
-    if (i.initials) parts.push('Initials: ' + i.initials);
+    if (i.initials) parts.push('Initials: ' + i.initials + (catalog && catalog.monogram ? ' (+' + money(catalog.monogram.amount) + ')' : '') + ', final sale');
     return parts.join(' · ');
   }
 
@@ -91,6 +94,7 @@
   var catalogPromise = Promise.all([
     fetch('/api/catalog' + (DRAFTS ? '?drafts=1' : '')).then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); }),
     fetch('/img/manifest.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    import('/shop/product-html.js').then(function (m) { swatchSrc = m.swatchSrc; }).catch(function () {}),
   ]).then(function (res) { catalog = res[0]; manifest = res[1]; prune(); return catalog; });
 
   // Our own photos first, then whatever Stripe holds for the product.
@@ -141,7 +145,7 @@
     { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indianapolis.',
       // A wallet with no photos yet stays off the list (its own page still works) rather than showing an empty tile.
       has: function (p) { return !isStrap(p) && !(p.soldOut && !p.outOfStock) && photos(p).length > 0; }, empty: 'Nothing here right now.' },
-    { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Made to your length or size after you order, and shipped in 1\u20132 weeks.',
+    { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Cut to your length or size by hand, and shipped in 1\u20132 weeks.',
       has: isStrap, empty: 'Nothing here right now.' },
   ];
 
@@ -151,24 +155,32 @@
   function tileSrc(p) { var ph = photos(p)[0]; return TILES[p.slug] || (ph && ph.src); }
   // "Model in Leather - Color" reads as Model \u00b7 Color over the leather, so the color is never cut off.
   // When the part after " - " is a product type, not a color, lead with the build color and put the type under the leather.
-  // A plain type on the leather line for models whose names do not say what they are. Never in the title.
+  // A plain type on its own line under the leather, for models whose names do not say what they are. Never in the title.
   var WALLET_TYPES = [[/^(Sparrow|Jonas)/, 'Vertical wallet'], [/^(Cygnet|Cygnus)/, 'Bifold']];
-  function cardName(p) {
-    var nm = cardName0(p), type = '';
+  // color: the one a buyer picked, for a cart line; a listing card says how many there are instead.
+  function cardName(p, color) {
+    var nm = cardName0(p, color), type = '';
     if (p.type === 'wallet') WALLET_TYPES.forEach(function (t) { if (t[0].test(p.name || '')) type = t[1]; });
-    var colors = p.options && p.options.color ? p.options.color.length : 0;
-    var extra = [type, colors > 1 ? colors + ' colors' : ''].filter(Boolean);
-    if (extra.length) nm.sub = [nm.sub].concat(extra).filter(Boolean).join(' \u00b7 ');
+    nm.kind = nm.kind || type;
     return nm;
   }
-  function cardName0(p) {
+  function cardName0(p, color) {
     var m = /^(.+?) in (.+?)(?: - (.+))?$/.exec(p.name || '');
     if (!m) return { title: p.name, sub: '' };
     // A wallet's leather line always ends in "Leather": "Newbury Balmoral Leather", never "Italian Leather Leather" (owner, Dec 15).
-    // A line that goes on past the leather ("... Shell Cordovan with Tannery Stamp") is left as written.
-    var leather = p.type === 'wallet' && !/leather$/i.test(m[2]) && !/ with /i.test(m[2]) ? m[2] + ' Leather' : m[2];
+    // What follows "with" ("... Shell Cordovan with Tannery Stamp") goes in the title, so the line still ends in "Leather".
+    var parts = p.type === 'wallet' ? m[2].split(/ with /i) : [m[2]];
+    var leather = p.type === 'wallet' && !/leather$/i.test(parts[0]) ? parts[0] + ' Leather' : parts[0];
+    // With no color in its name a wallet still says which one it is: the color picked, how many there are,
+    // the "with" part, or the marbling.
+    if (!m[3] && p.type === 'wallet') {
+      var colors = p.options && p.options.color ? p.options.color.length : 0;
+      var marble = /^(.*marbled)\b/i.exec(parts[0]);
+      var which = color || (colors > 1 ? colors + ' Colors' : '') || parts[1] || (marble && marble[1]);
+      return { title: which ? m[1] + ' \u00b7 ' + which : m[1], sub: leather };
+    }
     if (m[3] && p.build && p.build.color && /wallet|sleeve|bifold|belt|collar/i.test(m[3])) {
-      return { title: m[1] + ' \u00b7 ' + p.build.color, sub: leather + ' \u00b7 ' + m[3].charAt(0) + m[3].slice(1).toLowerCase() };
+      return { title: m[1] + ' \u00b7 ' + p.build.color, sub: leather, kind: m[3].charAt(0) + m[3].slice(1).toLowerCase() };
     }
     return { title: m[3] ? m[1] + ' \u00b7 ' + m[3] : m[1], sub: leather };
   }
@@ -189,18 +201,25 @@
       el('div', { class: 'card-body' }, [
         el('h2', { text: title }),
         sub ? el('div', { class: 'leather', text: sub }) : null,
+        nm.kind ? el('div', { class: 'kind', text: nm.kind }) : null,
         el('div', { class: 'price', text: money(p.amount) }),
       ]),
     ])]);
   }
 
-  // Up to three pieces like this one, to buy now: the same type first (belt, wallet...), then the same
-  // shop page, in the catalog's order.
+  // Up to three pieces like this one, to buy now: the same model first, then the same kind (bifold, vertical
+  // wallet), then the same leather, then the rest of its shop page. Ties keep the catalog's order.
   function similar(p) {
     var all = catalog.products.filter(function (q) { return q.slug !== p.slug && q.slug !== 'monogram' && !q.soldOut && photos(q).length; });
-    var same = all.filter(function (q) { return q.type === p.type; });
-    var near = all.filter(function (q) { return q.type !== p.type && isStrap(q) === isStrap(p); });
-    return same.concat(near).slice(0, 3);
+    var model = function (q) { return (q.name || '').split(' ')[0]; }, kind = cardName(p).kind;
+    function score(q) {
+      return (q.type === p.type ? 8 : 0) + (p.type === 'wallet' && model(q) === model(p) ? 4 : 0) +
+        (kind && cardName(q).kind === kind ? 2 : 0) + (q.leather && q.leather === p.leather ? 1 : 0);
+    }
+    return all.filter(function (q) { return isStrap(q) === isStrap(p); })
+      .map(function (q, i) { return { q: q, i: i, s: score(q) }; })
+      .sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); })
+      .slice(0, 3).map(function (x) { return x.q; });
   }
 
   // A tile for a whole category, on the empty cart page.
@@ -247,6 +266,10 @@
       // Prefer a photo in the colour the buyer chose.
       var ph = photos(p), color = (i.options || {}).color;
       var pick = ph.filter(function (x) { return x.color && x.color === color; })[0] || ph[0];
+      // No photo in that colour: show its leather swatch rather than a wallet in another colour.
+      var sw = color && !(pick && pick.color === color) ? swatch(p, color) : '';
+      if (sw) pick = { src: sw };
+      var nm = cardName(p, color);
       var thumb = pick ? el('img', { src: pick.src, alt: '', width: '72', height: '72' }) : el('div', { class: 'ph' });
       var minus = el('button', { type: 'button', 'aria-label': 'Decrease quantity of ' + p.name, text: '−' });
       var plus = el('button', { type: 'button', 'aria-label': 'Increase quantity of ' + p.name, text: '+' });
@@ -258,10 +281,12 @@
       ul.append(el('li', { class: 'cart-line' }, [
         thumb,
         el('div', {}, [
-          el('h3', { text: cardName(p).title }),
-          cardName(p).sub ? el('div', { class: 'leather', text: cardName(p).sub }) : null,
+          el('h3', { text: nm.title }),
+          nm.sub ? el('div', { class: 'leather', text: nm.sub }) : null,
+          nm.kind ? el('div', { class: 'leather', text: nm.kind }) : null,
           el('div', { class: 'opts', text: optionText(i) }),
-          el('div', { class: 'qty' }, [minus, el('output', { 'aria-label': 'Quantity', text: String(i.qty) }), plus, remove]),
+          // A piece sold one per line has no stepper: "+" could never add, and "\u2212" would only remove it.
+          el('div', { class: 'qty' }, maxQty(p) > 1 ? [minus, el('output', { 'aria-label': 'Quantity', text: String(i.qty) }), plus, remove] : [remove]),
         ]),
         el('div', { class: 'line-total price', text: money(total) }),
       ]));
@@ -330,13 +355,13 @@
   // Wires up a rendered product page: photo gallery, colour-matched photos, add to cart.
   function hydrate(box, slug) {
     var request = box.querySelector('#mto-request');
-    // Opens Crisp with the request as the first message; without Crisp the mailto link does the job.
+    // Opens Crisp with the request typed in, for the buyer to read, change and send; without Crisp the mailto link does the job.
     if (request) request.addEventListener('click', function (e) {
       if (!window.$crisp || typeof $crisp.is !== 'function') return;
       e.preventDefault();
       $crisp.push(['do', 'chat:show']);
       $crisp.push(['do', 'chat:open']);
-      $crisp.push(['do', 'message:send', ['text', request.dataset.message]]);
+      $crisp.push(['set', 'message:text', [request.dataset.message]]);
     });
     var form = box.querySelector('#add-form'); // a sold-out piece has no form
     var strip = box.querySelector('.slides');
@@ -345,12 +370,11 @@
     if (lead) { if (lead.complete) orient(); else lead.addEventListener('load', orient); }
     var slides = [].slice.call(box.querySelectorAll('.slide'));
     var thumbs = [].slice.call(box.querySelectorAll('.thumbs button'));
-    var dots = [].slice.call(box.querySelectorAll('.dots button'));
     var count = box.querySelector('.gallery-nav .count');
     var shown = slides.slice(), current = 0;
     function mark(i) {
       current = i;
-      thumbs.concat(dots).forEach(function (t, j) { t.setAttribute('aria-current', String(slides[j % slides.length] === shown[i])); });
+      thumbs.forEach(function (t, j) { t.setAttribute('aria-current', String(slides[j] === shown[i])); });
       if (count) count.textContent = (i + 1) + ' / ' + shown.length;
     }
     function go(i) {
@@ -364,7 +388,7 @@
       clearTimeout(t0);
       t0 = setTimeout(function () { mark(Math.round(strip.scrollLeft / strip.clientWidth)); }, 80);
     });
-    thumbs.concat(dots).forEach(function (t, j) { t.addEventListener('click', function () { var k = shown.indexOf(slides[j % slides.length]); if (k > -1) go(k); }); });
+    thumbs.forEach(function (t, j) { t.addEventListener('click', function () { var k = shown.indexOf(slides[j]); if (k > -1) go(k); }); });
     var prev = box.querySelector('.gallery-nav .prev'), next = box.querySelector('.gallery-nav .next');
     if (prev) prev.addEventListener('click', function () { go(current - 1); });
     if (next) next.addEventListener('click', function () { go(current + 1); });
@@ -372,16 +396,18 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
     });
-    // Picking a colour narrows the photos to that colour, when there are any.
-    var colorSel = form && form.querySelector('[name="color"]');
-    if (colorSel) colorSel.addEventListener('change', function () {
-      var match = slides.filter(function (sl) { return sl.dataset.color === colorSel.value; });
+    // Picking a colour names it beside the label, and narrows the photos to that colour when there are any.
+    if (form) form.addEventListener('change', function (e) {
+      if (e.target.name !== 'color') return;
+      var color = e.target.value, picked = form.querySelector('.colors .picked');
+      if (picked) picked.textContent = color;
+      if (!slides.some(function (sl) { return sl.dataset.color; })) return;
+      var match = slides.filter(function (sl) { return sl.dataset.color === color; });
       shown = match.length ? match : slides.slice();
       slides.forEach(function (sl, j) {
         var on = shown.indexOf(sl) > -1;
         sl.hidden = !on;
         if (thumbs[j]) thumbs[j].hidden = !on;
-        if (dots[j]) dots[j].hidden = !on;
       });
       strip.scrollTo({ left: 0, behavior: 'instant' });
       mark(0);

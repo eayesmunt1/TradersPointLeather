@@ -181,6 +181,12 @@ body {
   transition: color 0.3s;
 }
 .site-nav a:hover { color: var(--tan); }
+/* One focus ring for everything; the rules further down only adjust its offset. */
+a:focus-visible, button:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
+/* First Tab stop: jumps past the header. */
+.skip-link { position: fixed; top: -100px; left: 1rem; z-index: 200; padding: 0.85rem 1.25rem; background: var(--tan); color: var(--bg); text-decoration: none; font-weight: 600; }
+.skip-link:focus { top: 0.5rem; }
+main:focus { outline: none; }
 .site-header a:focus-visible,
 .nav-toggle:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 2px; }
 .nav-toggle {
@@ -533,6 +539,9 @@ body {
 .vid { position: absolute; inset: 0; background: var(--bg-warm); }
 .vid > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-wrapper .vid iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+/* The poster stays in view until Vimeo says the video is playing, so a slow or blocked player is never a black box. */
+.vid iframe { opacity: 0; transition: opacity 0.4s; }
+.vid.playing iframe { opacity: 1; }
 .video-wrapper {
   position: relative;
   width: 100%;
@@ -788,8 +797,9 @@ footer {
   text-transform: uppercase;
   margin-bottom: 2rem;
 }
-.footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+.footer-links { display: flex; justify-content: center; gap: 0 2rem; margin-bottom: 1rem; }
 .footer-links a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.8rem;
@@ -797,7 +807,7 @@ footer {
   transition: color 0.3s;
 }
 .footer-links a:hover { color: var(--tan); }
-.footer-links.footer-policy { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.8rem; margin-top: -1rem; }
+.footer-links.footer-policy { flex-direction: row; flex-wrap: wrap; gap: 0 1.5rem; font-size: 0.8rem; margin-top: -0.5rem; }
 .footer-copy {
   font-size: 0.7rem;
   color: var(--text-muted);
@@ -854,9 +864,8 @@ body::after {
   /* Stacked full width rather than side by side: at 375px the two labels
      wrap mid-word if they share a line. */
   .banner-actions { flex-direction: column; align-items: stretch; }
-  .banner-cta .btn-shop,
-  .mid-cta .btn-shop { padding: 1.1rem 1rem; }
-  .footer-links { flex-direction: column; gap: 1rem; }
+  .banner-cta .btn-shop { padding: 1.1rem 1rem; }
+  .footer-links { flex-direction: column; gap: 0; }
 }
 
 /* ── DESKTOP ──
@@ -992,6 +1001,7 @@ body::after {
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
 <!-- HEADER -->
 <header class="site-header">
   <a class="site-header-logo" href="/" aria-label="Traders Point Leather home"><img src="/img/logo/logo-88.png" srcset="/img/logo/logo-88.png 2x, /img/logo/logo-132.png 3x" alt="" width="44" height="44" decoding="async"></a>
@@ -1008,6 +1018,7 @@ body::after {
   </div>
 </header>
 
+<main id="main" tabindex="-1">
 <!-- HERO -->
 <section class="hero">
   <!-- Text and Shop button on the left, the wallet photo large on the right on wide screens; stacked on a
@@ -1083,14 +1094,14 @@ body::after {
   <h2>From the Bench</h2>
   <!-- Three columns of square tiles; the first spans two columns and two rows. Six tiles fill it
        exactly (1 1 2 / 1 1 3 / 4 5 6). On phones it is two columns, with the first and last tile
-       spanning both. Each tile links to its product; the price (or "Sold out") is filled in from
+       spanning both. Each tile links to its product; the price (or "Out of stock") is filled in from
        /api/catalog, never written here. -->
   <div class="gallery-grid">
     <a href="/shop/cygnet-newbury-balmoral-navy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-navy" class="gallery-item featured"><img src="img/cygnet-newbury-balmoral-navy/05.jpg" alt="Open navy blue Newbury Balmoral bifold wallet showing its card pockets and blue stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Navy</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/01.jpg" alt="Closed marbled blue shell cordovan bifold wallet with light blue stitching on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnusV3 &middot; Inverse Marbled</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/02.jpg" alt="Closed antique copper Newbury Balmoral bifold wallet, a deep ruddy brown, with hand stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Antique Copper</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/03.jpg" alt="Open marbled blue shell cordovan bifold wallet with a dark lining and light blue stitching, on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnusV3 &middot; Inverse Marbled</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/01.jpg" alt="Open antique copper Newbury Balmoral bifold wallet, a deep ruddy brown, showing its card pockets and hand stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Antique Copper</span><span class="gallery-price"></span></span></a>
     <a href="/shop/belt-newbury-latigo-burgundy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" data-slug="belt-newbury-latigo-burgundy" class="gallery-item"><img src="img/home/belt-gallery-latigo.jpg" alt="A burgundy Newbury Latigo belt threaded through its solid brass buckle, coiled on a worn workbench" loading="lazy" width="900" height="900"><span class="gallery-cap"><span class="gallery-name">Latigo Belt &middot; Burgundy</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-mto/whiskey-b/03.jpg" alt="Close-up of the hand-stitched edge on a Horween Cavalier whiskey bifold wallet" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Whiskey</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-whiskey/03.jpg" alt="Open Horween Cavalier whiskey bifold wallet showing its card pockets and hand stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Whiskey</span><span class="gallery-price"></span></span></a>
     <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Sunflower</span><span class="gallery-price"></span></span></a>
   </div>
 
@@ -1101,7 +1112,7 @@ body::after {
           <img src="img/home/wallets-card-waxy-olmo.jpg" alt="Open Italian Waxy Olmo leather bifold wallet lying flat on a worn workbench, showing its card pockets and hand stitching" loading="lazy" width="800" height="1200">
         </div>
         <div class="product-card-body">
-          <h3>Bifold Wallets</h3>
+          <h3>Leather Wallets</h3>
           <p>Bifolds, vertical wallets and card sleeves in full-grain Horween, Newbury, Italian and shell cordovan leather, saddle-stitched by hand.</p>
           <span class="card-cta">Shop Wallets &rarr;</span>
         </div>
@@ -1161,6 +1172,8 @@ body::after {
   </div>
 </section>
 
+</main>
+
 <!-- FOOTER -->
 <footer id="contact">
   <img src="logo.png" alt="Traders Point Leather" width="100" height="100" loading="lazy" style="height:100px;width:auto;margin-bottom:1rem;opacity:0.6;">
@@ -1213,6 +1226,18 @@ body::after {
     function send(frame, method) {
       try { frame.contentWindow.postMessage(JSON.stringify({ method: method }), 'https://player.vimeo.com'); } catch (e) {}
     }
+    // Vimeo posts "ready", then the events asked for; the first sign of playback uncovers the player.
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://player.vimeo.com') return;
+      var box = [].filter.call(boxes, function (b) { var f = b.querySelector('iframe'); return f && f.contentWindow === e.source; })[0];
+      if (!box) return;
+      var d = e.data;
+      try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+      if (d.event === 'ready') ['play', 'timeupdate'].forEach(function (n) {
+        e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), e.origin);
+      });
+      if (d.event === 'play' || d.event === 'timeupdate') box.classList.add('playing');
+    });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var box = e.target, frame = box.querySelector('iframe');
@@ -1282,7 +1307,7 @@ body::after {
       document.querySelectorAll('.gallery-item[data-slug]').forEach(function (a) {
         var p = bySlug[a.dataset.slug], el = a.querySelector('.gallery-price');
         if (!p || !el) return;
-        if (p.soldOut) { el.textContent = 'Sold out'; el.classList.add('sold'); }
+        if (p.soldOut) { el.textContent = 'Out of stock'; el.classList.add('sold'); }
         else if (typeof p.amount === 'number') el.textContent = '$' + (p.amount / 100).toFixed(2).replace(/\.00$/, '');
       });
     }).catch(function () {});

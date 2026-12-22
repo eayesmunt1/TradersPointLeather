@@ -1,8 +1,9 @@
 // Node --test tests/
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { shape } from "../netlify/lib/catalog.js";
-import { productHtml, shipLine, specRows, leatherNote, reviewsFor, CARE } from "../shop/product-html.js";
+import { productHtml, shipLine, specRows, leatherNote, reviewsFor, swatchSrc, CARE } from "../shop/product-html.js";
 
 const make = (metadata) =>
   shape({ id: "p", lookup_key: "x", unit_amount: 9500, currency: "usd", product: { id: "x", name: "Thing", active: true, description: "d", images: [], metadata } });
@@ -81,4 +82,27 @@ test("nothing on a product page labels a piece as ready to ship, but a short cou
   assert.doesNotMatch(few, /class="notice">Ready to ship/);
   assert.match(few, /class="notice">Only 3 left\./);
   assert.doesNotMatch(one, /class="notice"/);
+});
+
+test("a Newbury color choice is a set of labelled swatches, and any other color list stays a plain select", () => {
+  const colors = "Black|Chocolate|Antique Copper|Cognac|Navy Blue|Forest Green|Kelly Green|Stone Brown|Red|Sunflower";
+  const p = make({ type: "wallet", leather: "Newbury Balmoral", choices: "color", options_color: colors });
+  const html = productHtml(p, {});
+  assert.equal(html.match(/type="radio" name="color"[^>]* required/g).length, 10);
+  assert.doesNotMatch(html, /<select[^>]*name="color"/);
+  for (const c of colors.split("|")) assert.ok(existsSync(new URL(`..${swatchSrc(p, c)}`, import.meta.url)), c);
+  assert.match(productHtml(make({ type: "wallet", leather: "Newbury Balmoral", choices: "color", options_color: "Black|Teal" }), {}), /<select[^>]*name="color"/);
+});
+
+test("the initials hint says final sale, the collar explains its size, and every photo has alt text", () => {
+  assert.match(productHtml(make({ type: "wallet", monogram: "true" }), { monogram: { amount: 1000 } }), /aria-describedby="initials-help".*Pieces with initials are final sale\./);
+  assert.match(productHtml(make({ type: "collar", size_input: "text", size_label: "Size" }), {}), /aria-describedby="opt-sizeText-help".*breed size/);
+  const html = productHtml(make({ type: "wallet" }), { photos: [{ src: "/a.jpg" }, { src: "/b.jpg" }] });
+  assert.match(html, /src="\/b\.jpg" alt="Thing, photo 2 of 2"/);
+  assert.match(html, /<a href="\/returns">14-day returns<\/a>/);
+});
+
+test("a description never says made to order, whatever Stripe holds", () => {
+  const p = shape({ id: "p", lookup_key: "x", unit_amount: 1, currency: "usd", product: { id: "x", name: "Collar", active: true, description: "Edges burnished. Made to order in Traders Point.", images: [], metadata: {} } });
+  assert.equal(p.description, "Edges burnished. Made by hand in Traders Point.");
 });

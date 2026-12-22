@@ -40,7 +40,8 @@ export function shape(price) {
       .replace(/\s+/g, " ")
       .replace(/[\s,\-–—]+$/, "")
       .trim(),
-    description: p.description || "",
+    // The same rule for the text: "Made to order in Traders Point" reads "Made by hand in Traders Point".
+    description: (p.description || "").replace(/\bmade[\s-]to[\s-]order\b/gi, (s) => (s[0] === "M" ? "Made by hand" : "made by hand")),
     amount: price.unit_amount,
     currency: price.currency,
     images: p.images || [],

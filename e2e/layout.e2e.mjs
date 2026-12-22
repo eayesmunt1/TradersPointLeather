@@ -80,18 +80,18 @@ test("portrait albums get a 4:5 gallery frame and landscape albums 3:2", async (
   }
 });
 
-test("thumbnails are 72px squares on a desktop, and dots replace them on a phone", async () => {
+test("thumbnails are 72px squares on a desktop, and arrows with a count replace them on a phone", async () => {
   const d = await open("/shop/cygnus-shell-cordovan-marbled", { width: 1280, height: 800 });
   const thumbs = await box(d.page, ".thumbs button");
   assert.ok(thumbs.length > 1 && thumbs.every((t) => t.w === 72 && t.h === 72));
-  assert.equal(await d.page.locator(".dots").isVisible(), false);
   await d.ctx.close();
   const m = await open("/shop/cygnus-shell-cordovan-marbled", { width: 390, height: 844 });
   assert.equal(await m.page.locator(".thumbs").isVisible(), false);
-  assert.equal(await m.page.locator(".dots").isVisible(), true);
-  await m.page.click(".dots button:nth-child(3)");
+  const nav = await box(m.page, ".gallery-nav button");
+  assert.ok(nav.length === 2 && nav.every((t) => t.w >= 44 && t.h >= 44));
+  await m.page.click(".gallery-nav .next");
   await m.page.waitForTimeout(700);
-  assert.equal(await m.page.getAttribute(".dots button:nth-child(3)", "aria-current"), "true");
+  assert.match(await m.page.textContent(".gallery-nav .count"), /^2 \/ /);
   await m.ctx.close();
 });
 
@@ -148,10 +148,10 @@ test("the empty cart has a Shop button, the Wallets and Belts tiles and the foot
   assert.deepEqual(await page.$$eval(".cart-tiles .card h2", (hs) => hs.map((h) => h.textContent)), ["Wallets", "Belts and Dog Collars"]);
   assert.equal(await page.locator("#cart-page a.btn", { hasText: "Shop" }).count(), 1);
   assert.equal(await page.locator("footer.site-footer").isVisible(), true);
-  await page.evaluate(() => localStorage.setItem("tpl-cart-v1", JSON.stringify([{ slug: "cygnet-horween-cavalier-sunflower", qty: 1, options: {}, initials: "" }])));
+  await page.evaluate(() => localStorage.setItem("tpl-cart-v1", JSON.stringify([{ slug: "cygnet-newbury-balmoral-sunflower", qty: 1, options: {}, initials: "" }])));
   await page.reload({ waitUntil: "networkidle" });
-  assert.equal((await page.textContent(".cart-line h3")).trim(), "CygnetV2 · Sunflower");
-  assert.equal((await page.textContent(".cart-line .leather")).trim(), "Horween Cavalier Leather");
+  assert.equal((await page.textContent(".cart-line h3")).trim(), "CygnetV3 · Sunflower");
+  assert.equal((await page.textContent(".cart-line .leather")).trim(), "Newbury Balmoral Leather");
   await ctx.close();
 });
 
