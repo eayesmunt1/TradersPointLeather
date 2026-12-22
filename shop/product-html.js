@@ -93,7 +93,7 @@ function select(id, label, list) {
 }
 
 // How to measure, beside the field that asks for it (the same method the belt descriptions give).
-export const BELT_HELP = "Measure a belt you own, from the tip of the buckle prong to the hole you use most. For example: 36.";
+export const BELT_HELP = "Measure a belt you own, from the tip of the buckle prong to the hole you use most. For example: 36. The last photo has a size chart by jean size.";
 // The collar comes in breed sizes, chosen from a list. No measurements on the page (owner, Dec 22).
 export const COLLAR_SIZES = ["X-Small", "Small", "Medium", "Large"];
 function sizeField(p) {
@@ -104,7 +104,7 @@ function sizeField(p) {
   return `<div class="field"><label for="opt-sizeText">${esc(p.sizeInput.label)}</label><input id="opt-sizeText" name="sizeText" type="text" required maxlength="${p.sizeInput.max || 20}" autocomplete="off"${belt ? ' inputmode="decimal"' : ""}${text ? ' aria-describedby="opt-sizeText-help"' : ""}>${help}</div>`;
 }
 
-// photos: [{src, color?}]. monogram: {amount} or null.
+// photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {
   const cap = p.soldOut ? 0 : p.section === "made" ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
   // A page with a pre-built color shows that color's photos when there are any.
@@ -114,7 +114,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ? photos
         .map(
           (ph, i) =>
-            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}><img src="${esc(ph.src)}" alt="${esc(p.name)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}"${i ? ' loading="lazy"' : ""}></figure>`
+            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}><img src="${esc(ph.src)}" alt="${esc(ph.alt || `${p.name}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy"' : ""}></figure>`
         )
         .join("")
     : `<figure class="slide empty"><span>Photos coming soon</span></figure>`;

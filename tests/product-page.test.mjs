@@ -106,3 +106,9 @@ test("a description never says made to order, whatever Stripe holds", () => {
   const p = shape({ id: "p", lookup_key: "x", unit_amount: 1, currency: "usd", product: { id: "x", name: "Collar", active: true, description: "Edges burnished. Made to order in Traders Point.", images: [], metadata: {} } });
   assert.equal(p.description, "Edges burnished. Made by hand in Traders Point.");
 });
+
+test("a photo with its own alt text, like the belt size chart, uses it", () => {
+  const html = productHtml(make({ type: "belt", size_input: "text", size_label: "Belt length (inches)" }), { photos: [{ src: "/a.jpg" }, { src: "/chart.jpg", alt: "How to measure" }] });
+  assert.match(html, /<img src="\/chart\.jpg" alt="How to measure"/);
+  assert.match(html, /size chart by jean size/);
+});
