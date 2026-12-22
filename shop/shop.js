@@ -85,7 +85,7 @@
   // title: the line's name; a color already in it is not said again.
   function optionText(i, title) {
     var o = i.options || {}, parts = [];
-    ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (o[k] && !(k === 'color' && title && title.slice(-o[k].length) === o[k])) parts.push(k[0].toUpperCase() + k.slice(1) + ': ' + o[k]); });
+    ['color', 'thread', 'size', 'snap', 'finish'].forEach(function (k) { if (o[k] && !(k === 'color' && title && title.slice(-o[k].length) === o[k])) parts.push((k === 'finish' ? 'Buckle' : k[0].toUpperCase() + k.slice(1)) + ': ' + o[k]); });
     if (o.sizeText) parts.push((o.sizeLabel || 'Size') + ': ' + o.sizeText);
     if (i.initials) parts.push('Initials: ' + i.initials + (catalog && catalog.monogram ? ' (+' + money(catalog.monogram.amount) + ')' : '') + ', final sale');
     return parts.join(' · ');
@@ -266,7 +266,8 @@
       var total = lineTotal(i, p); subtotal += total;
       // Prefer a photo in the colour the buyer chose.
       var ph = photos(p), color = (i.options || {}).color;
-      var pick = ph.filter(function (x) { return x.color && x.color === color; })[0] || ph[0];
+      var finish = (i.options || {}).finish;
+      var pick = ph.filter(function (x) { return (x.color && x.color === color) || (x.finish && x.finish === finish); })[0] || ph[0];
       // No photo in that colour: show its leather swatch rather than a wallet in another colour.
       var sw = color && !(pick && pick.color === color) ? swatch(p, color) : '';
       if (sw) pick = { src: sw };
@@ -309,7 +310,7 @@
     btn.disabled = true; btn.textContent = 'One moment…';
     var items = readCart().map(function (i) {
       var o = i.options || {};
-      return { slug: i.slug, qty: i.qty, initials: i.initials || '', options: { color: o.color, thread: o.thread, size: o.size, snap: o.snap, sizeText: o.sizeText } };
+      return { slug: i.slug, qty: i.qty, initials: i.initials || '', options: { color: o.color, thread: o.thread, size: o.size, snap: o.snap, finish: o.finish, sizeText: o.sizeText } };
     });
     fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -399,6 +400,12 @@
     });
     // Picking a colour names it beside the label, and narrows the photos to that colour when there are any.
     if (form) form.addEventListener('change', function (e) {
+      // A buckle finish goes to its first photo; the others stay a swipe away.
+      if (e.target.name === 'finish') {
+        var at = shown.map(function (sl) { return sl.dataset.finish; }).indexOf(e.target.value);
+        if (at > -1) go(at);
+        return;
+      }
       if (e.target.name !== 'color') return;
       var color = e.target.value, picked = form.querySelector('.colors .picked');
       if (picked) picked.textContent = color;
@@ -421,7 +428,7 @@
       var p = product(slug);
       if (!p) { err.textContent = 'The shop is unavailable right now. Please try again.'; return; }
       var f = new FormData(form), options = {};
-      ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (f.get(k)) options[k] = f.get(k); });
+      ['color', 'thread', 'size', 'snap', 'finish'].forEach(function (k) { if (f.get(k)) options[k] = f.get(k); });
       if (p.sizeInput) { options.sizeText = String(f.get('sizeText') || '').trim(); options.sizeLabel = p.sizeInput.label; }
       add({ slug: p.slug, qty: Number(f.get('qty') || 1), options: options, initials: String(f.get('initials') || '').trim().toUpperCase() });
     });

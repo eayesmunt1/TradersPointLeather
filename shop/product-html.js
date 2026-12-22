@@ -114,7 +114,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ? photos
         .map(
           (ph, i) =>
-            `<figure class="slide" data-color="${esc(ph.color || "")}"><img src="${esc(ph.src)}" alt="${esc(p.name)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}"${i ? ' loading="lazy"' : ""}></figure>`
+            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}><img src="${esc(ph.src)}" alt="${esc(p.name)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}"${i ? ' loading="lazy"' : ""}></figure>`
         )
         .join("")
     : `<figure class="slide empty"><span>Photos coming soon</span></figure>`;
@@ -137,7 +137,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
   const fields = [
     ...Object.keys(p.options)
       .filter((k) => p.options[k].length)
-      .map((k) => k === "color" && p.options.color.every((c) => swatchSrc(p, c)) ? colorPicker(p) : select(`opt-${k}`, k[0].toUpperCase() + k.slice(1), p.options[k])),
+      .map((k) => k === "color" && p.options.color.every((c) => swatchSrc(p, c)) ? colorPicker(p) : select(`opt-${k}`, k === "finish" ? "Buckle" : k[0].toUpperCase() + k.slice(1), p.options[k])),
     p.sizeInput ? sizeField(p) : "",
     p.monogram && monogram
       ? `<div class="field"><label for="initials">Initials (optional, +${money(monogram.amount)})</label><input id="initials" name="initials" type="text" maxlength="4" pattern="[A-Za-z]{1,4}" autocomplete="off" aria-describedby="initials-help"><p class="hint" id="initials-help">Up to 4 letters. Pieces with initials are final sale.</p></div>`

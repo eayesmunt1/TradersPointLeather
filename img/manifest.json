@@ -336,16 +336,20 @@
  ],
  "belt-newbury-latigo-burgundy": [
   {
-   "src": "/img/belt-newbury-latigo-burgundy/01.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/01.jpg",
+   "finish": "Natural Brass"
   },
   {
-   "src": "/img/belt-newbury-latigo-burgundy/02.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/02.jpg",
+   "finish": "Natural Brass"
   },
   {
-   "src": "/img/belt-newbury-latigo-burgundy/03.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/03.jpg",
+   "finish": "Matte Nickel"
   },
   {
-   "src": "/img/belt-newbury-latigo-burgundy/04.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/04.jpg",
+   "finish": "Matte Nickel"
   }
  ],
  "siah-horween-cavalier": [

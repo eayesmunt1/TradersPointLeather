@@ -26,6 +26,7 @@ const PRICES = [
   // A page that fixes its thread keeps a leftover list, which must not become a choice.
   product("siah", "SiahV2", { section: "made", monogram: "true", type: "wallet", options_thread: "Cream|Chestnut|Havana Brown", build_thread: "Chestnut" }, 6500),
   product("belt", "Belt", { section: "made", type: "belt", size_input: "text", size_label: "Belt length" }, 9500),
+  product("latigo", "Latigo Belt", { section: "made", type: "belt", size_input: "text", size_label: "Belt length", options_finish: "Natural Brass|Matte Nickel" }, 11000),
   product("collar", "Collar", { section: "made", type: "collar", size_input: "text", size_label: "Size" }, 5000),
   product("cygnet", "CygnetV2 Cavalier", { section: "made", monogram: "true", type: "wallet", build_color: "Whiskey", build_thread: "Cream" }),
   product("away", "CygnusV3 Away", { section: "made", monogram: "true", type: "wallet", out_of_stock: "true" }),
@@ -143,6 +144,18 @@ test("GV1 needs a listed snap and a listed thread, and records both", async () =
   const d = session()["line_items[0][price_data][product_data][description]"];
   assert.match(d, /Thread: Havana Brown/);
   assert.match(d, /Snap: Double Snap/);
+});
+
+test("a belt with two buckle finishes needs one, and the order records it", async () => {
+  stubStripe();
+  const none = await order([{ slug: "latigo", qty: 1, options: { sizeText: "36" } }]);
+  assert.equal(none.statusCode, 400);
+  assert.match(errorOf(none), /please choose a buckle/);
+  assert.equal((await order([{ slug: "latigo", qty: 1, options: { sizeText: "36", finish: "Gold" } }])).statusCode, 400);
+  stubStripe();
+  assert.equal((await order([{ slug: "latigo", qty: 1, options: { sizeText: "36", finish: "Matte Nickel" } }])).statusCode, 200);
+  assert.match(session()["line_items[0][price_data][product_data][description]"], /Buckle: Matte Nickel · Belt length: 36/);
+  assert.match(session()["metadata[item_1]"], /Buckle: Matte Nickel/);
 });
 
 test("a leftover thread list on a page that fixes its thread is not required", async () => {
