@@ -31,6 +31,7 @@
   });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d0b">
 <title>Design Your Wallet — Traders Point Leather</title>
 <meta name="description" content="Choose the leather for every layer of a Traders Point Leather bifold — classic or vertical — and see it come together.">
 <link rel="canonical" href="https://traderspointleather.com/design.html">
@@ -410,12 +411,17 @@ footer { padding: 4rem 2rem 2rem; text-align: center; border-top: 1px solid rgba
 .footer-links.footer-policy { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.8rem; margin-top: -1rem; }
 .footer-copy { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.1em; }
 
+/* Film grain over the page. It sits UNDER the header (z-index 100), never over it:
+   Safari on iOS 26 colours the strip under the status bar from the topmost full-width
+   fixed element at the top edge. With the grain on top, Safari picked the grain (a
+   3%-opacity picture, so no colour) and showed the scrolling page behind the clock
+   instead of the header's dark. e2e/header-top-edge.e2e.mjs keeps it this way. */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 999;
+  z-index: 99;
   opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
