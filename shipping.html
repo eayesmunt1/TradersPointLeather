@@ -61,6 +61,7 @@
   <a class="site-header-logo" href="/" aria-label="Traders Point Leather home"><img src="/img/logo/logo-88.png" srcset="/img/logo/logo-88.png 2x, /img/logo/logo-132.png 3x" alt="" width="44" height="44" decoding="async"></a>
   <div class="site-header-end">
     <nav class="site-nav" id="site-nav" aria-label="Main">
+    <a href="/#story">Story</a>
     <a href="/#craft">Process</a>
     <a href="/#details">Details</a>
     <a href="/shop/wallets">Wallets</a>
@@ -111,6 +112,9 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[data-chat]');
   if (!a || !window.$crisp || !window.loadCrisp || a.hasAttribute('aria-busy')) return;
   e.preventDefault();
+  // Where the page has a contact section, go there too, so the click always shows something.
+  var here = document.getElementById('contact');
+  if (here) here.scrollIntoView();
   var label = a.textContent;
   a.setAttribute('aria-busy', 'true');
   a.textContent = 'Opening chat\u2026';

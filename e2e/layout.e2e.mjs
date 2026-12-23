@@ -53,7 +53,7 @@ test("the cue under the hero is 64px above the next section at every size", asyn
   for (const [w, h] of [[1280, 900], [390, 844]]) {
     const { page, ctx } = await open("/", { width: w, height: h });
     await page.waitForTimeout(2400);
-    const gap = await page.evaluate(() => Math.round(document.querySelector("#craft").getBoundingClientRect().top - document.querySelector(".scroll-hint").getBoundingClientRect().bottom));
+    const gap = await page.evaluate(() => Math.round(document.querySelector("#story").getBoundingClientRect().top - document.querySelector(".scroll-hint").getBoundingClientRect().bottom));
     assert.equal(gap, 64, `${w}x${h}`);
     await ctx.close();
   }

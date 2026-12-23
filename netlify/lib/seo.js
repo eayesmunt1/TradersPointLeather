@@ -1,7 +1,7 @@
 // Head tags for the server-rendered shop pages: title, description, canonical, social cards
 // and, on product pages, Product + Offer structured data.
 export const SITE = "https://traderspointleather.com";
-export const SUFFIX = "Handmade in Indianapolis | Traders Point Leather";
+export const SUFFIX = "Handmade in Traders Point, Indiana | Traders Point Leather";
 
 const attr = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const text = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -15,8 +15,8 @@ export function summary(s, max = 155) {
 
 // The section pages under /shop, keyed by the path after /shop/.
 export const SECTIONS = {
-  wallets: { title: "Wallets", description: "Handmade leather wallets from Traders Point Leather in Indianapolis: Horween, Newbury and shell cordovan, saddle-stitched by hand. Ships in 1\u20132 weeks. Free US shipping." },
-  belts: { title: "Belts and Dog Collars", description: "Full-grain leather belts and dog collars made to your length or size in Indianapolis, shipped in 1\u20132 weeks. Free US shipping." },
+  wallets: { title: "Wallets", description: "Handmade leather wallets from Traders Point Leather in Traders Point, Indiana: Horween, Newbury and shell cordovan, saddle-stitched. Ships in 1\u20132 weeks. Free US shipping." },
+  belts: { title: "Belts and Dog Collars", description: "Full-grain leather belts and dog collars made to your length or size in Traders Point, Indiana, shipped in 1\u20132 weeks. Free US shipping." },
 };
 
 // Search titles and descriptions for product pages, keyed by slug. A listed slug uses its title as
@@ -40,7 +40,7 @@ export const PRODUCT_SEO = {
   "sparrow-newbury-balmoral": { title: "SparrowV2 Newbury Balmoral Vertical Wallet, 10 Colors", description: "Sparrow vertical bifold wallet in Newbury Balmoral leather, in 10 colors from Black to Sunflower. Cash flap, holds 9-10 cards. Handmade in Indiana." },
   "sparrow-shell-cordovan-marbled": { title: "SparrowV2 Marbled Shell Cordovan Vertical Wallet", description: "Sparrow vertical bifold wallet in marbled shell cordovan. Cash flap, three inside card pockets and one outside, holds 9-10 cards. Handmade in Indiana." },
   "jonas-horween-cavalier-ink-blue": { title: "JonasV3 Horween Cavalier Vertical Bifold Wallet, Ink Blue", description: "Jonas vertical bifold wallet in Horween Cavalier leather, Ink Blue. Holds 12 cards. Made one at a time in Traders Point, Indiana." },
-  "gv1-horween-cypress": { title: "GV1 Horween Cypress Minimalist Snap Wallet", description: "GV1 minimalist folded wallet in Horween Cypress leather, Chestnut, closed with one or two snaps. Every seam stitched by hand. Handmade in Indiana." },
+  "gv1-horween-cypress": { title: "GV1 Horween Cypress Minimalist Snap Wallet", description: "GV1 minimalist folded wallet in Horween Cypress leather, Chestnut, closed with one or two snaps. Saddle-stitched. Handmade in Indiana." },
   "siah-horween-cavalier": { title: "SiahV2 Horween Cavalier Leather Card Sleeve, Whiskey", description: "Siah minimalist card sleeve in Horween Cavalier, a soft leather Horween has discontinued. Hand-stitched with two needles, up to 4 initials. Handmade in Indiana." },
   "belt-horween-cxl-raven": { title: "Horween Chromexcel Dark Navy Leather Belt, 1.5 in", description: "1.5 in belt in Horween Chromexcel, Dark Navy, with a solid brass heel bar buckle in matte black and Chicago screws. Sized to your length. Handmade in Indiana." },
   "belt-newbury-latigo-burgundy": { title: "Newbury Latigo Burgundy Leather Belt, Brass Buckle", description: "Belt in burgundy Newbury Latigo leather with a solid brass heel bar buckle in natural brass or matte nickel. Sized to your length. Handmade in Indiana." },
