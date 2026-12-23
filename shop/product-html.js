@@ -45,8 +45,11 @@ export function leatherNote(p) {
 }
 
 // Verbatim Etsy reviews, copied from the review-data block in index.html (keep the two the same).
-// Never edit the text. Each page shows up to two, picked by what the piece is.
+// Never edit the text. Each page shows up to two, picked by what the piece is, newest first. The
+// SparrowV2 review came from its listing with no date, so its caption names the wallet instead.
 const REVIEWS = {
+  elliot: { text: "I reached out to Elliot about having a wallet made similar to one he already had for sale with a few changes. The entire experience was fantastic from start to finish. He was incredibly accommodating, took the time to understand exactly what I wanted, and was able to bring my vision to life. The craftsmanship is absolutely outstanding. The quality of the leather, attention to detail, and beautiful stitching really speak for themselves. The finished wallet exceeded my expectations, and it's clear that Elliot takes genuine pride in his work. I absolutely recommend Elliot to anyone looking for a high-quality leather wallet.", name: "Etsy buyer", date: "Nov 4, 2026" },
+  sparrow: { text: "This is the nicest wallet I've ever owned, I have been using it for several weeks now. Beautiful blue leather. I bought it to replace a worn out Ghurka brand card wallet. This wallet is higher quality than the Ghurka luxury brand wallet. He upgraded my stitching free of charge, very kind. I have gotten numerous compliments on it from cashiers and people in lines. The price is unbeatable, you could spend 300$ + and not get a wallet as nice as this one. I highly recommend this seller, and I'll be buying from him again.", name: "Etsy buyer", date: "SparrowV2" },
   custom: { text: "Absolutely fantastic custom craftsmanship \u2014 it was a pleasure working with the creator. I'd happily buy from again.", name: "J.", date: "Jan 4, 2025" },
   second: { text: "Good quality wallet. The color is amazing. Great size as well. Just got my second one.", name: "J.", date: "Nov 12, 2025" },
   horween: { text: "This is an incredible wallet for the price. The leather quality is excellent, which I'd expect from Horween, but it's very well put together and the design itself is lovely.", name: "S.", date: "Apr 22, 2026" },
@@ -56,9 +59,9 @@ const ETSY_REVIEWS = "https://www.etsy.com/shop/TradersPointLeather/reviews";
 export function reviewsFor(p) {
   const wallet = p.type === "wallet";
   const picks = [
+    /^sparrow/.test(p.slug || "") && "sparrow",
+    "elliot",
     wallet && /Horween/.test(p.leather || p.name) && "horween",
-    p.section === "made" && "custom",
-    wallet && "second",
     "general",
   ].filter(Boolean);
   return [...new Set(picks)].slice(0, 2).map((k) => REVIEWS[k]);
@@ -114,14 +117,14 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ? photos
         .map(
           (ph, i) =>
-            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}><img src="${esc(ph.src)}" alt="${esc(ph.alt || `${p.name}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy"' : ""}></figure>`
+            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}><img src="${esc(ph.src)}" alt="${esc(ph.alt || `${displayName(p)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy"' : ""}></figure>`
         )
         .join("")
     : `<figure class="slide empty"><span>Photos coming soon</span></figure>`;
   const many = photos.length > 1;
   // A wide lead photo (marked `landscape` in the manifest) gets its wide frame from the start, so nothing moves when it loads.
   const gallery = `<div class="gallery${photos[0]?.landscape ? " landscape" : ""}">
-    <div class="slides" tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}">${slides}</div>
+    <div class="slides" tabindex="0" role="group" aria-label="Photos of ${esc(displayName(p))}">${slides}</div>
     ${many ? `<div class="gallery-nav"><button type="button" class="prev" aria-label="Previous photo">\u2039</button><span class="count" aria-live="polite">1 / ${photos.length}</span><button type="button" class="next" aria-label="Next photo">\u203a</button></div>
     <div class="thumbs">${photos
       .map(
@@ -149,7 +152,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
   return `${crumbs}<div class="product">
   ${gallery}
   <div class="product-info">
-    <h1>${esc(p.name)}</h1>
+    <h1>${esc(displayName(p))}</h1>
     ${[p.build.color && `Color: ${p.build.color}`, p.build.thread && `Thread: ${p.build.thread}`].filter(Boolean).length ? `<p class="leather">${esc([p.build.color && `Color: ${p.build.color}`, p.build.thread && `Thread: ${p.build.thread}`].filter(Boolean).join(" \u00b7 "))}</p>` : ""}
     <div class="price">${money(p.amount)}</div>
     ${p.needsReview ? `<p class="notice">Draft preview: this piece is not visible to the public yet.</p>` : ""}
@@ -174,10 +177,104 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     <section class="product-reviews" aria-label="Reviews">
-      <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 4.9 from 38 reviews</a></p>
+      <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 5.0 stars on Etsy</a></p>
       ${reviewsFor(p).map((r) => `<blockquote><p>\u201c${esc(r.text)}\u201d</p><footer>${esc(r.name)} \u00b7 ${esc(r.date)}</footer></blockquote>`).join("")}
       <a class="all-reviews" href="${ETSY_REVIEWS}" target="_blank" rel="noopener">Read all reviews on Etsy \u2192</a>
     </section>
   </div>
 </div>`;
+}
+
+// What a piece is, in plain words, for its page heading and photo descriptions: a name from Stripe
+// that does not say ("CygnusV3 in Italian Leather - Cognac Minerva") gets its kind after the model
+// ("CygnusV3 Bifold Wallet in Italian Leather - Cognac Minerva"). The model, V3 or V2 included, stays.
+const WALLET_KINDS = [[/^(Sparrow|Jonas)/, "Vertical Wallet"], [/^(Cygnet|Cygnus)/, "Bifold Wallet"], [/^GV1/, "Snap Wallet"]];
+export function displayName(p) {
+  const name = p.name || "";
+  if (/wallet|bifold|sleeve|belt|collar/i.test(name)) return name;
+  let kind = "";
+  if (p.type === "wallet") {
+    kind = "Wallet";
+    WALLET_KINDS.forEach(([re, k]) => { if (re.test(name)) kind = k; });
+  } else if (p.type === "belt") kind = "Belt";
+  else if (p.type === "collar") kind = "Dog Collar";
+  if (!kind) return name;
+  const m = /^(\S+)( in .+)$/.exec(name);
+  return m ? `${m[1]} ${kind}${m[2]}` : `${name} ${kind}`;
+}
+
+// ── The two shop pages (Wallets, Belts and Dog Collars), rendered on the server ──
+// The same cards shop.js draws, so search engines and visitors without JavaScript see every piece and
+// its link. shop.js redraws the grid with the same markup once the catalog loads. Keep the card and
+// the section rules in step with shop.js (CATS, card, cardName, tileImg).
+const isStrap = (p) => p.type === "belt" || p.type === "collar";
+export function photosFor(p, manifest = {}) {
+  const all = manifest[p.slug] || (p.images || []).map((src) => ({ src }));
+  const mine = p.build && p.build.color ? all.filter((ph) => ph.color === p.build.color) : [];
+  return mine.length ? mine : all;
+}
+export const SHOP_PAGES = [
+  { slug: "wallets", title: "Wallets", lede: "Every wallet is made by hand, one at a time, in Traders Point, Indiana.",
+    has: (p, photos) => !isStrap(p) && !(p.soldOut && !p.outOfStock) && photos.length > 0 },
+  { slug: "belts", title: "Belts and Dog Collars", lede: "Cut to your length or size by hand, and shipped in 1\u20132 weeks.", has: (p) => isStrap(p) },
+];
+const TILES = { "collar-horween-cxl": "/img/collar-horween-cxl/01.jpg" };
+const TILE_SIZES = "(max-width: 599px) calc(50vw - 30px), 300px";
+function tileImgHtml(src, eager) {
+  const m = /^(\/img\/.+\/)([^/]+)\.jpe?g$/i.exec(src);
+  const square = m && m[2] === "tile";
+  const img = `<img src="${esc(src)}" alt="" loading="${eager ? "eager" : "lazy"}" decoding="async" width="${square ? 600 : 800}" height="${square ? 600 : 1200}">`;
+  if (!m) return img;
+  const base = m[1] + "tile/" + m[2];
+  const srcset = square ? `${base}-600.webp 600w` : `${base}-600.webp 600w, ${base}-800.webp 800w`;
+  return `<picture><source type="image/webp" sizes="${TILE_SIZES}" srcset="${esc(srcset)}">${img}</picture>`;
+}
+const CARD_KINDS = [[/^(Sparrow|Jonas)/, "Vertical wallet"], [/^(Cygnet|Cygnus)/, "Bifold"]];
+export function cardName(p) {
+  const nm = cardName0(p);
+  let type = "";
+  if (p.type === "wallet") CARD_KINDS.forEach(([re, k]) => { if (re.test(p.name || "")) type = k; });
+  nm.kind = nm.kind || type;
+  return nm;
+}
+function cardName0(p) {
+  const m = /^(.+?) in (.+?)(?: - (.+))?$/.exec(p.name || "");
+  if (!m) return { title: p.name, sub: "" };
+  // A wallet's leather line always ends in "Leather" (owner, Dec 15).
+  const parts = p.type === "wallet" ? m[2].split(/ with /i) : [m[2]];
+  const leather = p.type === "wallet" && !/leather$/i.test(parts[0]) ? parts[0] + " Leather" : parts[0];
+  if (!m[3] && p.type === "wallet") {
+    const colors = p.options && p.options.color ? p.options.color.length : 0;
+    const marble = /^(.*marbled)\b/i.exec(parts[0]);
+    const which = (colors > 1 ? colors + " Colors" : "") || parts[1] || (marble && marble[1]);
+    return { title: which ? m[1] + " \u00b7 " + which : m[1], sub: leather };
+  }
+  if (m[3] && p.build && p.build.color && /wallet|sleeve|bifold|belt|collar/i.test(m[3])) {
+    return { title: m[1] + " \u00b7 " + p.build.color, sub: leather, kind: m[3].charAt(0) + m[3].slice(1).toLowerCase() };
+  }
+  return { title: m[3] ? m[1] + " \u00b7 " + m[3] : m[1], sub: leather };
+}
+export function cardHtml(p, i, photos) {
+  const badges = [];
+  if (p.needsReview) badges.push("Draft");
+  if (p.soldOut) badges.push("Out of stock");
+  else if (p.section === "ready" && p.stock > 1) badges.push("Only " + p.stock + " left");
+  const src = TILES[p.slug] || (photos[0] && photos[0].src);
+  const nm = cardName(p);
+  return `<li><a class="card${p.soldOut ? " out" : ""}" href="/shop/${encodeURIComponent(p.slug)}"><div class="card-img">${src ? tileImgHtml(src, i < 4) : "<span>Photos coming soon</span>"}</div>${
+    badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge">${esc(b)}</span>`).join("")}</div>` : ""
+  }<div class="card-body"><h2>${esc(nm.title)}</h2>${nm.sub ? `<div class="leather">${esc(nm.sub)}</div>` : ""}${nm.kind ? `<div class="kind">${esc(nm.kind)}</div>` : ""}<div class="price">${money(p.amount)}</div></div></a></li>`;
+}
+// The page's heading, lede, tabs and grid. products: the catalog's products in its order.
+export function shopPageHtml(slug, products, manifest = {}) {
+  const page = SHOP_PAGES.find((c) => c.slug === slug);
+  if (!page) return null;
+  const items = products
+    .filter((p) => p.slug !== "monogram")
+    .map((p, i) => ({ p, i, ph: photosFor(p, manifest) }))
+    .filter((x) => page.has(x.p, x.ph))
+    .sort((a, b) => (a.p.soldOut - b.p.soldOut) || (a.i - b.i));
+  const tabs = SHOP_PAGES.map((c) => `<a href="/shop/${c.slug}"${c.slug === slug ? ' aria-current="page"' : ""}>${esc(c.title)}</a>`).join("");
+  const grid = items.length ? `<ul class="grid">${items.map((x, i) => cardHtml(x.p, i, x.ph)).join("")}</ul>` : `<p class="muted">Nothing here right now.</p>`;
+  return { title: page.title, lede: page.lede, tabs, grid };
 }

@@ -372,10 +372,27 @@ test("a product page has its own title, description, canonical, image and Produc
   assert.match(res.body, /<title>CygnetV2 Plum — Handmade in Traders Point, Indiana \| Traders Point Leather<\/title>/);
   assert.match(res.body, /<link rel="canonical" href="https:\/\/traderspointleather\.com\/shop\/plum">/);
   assert.match(res.body, /og:image" content="https:\/\/traderspointleather\.com\/img\/plum\/01\.jpg"/);
-  const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(res.body)[1]);
-  assert.equal(ld["@type"], "Product");
+  const lds = [...res.body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  const ld = lds.find((x) => x["@type"] === "Product");
   assert.equal(ld.offers.price, "145.00");
   assert.equal(ld.offers.availability, "https://schema.org/InStock");
+  // The returns and shipping times the policy pages state.
+  assert.equal(ld.offers.hasMerchantReturnPolicy.merchantReturnDays, 14);
+  assert.equal(ld.offers.shippingDetails.deliveryTime.handlingTime.maxValue, 14);
+  const crumbs = lds.find((x) => x["@type"] === "BreadcrumbList");
+  assert.deepEqual(crumbs.itemListElement.map((c) => c.name).slice(0, 2), ["Home", "Wallets"]);
+});
+
+test("a section page carries its heading and every piece's link in the HTML, without JavaScript", async () => {
+  stubShop();
+  const LIST_SHELL = `<html><head><title>Shop — Traders Point Leather</title>\n<meta name="description" content="Traders Point Leather shop"></head><body><h1 id="shop-title">Shop</h1>\n  <p class="lede" id="shop-lede" hidden></p>\n  <nav class="filters" id="shop-tabs" aria-label="Shop sections" hidden></nav>\n  <div id="listing" aria-live="polite"><p class="muted">Loading…</p></div></body></html>`;
+  const inner = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url).endsWith("/shop/index.html") ? { ok: true, text: async () => LIST_SHELL } : inner(url, init));
+  const res = await shopPage({ rawUrl: "https://shop.test/shop/wallets" });
+  assert.match(res.body, /<h1 id="shop-title">Wallets<\/h1>/);
+  assert.doesNotMatch(res.body, /Loading…/);
+  assert.match(res.body, /<a class="card" href="\/shop\/plum">/);
+  assert.match(res.body, /<a href="\/shop\/wallets" aria-current="page">Wallets<\/a>/);
 });
 
 test("a sold piece is OutOfStock, and each section page has its own title", async () => {

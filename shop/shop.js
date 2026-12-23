@@ -443,6 +443,8 @@
 
       // The same tabs on every shop page, so a visitor can move between the two.
       var tabs = document.getElementById('shop-tabs');
+      // The server may have drawn the tabs already; draw them once.
+      tabs.replaceChildren();
       // /shop itself redirects to Wallets, so the tabs are just the two sections.
       if (cat) CATS.forEach(function (c) {
         var href = '/shop/' + c.slug;

@@ -33,7 +33,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0b">
 <title>Handmade Leather Wallets and Belts in Traders Point, Indiana | Traders Point Leather</title>
-<meta name="description" content="Handmade leather wallets, belts and dog collars, made one at a time in Traders Point, Indiana. Full-grain leather, saddle-stitched.">
+<meta name="description" content="Handmade full-grain leather wallets, belts and dog collars, made one at a time in Traders Point, Indiana. I saddle stitch and burnish the edges.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -42,10 +42,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Traders Point Leather — Handmade in Traders Point, Indiana">
 <meta property="og:description" content="Full-grain leather wallets and belts, handcrafted one at a time in Traders Point, Indiana. Built to outlast the phone in your pocket.">
-<meta property="og:image" content="https://traderspointleather.com/IMG_7868.jpg">
+<meta property="og:image" content="https://traderspointleather.com/img/cygnus-italian-cognac-minerva/03.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="1200">
 <meta property="og:url" content="https://traderspointleather.com">
 <link rel="canonical" href="https://traderspointleather.com/">
-<link rel="preload" as="image" href="/hero-horween.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/img/cygnus-italian-cognac-minerva/03.jpg" fetchpriority="high">
 <script type="application/ld+json">
 [
   {
@@ -54,7 +56,7 @@
     "name": "Traders Point Leather",
     "url": "https://traderspointleather.com",
     "logo": "https://traderspointleather.com/logo.png",
-    "description": "Handmade leather wallets, belts and dog collars made one at a time in Traders Point, Indiana. Full-grain leather, saddle-stitched.",
+    "description": "Handmade full-grain leather wallets, belts and dog collars made one at a time in Traders Point, Indiana. I saddle stitch and burnish the edges.",
     "telephone": "+1-317-850-2969",
     "email": "customer-support@traderspointleather.com",
     "address": {
@@ -84,7 +86,7 @@
         "item": {
           "@type": "Product",
           "name": "Bifold Wallet",
-          "description": "Bifolds, vertical wallets and card sleeves in full-grain leather from tanneries like Horween and Badalassi Carlo, saddle-stitched.",
+          "description": "Bifolds, vertical wallets and card sleeves in full-grain leather from tanneries like Horween and Badalassi Carlo. I saddle stitch them.",
           "image": [
             "https://traderspointleather.com/img/home/wallets-card-waxy-olmo.jpg",
             "https://traderspointleather.com/img/cygnet-horween-cavalier-mto/whiskey-b/03.jpg",
@@ -117,7 +119,9 @@
   }
 ]
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f0d0b;
@@ -234,13 +238,13 @@ main:focus { outline: none; }
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* Pinned to the bottom so the cue is always exactly 64px above the Story section; any spare
-     height falls above the logo. */
+  /* Pinned to the bottom so the cue always sits the same distance above the products; any spare
+     height falls above the name. */
   justify-content: flex-end;
   align-items: center;
   text-align: center;
   position: relative;
-  /* The bottom padding is the 64px between "Explore the craft" and the Story section. */
+  /* The bottom padding is the space between the "See the pieces" cue and the products. */
   padding: 5rem 2rem 4rem;
   overflow: hidden;
 }
@@ -267,30 +271,39 @@ main:focus { outline: none; }
   flex-direction: column;
   align-items: center;
 }
-.hero h1 {
+/* The name is set like the stamp pressed into every piece: TRADERS POINT large, LEATHER small,
+   spaced out and tan beneath it. "Traders Point" never wraps; its size is chosen so it fits a 375px
+   phone with the hero's side padding (about 300px of 311px at 33px). */
+.hero-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 400;
+  line-height: 1;
+}
+.hero-name-main {
   font-family: 'Playfair Display', serif;
   font-size: clamp(2.2rem, 5vw, 4rem);
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  line-height: 1.15;
+  white-space: nowrap;
   color: var(--white);
 }
-.hero-tagline {
-  font-size: 0.85rem;
-  letter-spacing: 0.35em;
+.hero-name-sub {
+  font-family: 'Jost', sans-serif;
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: 0.7em;
+  /* Letter spacing trails the last letter too; this takes it back so the word sits centred. */
+  margin-right: -0.7em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  margin-top: 1.5rem;
-  font-weight: 400;
-}
-.hero-divider {
-  width: 60px;
-  height: 1px;
-  background: var(--tan);
-  margin: 2rem auto;
+  color: var(--tan);
+  margin-top: 0.75rem;
 }
 .hero-sub {
+  margin-top: 1.5rem;
+  text-wrap: balance;
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.25rem;
   color: var(--tan-light);
@@ -298,10 +311,10 @@ main:focus { outline: none; }
   max-width: 500px;
   line-height: 1.6;
 }
-/* Hero photo. On a phone it is a wide window under the text, capped by height so "Explore the
-   craft" stays above the fold on a 375x667 phone; on wide screens it is shown whole (see DESKTOP). */
+/* Hero photo: a 2:3 portrait, always upright and whole, never cropped. On a phone it is centred
+   under the text, capped by height so it stays a little over half a screen tall; on wide screens it sits
+   beside the text (see DESKTOP). */
 .hero-feature {
-  --hero-h: 30vh;
   margin-top: 2rem;
   width: 100%;
   max-width: 440px;
@@ -316,20 +329,30 @@ main:focus { outline: none; }
   margin-top: 1.75rem;
 }
 .hero-shop .btn-shop { padding: 1.1rem 2rem; white-space: nowrap; }
+/* Proof right under the buttons: the Etsy rating, free US shipping and the shipping time. */
+.hero-proof {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+/* Each claim stays whole; a narrow phone breaks the line at a dot. */
+.hero-proof a, .hero-proof span { white-space: nowrap; }
+.hero-proof a { color: var(--tan-light); text-decoration: none; }
+.hero-proof a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hero-proof a:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
 .hero-feature img {
-  /* A fixed 3:2 window, as wide as the height cap allows, so every phone shows the same part of the
-     photo: in the 840x756 source the "Traders Point Leather" stamp and the Horween tag both sit in
-     the lower part, which the 85% position keeps whole. */
-  width: min(100%, calc(var(--hero-h) * 3 / 2));
+  width: min(100%, calc(56vh * 2 / 3));
+  width: min(100%, calc(56svh * 2 / 3));
   height: auto;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 3;
   object-fit: cover;
-  object-position: center 85%;
   display: block;
   margin: 0 auto;
   border-radius: 8px;
 }
-/* A link rather than the decoration it used to be: #story is right below it and
+/* A link rather than the decoration it used to be: #details is right below it and
    html already scrolls smoothly, so the one visitor who reads the cue and still
    does not scroll can click it instead. */
 .scroll-hint {
@@ -428,16 +451,29 @@ main:focus { outline: none; }
 }
 
 /* ── GALLERY ── */
+/* Right under the hero, so it starts close; the story below it gets the space. */
 .gallery-section {
-  padding: 6rem 0;
+  padding: 2rem 0 6rem;
   position: relative;
+  scroll-margin-top: 1rem;
+}
+.section-eyebrow {
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tan);
+  margin-bottom: 0.75rem;
 }
 .gallery-section h2 {
   font-family: 'Playfair Display', serif;
   font-size: clamp(1.8rem, 4vw, 2.8rem);
   color: var(--white);
   text-align: center;
-  margin-bottom: 3rem;
+  text-wrap: balance;
+  margin: 0 auto 3rem;
+  padding: 0 1.25rem;
+  max-width: 900px;
 }
 .gallery-grid {
   display: grid;
@@ -500,6 +536,7 @@ main:focus { outline: none; }
   color: var(--white);
   line-height: 1.3;
 }
+.gallery-model { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
 .gallery-price { font-size: 0.85rem; letter-spacing: 0.05em; color: var(--tan-light); min-height: 1.2em; }
 .gallery-price.sold { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
 
@@ -526,6 +563,7 @@ main:focus { outline: none; }
   margin-bottom: 1.25rem;
 }
 .story-copy p {
+  text-wrap: pretty;
   font-size: 1rem;
   line-height: 1.8;
   color: var(--text-muted);
@@ -602,6 +640,7 @@ main:focus { outline: none; }
   margin-bottom: 0.5rem;
 }
 .product-card-body p {
+  text-wrap: pretty;
   font-size: 1rem;
   color: var(--text-muted);
   line-height: 1.6;
@@ -662,6 +701,7 @@ main:focus { outline: none; }
   margin-bottom: 1rem;
 }
 .banner-cta p {
+  text-wrap: balance;
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.2rem;
   color: var(--tan-light);
@@ -719,7 +759,7 @@ main:focus { outline: none; }
 .proof-line a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-color: rgba(196,168,130,0.4); text-underline-offset: 5px; }
 .proof-line a:hover { text-decoration-color: var(--tan); }
 .proof-line a:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
-/* Four reviews: four across, two by two, or one column. Never three, which leaves one alone. */
+/* Six reviews: three across, two across, or one column, so no row is left with one alone. */
 .review-list {
   display: grid;
   grid-template-columns: 1fr;
@@ -729,7 +769,7 @@ main:focus { outline: none; }
 }
 .review-list:empty { display: none; }
 @media (min-width: 600px) { .review-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .review-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .review-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* On a phone the reviews are one swipeable row; the next card shows at the edge. */
 @media (max-width: 599px) {
   .review-list {
@@ -857,15 +897,18 @@ body::after {
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
   /* Bottom padding is the 64px under the cue; the base rule pins the content to the bottom. */
-  .hero { padding-top: 4.5rem; padding-bottom: 4rem; }
-  /* Tighter spacing on a phone, so the photo can be bigger and "Explore the craft" still ends above
-     the fold on a 375x667 phone. */
-  .hero-tagline { margin-top: 1rem; }
-  .hero-divider { margin: 1.25rem auto; }
-  .hero-sub { font-size: 1.15rem; }
-  .hero-shop { margin-top: 1.25rem; }
-  .hero-shop .btn-shop { padding: 1.1rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; }
-  .hero-feature { --hero-h: 27vh; margin-top: 1.5rem; }
+  /* 64px header plus about 24px of air above the name. */
+  .hero { padding-top: 5.5rem; padding-bottom: 4rem; }
+  .gallery-section { padding-top: 1rem; }
+  .hero-name-main { font-size: min(8.8vw, 2.6rem); }
+  .hero-name-sub { font-size: 0.95rem; margin-top: 0.6rem; }
+  /* About 30px tighter than before from the line to the photo, so the whole wallet in the hero photo
+     fits the first screen of an iPhone 15: 48px buttons and smaller gaps. */
+  .hero-sub { font-size: 1.15rem; margin-top: 1rem; line-height: 1.45; }
+  .hero-shop { margin-top: 1rem; }
+  .hero-shop .btn-shop { padding: 0.9rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; }
+  .hero-proof { margin-top: 0.75rem; }
+  .hero-feature { margin-top: 1.1rem; }
   .scroll-hint { margin-top: 24px; }
   .scroll-hint span { height: 28px; }
   .pillars { grid-template-columns: 1fr; }
@@ -876,9 +919,21 @@ body::after {
   .gallery-cap { padding: 2rem 0.7rem 0.6rem; }
   .gallery-name { font-size: 0.9rem; }
   .products { padding: 3.5rem 1.25rem 0; }
+  /* Wallets and Belts side by side with a square photo, a title and the link: the two cards used to
+     stand about 730px tall each, one above the other. */
+  .product-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .product-card-img { aspect-ratio: 1 / 1; }
+  .product-card-img img { object-fit: cover; }
+  .product-card-body { padding: 0.9rem 0.9rem 1rem; }
+  .product-card-body h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+  .product-card-body p { display: none; }
+  .card-cta { font-size: 0.68rem; letter-spacing: 0.14em; }
+  /* The tall process video as a square window, cropped top and bottom. */
+  .video-wrapper { aspect-ratio: 1 / 1; max-width: none; }
+  .video-wrapper .vid iframe { top: 50%; height: auto; aspect-ratio: 360 / 628; transform: translateY(-50%); }
+  /* The proof line on one line on a 375px phone. */
+  .hero-proof { font-size: 0.75rem; letter-spacing: 0.02em; }
   .gift-note { gap: 1rem; }
-  .hero h1 { font-size: 1.9rem; letter-spacing: 0.1em; }
-  .product-cards { grid-template-columns: 1fr; }
   .paths { grid-template-columns: 1fr; padding-bottom: 4rem; }
   /* Stacked full width rather than side by side: at 375px the two labels
      wrap mid-word if they share a line. */
@@ -905,12 +960,13 @@ body::after {
      ladder of height breakpoints so it scales continuously — measured, the peek
      holds from 740px of viewport height upwards. */
   .hero { min-height: 88vh; }
-  /* Text on the left, the photo large on the right and shown whole. The photo's height cap is what
-     is left of the 88vh hero once the header, the padding and the cue are paid for, so the cue and
-     the peek below still fit; its width follows from the photo's 840x756 shape. */
+  /* Text on the left, the portrait photo on the right, upright and whole. Its height cap is what is
+     left of the 88vh hero once the header, the padding and the cue are paid for, so the cue and the
+     peek below still fit; its width follows from the photo's 2:3 shape. */
   .hero-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    /* The text column is wide enough for "Traders Point" on one line at the sizes below. */
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: clamp(2rem, 4vw, 5rem);
     align-items: center;
     max-width: 1300px;
@@ -918,27 +974,21 @@ body::after {
   .hero-text { align-items: flex-start; text-align: left; }
   /* Same 2.2rem-4rem bounds as the base rule; the height term only bites on a
      short screen, where a 4rem two-line heading is what crowds out the peek. */
-  .hero h1 { font-size: clamp(2.2rem, min(4.2vw, 7.2vh), 4rem); }
-  .hero-divider { margin: clamp(1rem, 2.4vh, 2rem) 0; }
+  .hero-name { align-items: flex-start; }
+  /* About 9.2 times the font size wide, so it stays inside the text column from 769px up. */
+  .hero-name-main { font-size: clamp(1.9rem, min(4vw, 7.2vh), 3.8rem); }
   .hero-shop { margin-top: clamp(1.5rem, 4vh, 2.5rem); flex-wrap: wrap; justify-content: flex-start; }
   /* The text column is narrow here; tighter buttons keep the pair clear of the photo. */
   @media (max-width: 1099px) { .hero-shop .btn-shop { padding: 1.1rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; } }
-  .hero-feature { --hero-h: calc(88vh - 13rem); margin-top: 0; max-width: none; }
+  .hero-feature { --hero-h: calc(88vh - 16.5rem); margin-top: 0; max-width: none; }
   .hero-feature img {
-    width: min(100%, calc(var(--hero-h) * 840 / 756));
-    aspect-ratio: 840 / 756;
-    object-position: center;
-    margin: 0 0 0 auto;
+    width: min(100%, calc(var(--hero-h) * 2 / 3));
+    margin: 0 auto;
   }
+  /* Under the hero the products peek above the fold; the jump from the cue leaves air above them. */
+  .gallery-section { padding-top: 1.75rem; scroll-margin-top: 2rem; }
   .scroll-hint span { height: clamp(28px, 4.4vh, 40px); }
 
-  /* A sliver of empty padding tells nobody anything, so the top padding comes
-     off until it is the label that lands in the exposed band, cut off by the
-     fold. The cue is a word you cannot finish reading.
-
-     The hint links to this section too, so it also gets a scroll margin: the
-     jump lands with a little air above the label rather than butting it against
-     the top edge of the window. */
   .story {
     display: grid;
     /* 1 : 0.86 is the photo's and the video's own shapes at one shared height. */
@@ -962,7 +1012,7 @@ body::after {
    to match: enough that the page does not look like a phone layout stranded in
    the middle of a monitor, and no more than that. */
 @media (min-width: 1400px) {
-  .hero h1 { font-size: 4.6rem; }
+  .hero-name-sub { font-size: 1.3rem; }
   .hero-sub { font-size: 1.4rem; max-width: 580px; }
   .gallery-section h2,
   .story-copy h2 { font-size: 3.2rem; }
@@ -980,9 +1030,7 @@ body::after {
    ends, so switching the animation off must restore its opacity too. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero h1,
-  .hero-tagline,
-  .hero-divider,
+  .hero-name,
   .hero-sub,
   .hero-feature,
   .hero-shop,
@@ -1033,11 +1081,10 @@ body::after {
   <a class="site-header-logo" href="/" aria-label="Traders Point Leather home"><img src="/img/logo/logo-88.png" srcset="/img/logo/logo-88.png 2x, /img/logo/logo-132.png 3x" alt="" width="44" height="44" decoding="async"></a>
   <div class="site-header-end">
   <nav class="site-nav" id="site-nav" aria-label="Main">
-    <a href="/#story">Story</a>
-    <a href="/#craft">Process</a>
-    <a href="/#details">Details</a>
     <a href="/shop/wallets" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763">Wallets</a>
     <a href="/shop/belts" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348">Belts</a>
+    <a href="/#story">Story</a>
+    <a href="/#craft">Process</a>
     <a href="/#contact" data-chat>Contact</a>
   </nav>
   <a class="cart-btn" href="/cart" aria-label="Open cart" data-shop-only hidden>Cart <span class="cart-count">0</span></a>
@@ -1052,78 +1099,45 @@ body::after {
        phone. No logo here: the header already carries it. -->
   <div class="hero-main">
     <div class="hero-text">
-      <h1>Traders Point<br>Leather</h1>
-      <p class="hero-tagline">Simple &middot; Elegant &middot; Sturdy</p>
-      <div class="hero-divider"></div>
-      <p class="hero-sub">Handcrafted leather goods made with care in Traders Point, Indiana. Built to outlast the phone in your pocket.</p>
+      <!-- Set like the stamp on the leather: the name large, "Leather" small, spaced out and tan beneath. -->
+      <h1 class="hero-name"><span class="hero-name-main">Traders Point</span> <span class="hero-name-sub">Leather</span></h1>
+      <p class="hero-sub">Handmade in Traders Point, Indiana. Built to outlast the phone in your pocket.</p>
       <div class="hero-shop" data-shop-only hidden>
         <a class="btn-shop" href="/shop/wallets">Shop Wallets</a>
         <a class="btn-shop btn-outline" href="/shop/belts">Shop Belts</a>
       </div>
+      <!-- Only what the page already says further down: the Etsy rating in Reviews and the shipping line under the products. -->
+      <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 5.0 on Etsy</a> <span aria-hidden="true">&middot;</span> <span>Free US shipping</span> <span aria-hidden="true">&middot;</span> <span>Ships in 1&ndash;2 weeks</span></p>
     </div>
-    <!-- Loads eagerly: it is above the fold, alongside the Vimeo embed below, so
-         it is kept small (840x756, ~137KB) rather than deferred. -->
+    <!-- Loads eagerly: it is above the fold. The CygnusV3 in Cognac Minerva (a live product), open in
+         a hand: its own shop photo, a 2:3 portrait, shown upright and whole. -->
     <div class="hero-feature">
-      <img src="hero-horween.jpg" fetchpriority="high" alt="Open bifold wallet in Horween leather beside a brass Famous Horween Leathers tag" width="840" height="756">
+      <img src="img/cygnus-italian-cognac-minerva/03.jpg" fetchpriority="high" alt="A hand holding open a CygnusV3 bifold wallet in cognac Minerva leather, showing its curved card pockets and saddle stitching, over a worn workbench" width="800" height="1200">
     </div>
   </div>
-  <a class="scroll-hint" href="#story">
-    <p class="scroll-hint-text">Explore the craft</p>
+  <a class="scroll-hint" href="#details">
+    <p class="scroll-hint-text">See the pieces</p>
     <span></span>
   </a>
 </section>
 
-<!-- STORY: the maker, the photo at the bench and the process video, in one section. -->
-<!-- On wide screens the top of this section peeks above the fold as the cue that the page goes on.
-     Nothing here fades in, so that sliver is never blank. -->
-<section class="story" id="story">
-  <div class="story-photo">
-    <img src="img/home/story-bench-1400.jpg" srcset="img/home/story-bench-800.jpg 800w, img/home/story-bench-1400.jpg 1400w" sizes="(min-width: 1400px) 420px, (min-width: 1100px) 33vw, (min-width: 769px) 50vw, calc(100vw - 4rem)" alt="The maker behind Traders Point Leather, in a green plaid shirt, leaning over the workbench and cutting a brown leather wallet by hand beside a lit Traders Point Leather sign" loading="lazy" width="1400" height="2100">
-  </div>
-  <div class="story-copy">
-    <h2>Made the Old Way</h2>
-    <p>I started working with leather seven years ago, making small bags and keychains. Today it's a one-person shop in Traders Point, Indiana. I make every wallet and belt myself, using leather from the best American and Italian tanneries, like Horween and Badalassi Carlo, and I cut and finish each one by hand. It takes longer, but it lasts.</p>
-    <p>I saddle stitch, then sand, slick and burnish the edges until they are smooth and closed. It is the first thing you notice when you pick one up.</p>
-  </div>
-  <div class="video-wrapper">
-    <div class="vid" data-vimeo="1257176301" data-title="Traders Point Leather — Process"><img src="poster-process.jpg" alt="A hand holding a shaped piece of tan leather on a cutting mat while a blade trims its edge" width="720" height="1256"></div>
-  </div>
-</section>
-
-<!-- PILLARS -->
-<div class="pillars" id="craft">
-  <div class="pillar">
-    <div class="pillar-img"><img src="IMG_7868.jpg" alt="Closed burgundy leather vertical bifold wallet with stitched edges and a blue edge accent, on a worn wooden workbench" loading="lazy" width="800" height="600"></div>
-    <h3>Premium Leather</h3>
-    <p>I use full-grain leather from the best American and Italian tanneries, like Horween and Badalassi Carlo. Many develop a rich pull-up that darkens and patinas the more you carry it. Each piece gets better with age.</p>
-  </div>
-  <div class="pillar">
-    <div class="pillar-img"><div class="vid" data-vimeo="1221760928" data-title="Traders Point Leather — Saddle stitching by hand"><img src="poster-stitching.jpg" alt="" loading="lazy" width="1280" height="720"></div></div>
-    <h3>Saddle Stitched</h3>
-    <p>I saddle stitch with the strongest polyester thread. If one stitch is ever cut, the rest of the seam holds.</p>
-  </div>
-  <div class="pillar">
-    <div class="pillar-img"><div class="vid" data-vimeo="1221758628" data-title="Traders Point Leather — Hand burnishing edges"><img src="poster-burnish.jpg" alt="" loading="lazy" width="1280" height="720"></div></div>
-    <h3>Hand Burnished</h3>
-    <p>Every piece has its edges hand-burnished to a glossy, polished finish. It's what separates a handmade piece from a factory one. Run a thumb along the edge and you'll feel it.</p>
-  </div>
-</div>
-
-<!-- DETAILS: featured pieces, the two categories and the gift box, in one section. Every page's nav
-     links to #details, so the id stays. -->
+<!-- DETAILS: featured pieces, the two categories and the gift box, in one section, right after the hero so
+     the products come first. The scroll cue in the hero links to #details. -->
 <section class="gallery-section" id="details">
-  <h2>From the Bench</h2>
+  <!-- The heading says what is sold, for search and for a first-time visitor; "From the Bench" stays above it. -->
+  <p class="section-eyebrow">From the Bench</p>
+  <h2>Handmade Leather Wallets and Belts</h2>
   <!-- Three columns of square tiles; the first spans two columns and two rows. Six tiles fill it
        exactly (1 1 2 / 1 1 3 / 4 5 6). On phones it is two columns, with the first and last tile
        spanning both. Each tile links to its product; the price (or "Out of stock") is filled in from
        /api/catalog, never written here. -->
   <div class="gallery-grid">
-    <a href="/shop/cygnet-newbury-balmoral-navy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-navy" class="gallery-item featured"><img src="img/cygnet-newbury-balmoral-navy/05.jpg" alt="Open navy blue Newbury Balmoral bifold wallet showing its card pockets and blue stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Navy</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/01.jpg" alt="Open antique copper Newbury Balmoral bifold wallet, a deep ruddy brown, showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Antique Copper</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/belt-newbury-latigo-burgundy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" data-slug="belt-newbury-latigo-burgundy" class="gallery-item"><img src="img/home/belt-gallery-latigo.jpg" alt="A burgundy Newbury Latigo belt threaded through its solid brass buckle, coiled on a worn workbench" loading="lazy" width="900" height="900"><span class="gallery-cap"><span class="gallery-name">Latigo Belt &middot; Burgundy</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-whiskey/03.jpg" alt="Open Horween Cavalier whiskey bifold wallet showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Whiskey</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/03.jpg" alt="Open marbled blue shell cordovan bifold wallet with a dark lining and light blue stitching, on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnusV3 &middot; Inverse Marbled</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">CygnetV3 &middot; Sunflower</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-navy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-navy" class="gallery-item featured"><img src="img/cygnet-newbury-balmoral-navy/05.jpg" alt="Open navy blue Newbury Balmoral bifold wallet showing its card pockets and blue stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Navy Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/05.jpg" alt="Antique copper Newbury Balmoral bifold wallet opened at an angle, a deep ruddy brown, showing its curved card pockets and stitched edges" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Antique Copper Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/belt-newbury-latigo-burgundy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" data-slug="belt-newbury-latigo-burgundy" class="gallery-item"><img src="img/home/belt-gallery-latigo.jpg" alt="A burgundy Newbury Latigo belt threaded through its solid brass buckle, coiled on a worn workbench" loading="lazy" width="900" height="900"><span class="gallery-cap"><span class="gallery-name">Burgundy Belt</span><span class="gallery-model">Latigo</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-whiskey/03.jpg" alt="Open Horween Cavalier whiskey bifold wallet showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Whiskey Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/03.jpg" alt="Open marbled blue shell cordovan bifold wallet with a dark lining and light blue stitching, on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Inverse Marbled Bifold</span><span class="gallery-model">CygnusV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Sunflower Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
   </div>
 
   <div class="products">
@@ -1134,7 +1148,7 @@ body::after {
         </div>
         <div class="product-card-body">
           <h3>Leather Wallets</h3>
-          <p>Bifolds, vertical wallets and card sleeves in full-grain leather from tanneries like Horween and Badalassi Carlo, saddle-stitched.</p>
+          <p>Bifolds, vertical wallets and card sleeves in full-grain leather. I saddle stitch them.</p>
           <span class="card-cta">Shop Wallets &rarr;</span>
         </div>
       </a>
@@ -1153,31 +1167,67 @@ body::after {
       <img src="IMG_6451.jpeg" alt="Open kraft shipping box printed with the Traders Point Leather logo, holding a wallet wrapped in navy tissue and tied with natural twine" loading="lazy" width="600" height="900">
       <span class="gift-note-body">
         <span class="gift-note-title">Gift-Ready</span>
-        <span class="gift-note-text">Every order ships in our branded box, wrapped in tissue and tied with natural twine. Ready to give, or to keep for yourself.</span>
+        <span class="gift-note-text">Every order ships in my branded box, wrapped in tissue and tied with natural twine. Ready to give, or to keep for yourself.</span>
       </span>
     </a>
     <p class="product-note">Free shipping (US) &middot; Ships in 1&ndash;2 weeks &middot; Delivery takes 5&ndash;7 days in the lower 48 &middot; <a class="inline-link" href="/returns">Returns</a></p>
   </div>
 </section>
 
+<!-- STORY: the maker, the photo at the bench and the process video, in one section. -->
+<section class="story" id="story">
+  <div class="story-photo">
+    <img src="img/home/story-bench-1400.jpg" srcset="img/home/story-bench-800.jpg 800w, img/home/story-bench-1400.jpg 1400w" sizes="(min-width: 1400px) 420px, (min-width: 1100px) 33vw, (min-width: 769px) 50vw, calc(100vw - 4rem)" alt="The maker behind Traders Point Leather, in a green plaid shirt, leaning over the workbench and cutting a brown leather wallet by hand beside a lit Traders Point Leather sign" loading="lazy" width="1400" height="2100">
+  </div>
+  <div class="story-copy">
+    <h2>Made the Old Way</h2>
+    <p>I started working with leather seven years ago, making small bags and keychains. Today it's a one-person shop in Traders Point, Indiana. I make every wallet and belt myself, using leather from the best American and Italian tanneries, like Horween and Badalassi Carlo, and I cut and finish each one by hand. It takes longer, but it lasts.</p>
+  </div>
+  <div class="video-wrapper">
+    <div class="vid" data-vimeo="1257176301" data-title="Traders Point Leather — Process"><img src="poster-process.jpg" alt="A hand holding a shaped piece of tan leather on a cutting mat while a blade trims its edge" width="720" height="1256"></div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<div class="pillars" id="craft">
+  <div class="pillar">
+    <div class="pillar-img"><img src="IMG_7868.jpg" alt="Closed burgundy leather vertical bifold wallet with stitched edges and a blue edge accent, on a worn wooden workbench" loading="lazy" width="800" height="600"></div>
+    <h3>Premium Leather</h3>
+    <p>Full-grain leather that darkens and patinas the more you carry it.</p>
+  </div>
+  <div class="pillar">
+    <div class="pillar-img"><div class="vid" data-vimeo="1221760928" data-title="Traders Point Leather — Saddle stitching by hand"><img src="poster-stitching.jpg" alt="" loading="lazy" width="1280" height="720"></div></div>
+    <h3>Saddle Stitched</h3>
+    <p>I saddle stitch with the strongest polyester thread. If one stitch is ever cut, the rest of the seam holds.</p>
+  </div>
+  <div class="pillar">
+    <div class="pillar-img"><div class="vid" data-vimeo="1221758628" data-title="Traders Point Leather — Hand burnishing edges"><img src="poster-burnish.jpg" alt="" loading="lazy" width="1280" height="720"></div></div>
+    <h3>Hand Burnished</h3>
+    <p>I sand, slick and burnish every edge until it is smooth and closed. It's the first thing you notice when you pick one up.</p>
+  </div>
+</div>
+
 <!-- REVIEWS -->
 <section class="reviews" id="reviews">
   <h2>What Buyers Say</h2>
-  <p class="proof-line"><a href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">&#9733; Etsy Star Seller &middot; 4.9 from 38 reviews</a></p>
+  <p class="proof-line"><a href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">&#9733; Etsy Star Seller &middot; 5.0 stars on Etsy</a></p>
   <div class="review-list" id="review-list"></div>
   <a class="link-secondary" href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">Read all reviews on Etsy &rarr;</a>
-  <a class="link-secondary" href="https://search.google.com/local/writereview?placeid=ChIJEbp8T9iSgK0R0kCn60ClNg0" target="_blank" rel="noopener">Review us on Google &rarr;</a>
 </section>
 
-<!-- Review quotes live in this one block, verbatim from the owner's testimonials
-     image (Etsy reviews). shop/product-html.js carries the same four for product pages; change both. For new ones, copy the text VERBATIM from the Etsy reviews tab, with the date, and attribute by first initial
-     only. An entry with empty text is skipped, so nothing unfinished is shown. -->
+<!-- Review quotes live in this one block, verbatim from Etsy, newest first. shop/product-html.js carries the
+     same ones for product pages; change both. For new ones, copy the text VERBATIM from the Etsy reviews tab,
+     with the date, and attribute by first initial, or by the name Etsy shows ("Etsy buyer"). The SparrowV2
+     review came from its listing with no date, so its caption names the wallet instead. An entry with empty
+     text is skipped, so nothing unfinished is shown. -->
 <script type="application/json" id="review-data">
 [
-  { "text": "Absolutely fantastic custom craftsmanship \u2014 it was a pleasure working with the creator. I'd happily buy from again.", "name": "J.", "date": "Jan 4, 2025" },
-  { "text": "Good quality wallet. The color is amazing. Great size as well. Just got my second one.", "name": "J.", "date": "Nov 12, 2025" },
-  { "text": "This is an incredible wallet for the price. The leather quality is excellent, which I'd expect from Horween, but it's very well put together and the design itself is lovely.", "name": "S.", "date": "Apr 22, 2026" },
-  { "text": "Traders Point Leather makes superior, high-quality leather products \u2014 you will not be disappointed!", "name": "T.", "date": "Jun 17, 2026" }
+  {"text": "I reached out to Elliot about having a wallet made similar to one he already had for sale with a few changes. The entire experience was fantastic from start to finish. He was incredibly accommodating, took the time to understand exactly what I wanted, and was able to bring my vision to life. The craftsmanship is absolutely outstanding. The quality of the leather, attention to detail, and beautiful stitching really speak for themselves. The finished wallet exceeded my expectations, and it's clear that Elliot takes genuine pride in his work. I absolutely recommend Elliot to anyone looking for a high-quality leather wallet.", "name": "Etsy buyer", "date": "Nov 4, 2026"},
+  {"text": "This is the nicest wallet I've ever owned, I have been using it for several weeks now. Beautiful blue leather. I bought it to replace a worn out Ghurka brand card wallet. This wallet is higher quality than the Ghurka luxury brand wallet. He upgraded my stitching free of charge, very kind. I have gotten numerous compliments on it from cashiers and people in lines. The price is unbeatable, you could spend 300$ + and not get a wallet as nice as this one. I highly recommend this seller, and I'll be buying from him again.", "name": "Etsy buyer", "date": "SparrowV2"},
+  {"text": "Traders Point Leather makes superior, high-quality leather products \u2014 you will not be disappointed!", "name": "T.", "date": "Jun 17, 2026"},
+  {"text": "This is an incredible wallet for the price. The leather quality is excellent, which I'd expect from Horween, but it's very well put together and the design itself is lovely.", "name": "S.", "date": "Apr 22, 2026"},
+  {"text": "Good quality wallet. The color is amazing. Great size as well. Just got my second one.", "name": "J.", "date": "Nov 12, 2025"},
+  {"text": "Absolutely fantastic custom craftsmanship \u2014 it was a pleasure working with the creator. I'd happily buy from again.", "name": "J.", "date": "Jan 4, 2025"}
 ]
 </script>
 
@@ -1189,7 +1239,8 @@ body::after {
   <h2>Find Your Piece</h2>
   <p>Shipped from Traders Point, Indiana to your door.</p>
   <div class="banner-actions">
-    <a href="/shop/wallets" data-etsy="https://www.etsy.com/shop/TradersPointLeather" class="btn-shop" data-etsy-text="Shop on Etsy">Shop</a>
+    <a href="/shop/wallets" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" class="btn-shop" data-etsy-text="Wallets on Etsy">Shop Wallets</a>
+    <a href="/shop/belts" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" class="btn-shop btn-outline" data-etsy-text="Belts on Etsy">Shop Belts</a>
   </div>
 </section>
 
@@ -1197,12 +1248,13 @@ body::after {
 
 <!-- FOOTER -->
 <footer id="contact">
-  <img src="logo.png" alt="Traders Point Leather" width="100" height="100" loading="lazy" style="height:100px;width:auto;margin-bottom:1rem;opacity:0.6;">
+  <img src="/img/logo/logo-200.png" srcset="/img/logo/logo-200.png 2x, /img/logo/logo-300.png 3x" alt="Traders Point Leather" width="100" height="100" loading="lazy" style="height:100px;width:auto;margin-bottom:1rem;opacity:0.6;">
   <div class="footer-brand">Traders Point Leather</div>
   <div class="footer-loc">Handcrafted in Traders Point, Indiana</div>
   <div class="footer-links">
     <a href="https://www.etsy.com/shop/TradersPointLeather" target="_blank" rel="noopener">Also on Etsy</a>
     <a href="mailto:customer-support@traderspointleather.com">customer-support@traderspointleather.com</a>
+    <a href="https://search.google.com/local/writereview?placeid=ChIJEbp8T9iSgK0R0kCn60ClNg0" target="_blank" rel="noopener">Review us on Google</a>
   </div>
   <div class="footer-links footer-policy">
     <a href="/shipping">Shipping</a>
