@@ -100,7 +100,7 @@ test("the initials hint says final sale, the collar offers four breed sizes, and
   assert.match(productHtml(make({ type: "wallet", monogram: "true" }), { monogram: { amount: 1000 } }), /aria-describedby="initials-help".*Pieces with initials are final sale\./);
   assert.match(productHtml(make({ type: "collar", size_input: "text", size_label: "Size" }), {}), /<select id="opt-sizeText" name="sizeText" required>.*X-Small.*Small.*Medium.*Large/);
   const html = productHtml(make({ type: "wallet" }), { photos: [{ src: "/a.jpg" }, { src: "/b.jpg" }] });
-  assert.match(html, /src="\/b\.jpg" alt="Thing, photo 2 of 2"/);
+  assert.match(html, /src="\/b\.jpg" alt="Thing Wallet, photo 2 of 2"/);
   assert.match(html, /<a href="\/returns">14-day returns<\/a>/);
 });
 
@@ -113,4 +113,12 @@ test("a photo with its own alt text, like the belt size chart, uses it", () => {
   const html = productHtml(make({ type: "belt", size_input: "text", size_label: "Belt length (inches)" }), { photos: [{ src: "/a.jpg" }, { src: "/chart.jpg", alt: "How to measure" }] });
   assert.match(html, /<img src="\/chart\.jpg" alt="How to measure"/);
   assert.match(html, /size chart by jean size/);
+});
+
+test("a product heading says what the piece is, and keeps the model's V3 or V2", async () => {
+  const { displayName } = await import("../shop/product-html.js");
+  assert.equal(displayName({ name: "CygnusV3 in Italian Leather - Cognac Minerva", type: "wallet" }), "CygnusV3 Bifold Wallet in Italian Leather - Cognac Minerva");
+  assert.equal(displayName({ name: "SparrowV2 in Horween Cavalier - Ink Blue", type: "wallet" }), "SparrowV2 Vertical Wallet in Horween Cavalier - Ink Blue");
+  assert.equal(displayName({ name: "SiahV2 in Horween Cavalier - Card Sleeve", type: "wallet" }), "SiahV2 in Horween Cavalier - Card Sleeve");
+  assert.equal(displayName({ name: "Newbury Latigo Burgundy No.3 Belt", type: "belt" }), "Newbury Latigo Burgundy No.3 Belt");
 });

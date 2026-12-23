@@ -1,6 +1,6 @@
 import { loadCatalog } from "../lib/catalog.js";
-import { NOT_FOUND, productHtml } from "../../shop/product-html.js";
-import { PRODUCT_SEO, SECTIONS, SITE, SUFFIX, productJsonLd, summary, withHead } from "../lib/seo.js";
+import { NOT_FOUND, productHtml, shopPageHtml } from "../../shop/product-html.js";
+import { PRODUCT_SEO, SECTIONS, SITE, SUFFIX, breadcrumbs, productJsonLd, summary, withHead } from "../lib/seo.js";
 
 const SLOT = /<div id="product"[^>]*>[\s\S]*?<\/div>/;
 const html = (statusCode, body, drafts = false) => ({
@@ -19,11 +19,26 @@ export async function handler(event) {
   const drafts = url.searchParams.get("drafts") === "1";
   const slug = decodeURIComponent(url.pathname.replace(/^\/shop\/?/, "").replace(/\/$/, ""));
 
-  // A section page: the listing shell with its own title, description and canonical. shop.js fills the grid.
+  // A section page: the listing shell with its own title, description and canonical, and its heading,
+  // tabs and grid of pieces rendered here, so search engines and visitors without JavaScript see every
+  // piece and its link. shop.js redraws the grid once the catalog loads. If the catalog cannot be read,
+  // the page goes out as before and shop.js fills it.
   if (Object.hasOwn(SECTIONS, slug)) {
     const s = SECTIONS[slug];
-    const shell = await fetch(`${url.origin}/shop/index.html`).then((r) => r.text());
-    const page = withHead(shell, { title: `${s.title} \u2014 ${SUFFIX}`, description: s.description, path: `/shop/${slug}` });
+    const [shell, manifest, catalog] = await Promise.all([
+      fetch(`${url.origin}/shop/index.html`).then((r) => r.text()),
+      fetch(`${url.origin}/img/manifest.json`).then((r) => r.json()).catch(() => ({})),
+      loadCatalog({ drafts }).catch(() => null),
+    ]);
+    let page = withHead(shell, { title: `${s.title} \u2014 ${SUFFIX}`, description: s.description, path: `/shop/${slug}`, jsonLd: catalog ? breadcrumbs([[s.title, `/shop/${slug}`]]) : null, ogType: "website" });
+    const listing = catalog ? shopPageHtml(slug, [...catalog.values()], manifest) : null;
+    if (listing) {
+      page = page
+        .replace(/<h1 id="shop-title">[^<]*<\/h1>/, () => `<h1 id="shop-title">${listing.title}</h1>`)
+        .replace(/<p class="lede" id="shop-lede" hidden><\/p>/, () => `<p class="lede" id="shop-lede">${listing.lede}</p>`)
+        .replace(/<nav class="filters" id="shop-tabs" aria-label="Shop sections" hidden><\/nav>/, () => `<nav class="filters" id="shop-tabs" aria-label="Shop sections">${listing.tabs}</nav>`)
+        .replace(/<div id="listing" aria-live="polite">[\s\S]*?<\/div>/, () => `<div id="listing" aria-live="polite">${listing.grid}</div>`);
+    }
     return html(200, withDraftTag(page, drafts), drafts);
   }
 
@@ -57,7 +72,12 @@ export async function handler(event) {
     description: seo ? seo.description : description,
     path: `/shop/${p.slug}`,
     image: images[0],
-    jsonLd: productJsonLd(p, { description: p.description || description, images }),
+    jsonLd: [
+      productJsonLd(p, { description: p.description || description, images }),
+      p.type === "belt" || p.type === "collar"
+        ? breadcrumbs([["Belts and Dog Collars", "/shop/belts"], [seo ? seo.title : p.name, `/shop/${p.slug}`]])
+        : breadcrumbs([["Wallets", "/shop/wallets"], [seo ? seo.title : p.name, `/shop/${p.slug}`]]),
+    ],
   }).replace(SLOT, () => `<div id="product" data-ssr>${body}</div>`);
   return html(200, withDraftTag(page, drafts), drafts);
 }
