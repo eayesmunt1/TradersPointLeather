@@ -119,7 +119,9 @@
   }
 ]
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f0d0b;
@@ -455,12 +457,23 @@ main:focus { outline: none; }
   position: relative;
   scroll-margin-top: 1rem;
 }
+.section-eyebrow {
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tan);
+  margin-bottom: 0.75rem;
+}
 .gallery-section h2 {
   font-family: 'Playfair Display', serif;
   font-size: clamp(1.8rem, 4vw, 2.8rem);
   color: var(--white);
   text-align: center;
-  margin-bottom: 3rem;
+  text-wrap: balance;
+  margin: 0 auto 3rem;
+  padding: 0 1.25rem;
+  max-width: 900px;
 }
 .gallery-grid {
   display: grid;
@@ -1111,7 +1124,9 @@ body::after {
 <!-- DETAILS: featured pieces, the two categories and the gift box, in one section, right after the hero so
      the products come first. The scroll cue in the hero links to #details. -->
 <section class="gallery-section" id="details">
-  <h2>From the Bench</h2>
+  <!-- The heading says what is sold, for search and for a first-time visitor; "From the Bench" stays above it. -->
+  <p class="section-eyebrow">From the Bench</p>
+  <h2>Handmade Leather Wallets and Belts</h2>
   <!-- Three columns of square tiles; the first spans two columns and two rows. Six tiles fill it
        exactly (1 1 2 / 1 1 3 / 4 5 6). On phones it is two columns, with the first and last tile
        spanning both. Each tile links to its product; the price (or "Out of stock") is filled in from
@@ -1233,7 +1248,7 @@ body::after {
 
 <!-- FOOTER -->
 <footer id="contact">
-  <img src="logo.png" alt="Traders Point Leather" width="100" height="100" loading="lazy" style="height:100px;width:auto;margin-bottom:1rem;opacity:0.6;">
+  <img src="/img/logo/logo-200.png" srcset="/img/logo/logo-200.png 2x, /img/logo/logo-300.png 3x" alt="Traders Point Leather" width="100" height="100" loading="lazy" style="height:100px;width:auto;margin-bottom:1rem;opacity:0.6;">
   <div class="footer-brand">Traders Point Leather</div>
   <div class="footer-loc">Handcrafted in Traders Point, Indiana</div>
   <div class="footer-links">
