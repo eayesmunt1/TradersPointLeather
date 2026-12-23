@@ -42,10 +42,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Traders Point Leather — Handmade in Traders Point, Indiana">
 <meta property="og:description" content="Full-grain leather wallets and belts, handcrafted one at a time in Traders Point, Indiana. Built to outlast the phone in your pocket.">
-<meta property="og:image" content="https://traderspointleather.com/IMG_7868.jpg">
+<meta property="og:image" content="https://traderspointleather.com/img/home/hero-minerva.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="800">
 <meta property="og:url" content="https://traderspointleather.com">
 <link rel="canonical" href="https://traderspointleather.com/">
-<link rel="preload" as="image" href="/img/home/hero-minerva.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/img/home/hero-minerva.jpg" imagesrcset="/img/home/hero-minerva-800.jpg 800w, /img/home/hero-minerva.jpg 1200w" imagesizes="(min-width: 769px) 54vw, calc(100vw - 4rem)" fetchpriority="high">
 <script type="application/ld+json">
 [
   {
@@ -299,6 +301,7 @@ main:focus { outline: none; }
 }
 .hero-sub {
   margin-top: 1.5rem;
+  text-wrap: balance;
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.25rem;
   color: var(--tan-light);
@@ -518,6 +521,7 @@ main:focus { outline: none; }
   color: var(--white);
   line-height: 1.3;
 }
+.gallery-model { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
 .gallery-price { font-size: 0.85rem; letter-spacing: 0.05em; color: var(--tan-light); min-height: 1.2em; }
 .gallery-price.sold { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
 
@@ -544,6 +548,7 @@ main:focus { outline: none; }
   margin-bottom: 1.25rem;
 }
 .story-copy p {
+  text-wrap: pretty;
   font-size: 1rem;
   line-height: 1.8;
   color: var(--text-muted);
@@ -620,6 +625,7 @@ main:focus { outline: none; }
   margin-bottom: 0.5rem;
 }
 .product-card-body p {
+  text-wrap: pretty;
   font-size: 1rem;
   color: var(--text-muted);
   line-height: 1.6;
@@ -680,6 +686,7 @@ main:focus { outline: none; }
   margin-bottom: 1rem;
 }
 .banner-cta p {
+  text-wrap: balance;
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.2rem;
   color: var(--tan-light);
@@ -894,8 +901,21 @@ body::after {
   .gallery-cap { padding: 2rem 0.7rem 0.6rem; }
   .gallery-name { font-size: 0.9rem; }
   .products { padding: 3.5rem 1.25rem 0; }
+  /* Wallets and Belts side by side with a square photo, a title and the link: the two cards used to
+     stand about 730px tall each, one above the other. */
+  .product-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .product-card-img { aspect-ratio: 1 / 1; }
+  .product-card-img img { object-fit: cover; }
+  .product-card-body { padding: 0.9rem 0.9rem 1rem; }
+  .product-card-body h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+  .product-card-body p { display: none; }
+  .card-cta { font-size: 0.68rem; letter-spacing: 0.14em; }
+  /* The tall process video as a square window, cropped top and bottom. */
+  .video-wrapper { aspect-ratio: 1 / 1; max-width: none; }
+  .video-wrapper .vid iframe { top: 50%; height: auto; aspect-ratio: 360 / 628; transform: translateY(-50%); }
+  /* The proof line on one line on a 375px phone. */
+  .hero-proof { font-size: 0.75rem; letter-spacing: 0.02em; }
   .gift-note { gap: 1rem; }
-  .product-cards { grid-template-columns: 1fr; }
   .paths { grid-template-columns: 1fr; padding-bottom: 4rem; }
   /* Stacked full width rather than side by side: at 375px the two labels
      wrap mid-word if they share a line. */
@@ -1075,7 +1095,7 @@ body::after {
          first shop photo turned on its side so the wallet lies flat and the TP stamp reads upright,
          1200x800 (3:2), so nothing is cropped. -->
     <div class="hero-feature">
-      <img src="img/home/hero-minerva.jpg" fetchpriority="high" alt="Open CygnusV3 bifold wallet in cognac Minerva leather, showing its card pockets, saddle stitching and the TP stamp, on a worn workbench" width="1200" height="800">
+      <img src="img/home/hero-minerva.jpg" srcset="img/home/hero-minerva-800.jpg 800w, img/home/hero-minerva.jpg 1200w" sizes="(min-width: 769px) 54vw, calc(100vw - 4rem)" fetchpriority="high" alt="Open CygnusV3 bifold wallet in cognac Minerva leather, showing its card pockets, saddle stitching and the TP stamp, on a worn workbench" width="1200" height="800">
     </div>
   </div>
   <a class="scroll-hint" href="#details">
@@ -1093,12 +1113,12 @@ body::after {
        spanning both. Each tile links to its product; the price (or "Out of stock") is filled in from
        /api/catalog, never written here. -->
   <div class="gallery-grid">
-    <a href="/shop/cygnet-newbury-balmoral-navy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-navy" class="gallery-item featured"><img src="img/cygnet-newbury-balmoral-navy/05.jpg" alt="Open navy blue Newbury Balmoral bifold wallet showing its card pockets and blue stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Navy Bifold &middot; CygnetV3</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/01.jpg" alt="Open antique copper Newbury Balmoral bifold wallet, a deep ruddy brown, showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Antique Copper Bifold &middot; CygnetV3</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/belt-newbury-latigo-burgundy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" data-slug="belt-newbury-latigo-burgundy" class="gallery-item"><img src="img/home/belt-gallery-latigo.jpg" alt="A burgundy Newbury Latigo belt threaded through its solid brass buckle, coiled on a worn workbench" loading="lazy" width="900" height="900"><span class="gallery-cap"><span class="gallery-name">Burgundy Belt &middot; Latigo</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-whiskey/03.jpg" alt="Open Horween Cavalier whiskey bifold wallet showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Whiskey Bifold &middot; CygnetV3</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/03.jpg" alt="Open marbled blue shell cordovan bifold wallet with a dark lining and light blue stitching, on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Inverse Marbled Bifold &middot; CygnusV3</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Sunflower Bifold &middot; CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-navy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-navy" class="gallery-item featured"><img src="img/cygnet-newbury-balmoral-navy/05.jpg" alt="Open navy blue Newbury Balmoral bifold wallet showing its card pockets and blue stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Navy Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/05.jpg" alt="Antique copper Newbury Balmoral bifold wallet opened at an angle, a deep ruddy brown, showing its curved card pockets and stitched edges" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Antique Copper Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/belt-newbury-latigo-burgundy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" data-slug="belt-newbury-latigo-burgundy" class="gallery-item"><img src="img/home/belt-gallery-latigo.jpg" alt="A burgundy Newbury Latigo belt threaded through its solid brass buckle, coiled on a worn workbench" loading="lazy" width="900" height="900"><span class="gallery-cap"><span class="gallery-name">Burgundy Belt</span><span class="gallery-model">Latigo</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-whiskey/03.jpg" alt="Open Horween Cavalier whiskey bifold wallet showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Whiskey Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/03.jpg" alt="Open marbled blue shell cordovan bifold wallet with a dark lining and light blue stitching, on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Inverse Marbled Bifold</span><span class="gallery-model">CygnusV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Sunflower Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
   </div>
 
   <div class="products">
