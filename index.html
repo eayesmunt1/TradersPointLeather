@@ -331,6 +331,8 @@ main:focus { outline: none; }
   color: var(--text-muted);
   line-height: 1.6;
 }
+/* Each claim stays whole; a narrow phone breaks the line at a dot. */
+.hero-proof a, .hero-proof span { white-space: nowrap; }
 .hero-proof a { color: var(--tan-light); text-decoration: none; }
 .hero-proof a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hero-proof a:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
@@ -925,7 +927,8 @@ body::after {
      the peek below still fit; its width follows from the photo's 840x756 shape. */
   .hero-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    /* The text column is wide enough for "Traders Point" on one line at the sizes below. */
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
     gap: clamp(2rem, 4vw, 5rem);
     align-items: center;
     max-width: 1300px;
@@ -934,7 +937,8 @@ body::after {
   /* Same 2.2rem-4rem bounds as the base rule; the height term only bites on a
      short screen, where a 4rem two-line heading is what crowds out the peek. */
   .hero-name { align-items: flex-start; }
-  .hero-name-main { font-size: clamp(2.2rem, min(4vw, 7.2vh), 4rem); }
+  /* About 9.2 times the font size wide, so it stays inside the text column from 769px up. */
+  .hero-name-main { font-size: clamp(1.9rem, min(4vw, 7.2vh), 3.8rem); }
   .hero-shop { margin-top: clamp(1.5rem, 4vh, 2.5rem); flex-wrap: wrap; justify-content: flex-start; }
   /* The text column is narrow here; tighter buttons keep the pair clear of the photo. */
   @media (max-width: 1099px) { .hero-shop .btn-shop { padding: 1.1rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; } }
@@ -970,8 +974,7 @@ body::after {
    to match: enough that the page does not look like a phone layout stranded in
    the middle of a monitor, and no more than that. */
 @media (min-width: 1400px) {
-  .hero-name-main { font-size: 4.4rem; }
-  .hero-name-sub { font-size: 1.35rem; }
+  .hero-name-sub { font-size: 1.3rem; }
   .hero-sub { font-size: 1.4rem; max-width: 580px; }
   .gallery-section h2,
   .story-copy h2 { font-size: 3.2rem; }
@@ -1066,7 +1069,7 @@ body::after {
         <a class="btn-shop btn-outline" href="/shop/belts">Shop Belts</a>
       </div>
       <!-- Only what the page already says further down: the Etsy rating in Reviews and the shipping line under the products. -->
-      <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 4.9 on Etsy</a> <span aria-hidden="true">&middot;</span> Free US shipping <span aria-hidden="true">&middot;</span> Ships in 1&ndash;2 weeks</p>
+      <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 4.9 on Etsy</a> <span aria-hidden="true">&middot;</span> <span>Free US shipping</span> <span aria-hidden="true">&middot;</span> <span>Ships in 1&ndash;2 weeks</span></p>
     </div>
     <!-- Loads eagerly: it is above the fold, so it is kept small (800x533, ~90KB) rather than deferred.
          The open wallet leads; the stamp sits low and right, so the crop keeps the lower part. -->
