@@ -536,6 +536,21 @@ main:focus { outline: none; }
   margin-bottom: 1rem;
 }
 .craft-copy p:last-child { margin-bottom: 0; }
+
+/* ── STORY: the maker at the bench ──
+   Its copy uses .craft-copy. Photo first on a phone; on a desktop the photo sits on the right,
+   the other way round from the process video above. The photo is shown whole. */
+.story {
+  padding: 1rem 2rem 5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.story-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
 .vid { position: absolute; inset: 0; background: var(--bg-warm); }
 .vid > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-wrapper .vid iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
@@ -927,6 +942,14 @@ body::after {
     justify-content: center;
   }
   .craft-copy { margin-top: 0; }
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 470px) minmax(0, 440px);
+    gap: 4rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .story-photo { order: 1; }
 }
 
 /* ── WIDE SCREENS ──
@@ -943,6 +966,7 @@ body::after {
   .pillars { max-width: min(1360px, calc(100% - 6rem)); }
   .craft { max-width: 1360px; }
   .craft-media { grid-template-columns: minmax(0, 360px) minmax(0, 520px); gap: 5rem; }
+  .story { max-width: 1360px; grid-template-columns: minmax(0, 520px) minmax(0, 480px); gap: 5rem; }
   .pillar { padding: 4.5rem 3rem; }
   .pillar p { font-size: 1.05rem; }
   .product-card-body p { font-size: 1rem; }
@@ -1078,6 +1102,17 @@ body::after {
     <p>Every piece has its edges hand-burnished to a glossy, polished finish. It's what separates a handmade piece from a factory one. Run a thumb along the edge and you'll feel it.</p>
   </div>
 </div>
+
+<!-- STORY -->
+<section class="story" id="story">
+  <div class="story-photo">
+    <img src="img/home/story-bench-1400.jpg" srcset="img/home/story-bench-800.jpg 800w, img/home/story-bench-1400.jpg 1400w" sizes="(min-width: 1400px) 480px, (min-width: 769px) 440px, calc(100vw - 4rem)" alt="The maker behind Traders Point Leather, in a green plaid shirt, leaning over the workbench and cutting a brown leather wallet by hand beside a lit Traders Point Leather sign" loading="lazy" width="1400" height="2100">
+  </div>
+  <div class="craft-copy">
+    <h2>Made the Old Way</h2>
+    <p>What began as a hobby seven years ago is now a one-person shop in Traders Point, Indiana. I make every wallet and belt myself, from the best American and Italian tanneries, like Horween and Badalassi Carlo, and I cut and finish each one by hand. It takes longer, but it lasts.</p>
+  </div>
+</section>
 
 <!-- MID-PAGE CTA -->
 <!-- One solid button, for visitors who never reach the banner at the foot of the
