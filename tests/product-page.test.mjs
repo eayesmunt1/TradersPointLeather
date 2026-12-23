@@ -44,9 +44,11 @@ test("wallet pages show a closed size by model, care on everything, and a leathe
   assert.equal(leatherNote(own), "Own note.");
 });
 
-test("product pages show up to two verbatim reviews picked by the piece, and the Etsy link", () => {
+test("product pages show up to two verbatim reviews picked by the piece, newest first, and the Etsy link", () => {
   const horweenMto = shape({ id: "p", lookup_key: "h", unit_amount: 1, currency: "usd", product: { id: "h", name: "SiahV2", active: true, description: "", images: [], metadata: { type: "wallet", section: "made", leather: "Horween Cavalier" } } });
-  assert.deepEqual(reviewsFor(horweenMto).map((r) => r.name + r.date), ["S.Apr 22, 2026", "J.Jan 4, 2025"]);
+  assert.deepEqual(reviewsFor(horweenMto).map((r) => r.name + r.date), ["Etsy buyerNov 4, 2026", "S.Apr 22, 2026"]);
+  const sparrow = shape({ id: "p", lookup_key: "sparrow-x", unit_amount: 1, currency: "usd", product: { id: "sparrow-x", name: "SparrowV2 in X", active: true, description: "", images: [], metadata: { type: "wallet" } } });
+  assert.deepEqual(reviewsFor(sparrow).map((r) => r.date), ["SparrowV2", "Nov 4, 2026"]);
   const belt = shape({ id: "p", lookup_key: "b", unit_amount: 1, currency: "usd", product: { id: "b", name: "Belt", active: true, description: "", images: [], metadata: { type: "belt", section: "made" } } });
   assert.equal(reviewsFor(belt).length, 2);
   assert.match(productHtml(belt, {}), /Read all reviews on Etsy/);

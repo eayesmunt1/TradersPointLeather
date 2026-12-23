@@ -45,8 +45,11 @@ export function leatherNote(p) {
 }
 
 // Verbatim Etsy reviews, copied from the review-data block in index.html (keep the two the same).
-// Never edit the text. Each page shows up to two, picked by what the piece is.
+// Never edit the text. Each page shows up to two, picked by what the piece is, newest first. The
+// SparrowV2 review came from its listing with no date, so its caption names the wallet instead.
 const REVIEWS = {
+  elliot: { text: "I reached out to Elliot about having a wallet made similar to one he already had for sale with a few changes. The entire experience was fantastic from start to finish. He was incredibly accommodating, took the time to understand exactly what I wanted, and was able to bring my vision to life. The craftsmanship is absolutely outstanding. The quality of the leather, attention to detail, and beautiful stitching really speak for themselves. The finished wallet exceeded my expectations, and it's clear that Elliot takes genuine pride in his work. I absolutely recommend Elliot to anyone looking for a high-quality leather wallet.", name: "Etsy buyer", date: "Nov 4, 2026" },
+  sparrow: { text: "This is the nicest wallet I've ever owned, I have been using it for several weeks now. Beautiful blue leather. I bought it to replace a worn out Ghurka brand card wallet. This wallet is higher quality than the Ghurka luxury brand wallet. He upgraded my stitching free of charge, very kind. I have gotten numerous compliments on it from cashiers and people in lines. The price is unbeatable, you could spend 300$ + and not get a wallet as nice as this one. I highly recommend this seller, and I'll be buying from him again.", name: "Etsy buyer", date: "SparrowV2" },
   custom: { text: "Absolutely fantastic custom craftsmanship \u2014 it was a pleasure working with the creator. I'd happily buy from again.", name: "J.", date: "Jan 4, 2025" },
   second: { text: "Good quality wallet. The color is amazing. Great size as well. Just got my second one.", name: "J.", date: "Nov 12, 2025" },
   horween: { text: "This is an incredible wallet for the price. The leather quality is excellent, which I'd expect from Horween, but it's very well put together and the design itself is lovely.", name: "S.", date: "Apr 22, 2026" },
@@ -56,9 +59,9 @@ const ETSY_REVIEWS = "https://www.etsy.com/shop/TradersPointLeather/reviews";
 export function reviewsFor(p) {
   const wallet = p.type === "wallet";
   const picks = [
+    /^sparrow/.test(p.slug || "") && "sparrow",
+    "elliot",
     wallet && /Horween/.test(p.leather || p.name) && "horween",
-    p.section === "made" && "custom",
-    wallet && "second",
     "general",
   ].filter(Boolean);
   return [...new Set(picks)].slice(0, 2).map((k) => REVIEWS[k]);
@@ -174,7 +177,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     <section class="product-reviews" aria-label="Reviews">
-      <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 4.9 from 38 reviews</a></p>
+      <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 5.0 stars on Etsy</a></p>
       ${reviewsFor(p).map((r) => `<blockquote><p>\u201c${esc(r.text)}\u201d</p><footer>${esc(r.name)} \u00b7 ${esc(r.date)}</footer></blockquote>`).join("")}
       <a class="all-reviews" href="${ETSY_REVIEWS}" target="_blank" rel="noopener">Read all reviews on Etsy \u2192</a>
     </section>
