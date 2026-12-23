@@ -85,11 +85,12 @@ export async function handler(event) {
     for (const [key, list] of Object.entries(product.options)) {
       if (!list.length) continue;
       const v = clean(raw.options?.[key], 60);
+      const label = key === "finish" ? "buckle" : key; // what the page calls it, and what the order says
       if (!list.includes(v)) {
-        problems.push(`${product.name}: please choose a ${key}.`);
+        problems.push(`${product.name}: please choose a ${label}.`);
         return;
       }
-      chosen[key] = v;
+      chosen[label] = v;
     }
     if (product.sizeInput) {
       const v = clean(raw.options?.sizeText, product.sizeInput.max);

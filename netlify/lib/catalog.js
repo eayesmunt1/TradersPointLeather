@@ -9,13 +9,13 @@ const SECTIONS = ["ready", "made"];
 // Made to Order pages are pre-built, so only the options a product lists in `choices` are
 // choices the buyer makes. Any other options_* key left in Stripe is ignored;
 // customising leather, color, thread and stash pockets happens in the wallet designer.
-// The buyer choices are `snap` and `thread`, each read from `options_<name>` (pipe-separated). A page
+// The buyer choices are `snap`, `thread` and `finish` (a belt's buckle), each read from `options_<name>` (pipe-separated). A page
 // that fixes its thread with `build_thread` does not also ask for one, so a leftover options_thread
 // there stays ignored. A product can set `choices` to list exactly the options it asks for instead.
-const DEFAULT_CHOICES = ["snap", "thread"];
+const DEFAULT_CHOICES = ["snap", "thread", "finish"];
 
 function optionLists(m) {
-  const lists = { color: [], thread: [], size: [], snap: [] };
+  const lists = { color: [], thread: [], size: [], snap: [], finish: [] };
   const named = split(m.choices).filter((n) => /^[a-z]+$/.test(n));
   const names = named.length ? named : DEFAULT_CHOICES.filter((n) => !(n === "thread" && m.build_thread));
   for (const name of names) lists[name] = split(m[`options_${name}`]);
@@ -40,7 +40,10 @@ export function shape(price) {
       .replace(/\s+/g, " ")
       .replace(/[\s,\-–—]+$/, "")
       .trim(),
-    description: p.description || "",
+    // The same rule for the text: "Made to order in Traders Point" reads "Made by hand in Traders Point".
+    description: (p.description || "").replace(/\bmade[\s-]to[\s-]order\b/gi, (s) => (s[0] === "M" ? "Made by hand" : "made by hand"))
+      // The collar also comes in x-small (owner, Dec 22); Stripe's text still lists three sizes.
+      .replace(/\bin small, medium or large breed sizes/i, "in x-small, small, medium or large breed sizes"),
     amount: price.unit_amount,
     currency: price.currency,
     images: p.images || [],
@@ -72,7 +75,7 @@ export function shape(price) {
     options: optionLists(m),
     // The one pre-built version a Made to Order page sells, set by the owner.
     build: { color: m.build_color || "", thread: m.build_thread || "" },
-    // Free-text size (belt length, collar size): the collar takes a breed size or neck inches.
+    // Size sent as text: the belt's length is typed, the collar's breed size is picked from COLLAR_SIZES in product-html.js.
     sizeInput: m.size_input === "text" ? { label: m.size_label || "Size", max: m.type === "collar" ? 30 : 20 } : null,
     needsReview: Boolean(m.needs_review),
   };

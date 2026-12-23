@@ -1,5 +1,5 @@
 import { loadCatalog } from "../lib/catalog.js";
-import { productHtml } from "../../shop/product-html.js";
+import { NOT_FOUND, productHtml } from "../../shop/product-html.js";
 import { PRODUCT_SEO, SECTIONS, SITE, SUFFIX, productJsonLd, summary, withHead } from "../lib/seo.js";
 
 const SLOT = /<div id="product"[^>]*>[\s\S]*?<\/div>/;
@@ -42,7 +42,7 @@ export async function handler(event) {
       shell
         .replace("<title>Product — Traders Point Leather</title>", "<title>Not found — Traders Point Leather</title>")
         .replace("</head>", `${NOINDEX}</head>`)
-        .replace(SLOT, () => `<div id="product" data-missing><h1>Not available</h1><p class="lede">This piece is no longer listed.</p><a href="/shop/wallets">Back to the shop</a></div>`)
+        .replace(SLOT, () => `<div id="product" data-missing>${NOT_FOUND}</div>`)
     );
   }
   const photos = manifest[slug] || p.images.map((src) => ({ src }));
@@ -50,7 +50,7 @@ export async function handler(event) {
   // The same photos the page shows: a pre-built color shows that color's photos when there are any.
   const shown = p.build.color && photos.some((ph) => ph.color === p.build.color) ? photos.filter((ph) => ph.color === p.build.color) : photos;
   const images = shown.slice(0, 3).map((ph) => (/^https?:/.test(ph.src) ? ph.src : `${SITE}${ph.src}`));
-  const description = summary(p.description || `Handmade ${p.name}, made one at a time in Traders Point, Indianapolis.`);
+  const description = summary(p.description || `Handmade ${p.name}, made one at a time in Traders Point, Indiana.`);
   const seo = Object.hasOwn(PRODUCT_SEO, slug) ? PRODUCT_SEO[slug] : null;
   const page = withHead(shell, {
     title: seo ? seo.title : `${p.name} \u2014 ${SUFFIX}`,

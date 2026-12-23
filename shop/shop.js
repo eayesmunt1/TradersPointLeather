@@ -20,6 +20,7 @@
   var catalog = null;
   var manifest = {}; // /img/manifest.json: local photos per slug, [{src, color?}]
   var notice = '';
+  var swatchSrc = null; // from product-html.js, loaded with the catalog
 
   /* ── storage ── */
   function readCart() {
@@ -38,6 +39,8 @@
   function lineKey(i) { return [i.slug, JSON.stringify(i.options || {}), i.initials || ''].join('|'); }
 
   /* ── helpers ── */
+  // The same leather swatches the color picker uses, for a cart line (see SWATCHES in product-html.js).
+  function swatch(p, color) { return swatchSrc ? swatchSrc(p, color) : ''; }
   function money(cents) { return '$' + (cents / 100).toFixed(2).replace(/\.00$/, ''); }
   function el(tag, props, kids) {
     var n = document.createElement(tag);
@@ -53,10 +56,11 @@
   // full 800x1200 JPEG; the JPEG stays as the fallback, and product pages keep the full photos.
   // If a copy is missing (a new photo before the script was re-run), the tile drops back to the JPEG.
   var TILE_SIZES = '(max-width: 599px) calc(50vw - 30px), 300px';
-  function tileImg(src) {
+  // eager: the first row of a listing loads at once rather than waiting on lazy loading.
+  function tileImg(src, eager) {
     var m = /^(\/img\/.+\/)([^/]+)\.jpe?g$/i.exec(src);
     var square = m && m[2] === 'tile';
-    var img = el('img', { src: src, alt: '', loading: 'lazy', decoding: 'async', width: square ? '600' : '800', height: square ? '600' : '1200' });
+    var img = el('img', { src: src, alt: '', loading: eager ? 'eager' : 'lazy', decoding: 'async', width: square ? '600' : '800', height: square ? '600' : '1200' });
     if (!m) return img;
     var base = m[1] + 'tile/' + m[2];
     var source = el('source', { type: 'image/webp', sizes: TILE_SIZES,
@@ -78,11 +82,12 @@
   }
   function visible(p) { return true; }
   function maxQty(p) { return p.soldOut ? 0 : p.section === 'made' ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10; }
-  function optionText(i) {
+  // title: the line's name; a color already in it is not said again.
+  function optionText(i, title) {
     var o = i.options || {}, parts = [];
-    ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (o[k]) parts.push(k[0].toUpperCase() + k.slice(1) + ': ' + o[k]); });
+    ['color', 'thread', 'size', 'snap', 'finish'].forEach(function (k) { if (o[k] && !(k === 'color' && title && title.slice(-o[k].length) === o[k])) parts.push((k === 'finish' ? 'Buckle' : k[0].toUpperCase() + k.slice(1)) + ': ' + o[k]); });
     if (o.sizeText) parts.push((o.sizeLabel || 'Size') + ': ' + o.sizeText);
-    if (i.initials) parts.push('Initials: ' + i.initials);
+    if (i.initials) parts.push('Initials: ' + i.initials + (catalog && catalog.monogram ? ' (+' + money(catalog.monogram.amount) + ')' : '') + ', final sale');
     return parts.join(' · ');
   }
 
@@ -90,6 +95,7 @@
   var catalogPromise = Promise.all([
     fetch('/api/catalog' + (DRAFTS ? '?drafts=1' : '')).then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); }),
     fetch('/img/manifest.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    import('/shop/product-html.js').then(function (m) { swatchSrc = m.swatchSrc; }).catch(function () {}),
   ]).then(function (res) { catalog = res[0]; manifest = res[1]; prune(); return catalog; });
 
   // Our own photos first, then whatever Stripe holds for the product.
@@ -137,10 +143,10 @@
   // The two pages under /shop: every wallet on one, belts and the dog collar on the other.
   // A wallet that sold for good (a Ready to Ship piece at zero stock) is left off, as before; one marked out of stock stays, so it is still seen.
   var CATS = [
-    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indianapolis.',
+    { slug: 'wallets', title: 'Wallets', lede: 'Every wallet is made by hand, one at a time, in Traders Point, Indiana.',
       // A wallet with no photos yet stays off the list (its own page still works) rather than showing an empty tile.
       has: function (p) { return !isStrap(p) && !(p.soldOut && !p.outOfStock) && photos(p).length > 0; }, empty: 'Nothing here right now.' },
-    { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Made to your length or size after you order, and shipped in 1\u20132 weeks.',
+    { slug: 'belts', title: 'Belts and Dog Collars', lead: 'belt-newbury-latigo-burgundy', lede: 'Cut to your length or size by hand, and shipped in 1\u20132 weeks.',
       has: isStrap, empty: 'Nothing here right now.' },
   ];
 
@@ -150,17 +156,73 @@
   function tileSrc(p) { var ph = photos(p)[0]; return TILES[p.slug] || (ph && ph.src); }
   // "Model in Leather - Color" reads as Model \u00b7 Color over the leather, so the color is never cut off.
   // When the part after " - " is a product type, not a color, lead with the build color and put the type under the leather.
-  function cardName(p) {
+  // A plain type on its own line under the leather, for models whose names do not say what they are. Never in the title.
+  var WALLET_TYPES = [[/^(Sparrow|Jonas)/, 'Vertical wallet'], [/^(Cygnet|Cygnus)/, 'Bifold']];
+  // color: the one a buyer picked, for a cart line; a listing card says how many there are instead.
+  function cardName(p, color) {
+    var nm = cardName0(p, color), type = '';
+    if (p.type === 'wallet') WALLET_TYPES.forEach(function (t) { if (t[0].test(p.name || '')) type = t[1]; });
+    nm.kind = nm.kind || type;
+    return nm;
+  }
+  function cardName0(p, color) {
     var m = /^(.+?) in (.+?)(?: - (.+))?$/.exec(p.name || '');
     if (!m) return { title: p.name, sub: '' };
     // A wallet's leather line always ends in "Leather": "Newbury Balmoral Leather", never "Italian Leather Leather" (owner, Dec 15).
-    // A line that goes on past the leather ("... Shell Cordovan with Tannery Stamp") is left as written.
-    var leather = p.type === 'wallet' && !/leather$/i.test(m[2]) && !/ with /i.test(m[2]) ? m[2] + ' Leather' : m[2];
+    // What follows "with" ("... Shell Cordovan with Tannery Stamp") goes in the title, so the line still ends in "Leather".
+    var parts = p.type === 'wallet' ? m[2].split(/ with /i) : [m[2]];
+    var leather = p.type === 'wallet' && !/leather$/i.test(parts[0]) ? parts[0] + ' Leather' : parts[0];
+    // With no color in its name a wallet still says which one it is: the color picked, how many there are,
+    // the "with" part, or the marbling.
+    if (!m[3] && p.type === 'wallet') {
+      var colors = p.options && p.options.color ? p.options.color.length : 0;
+      var marble = /^(.*marbled)\b/i.exec(parts[0]);
+      var which = color || (colors > 1 ? colors + ' Colors' : '') || parts[1] || (marble && marble[1]);
+      return { title: which ? m[1] + ' \u00b7 ' + which : m[1], sub: leather };
+    }
     if (m[3] && p.build && p.build.color && /wallet|sleeve|bifold|belt|collar/i.test(m[3])) {
-      return { title: m[1] + ' \u00b7 ' + p.build.color, sub: leather + ' \u00b7 ' + m[3].charAt(0) + m[3].slice(1).toLowerCase() };
+      return { title: m[1] + ' \u00b7 ' + p.build.color, sub: leather, kind: m[3].charAt(0) + m[3].slice(1).toLowerCase() };
     }
     return { title: m[3] ? m[1] + ' \u00b7 ' + m[3] : m[1], sub: leather };
   }
+  // A product card on a listing, and under "More like this" on a product page. i is its place in the
+  // list: the first four (a full first row on a wide screen) load eagerly.
+  function card(p, i) {
+    var ready = p.section === 'ready', badges = [];
+    if (p.needsReview) badges.push('Draft');
+    if (p.soldOut) badges.push('Out of stock');
+    else {
+      if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
+    }
+    var src = tileSrc(p);
+    var nm = cardName(p), title = nm.title, sub = nm.sub;
+    return el('li', {}, [el('a', { class: 'card' + (p.soldOut ? ' out' : ''), href: '/shop/' + encodeURIComponent(p.slug) + (DRAFTS ? '?drafts=1' : '') }, [
+      el('div', { class: 'card-img' }, [src ? tileImg(src, i < 4) : el('span', { text: 'Photos coming soon' })]),
+      badges.length ? el('div', { class: 'badges' }, badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
+      el('div', { class: 'card-body' }, [
+        el('h2', { text: title }),
+        sub ? el('div', { class: 'leather', text: sub }) : null,
+        nm.kind ? el('div', { class: 'kind', text: nm.kind }) : null,
+        el('div', { class: 'price', text: money(p.amount) }),
+      ]),
+    ])]);
+  }
+
+  // Up to three pieces like this one, to buy now: the same model first, then the same kind (bifold, vertical
+  // wallet), then the same leather, then the rest of its shop page. Ties keep the catalog's order.
+  function similar(p) {
+    var all = catalog.products.filter(function (q) { return q.slug !== p.slug && q.slug !== 'monogram' && !q.soldOut && photos(q).length; });
+    var model = function (q) { return (q.name || '').split(' ')[0]; }, kind = cardName(p).kind;
+    function score(q) {
+      return (q.type === p.type ? 8 : 0) + (p.type === 'wallet' && model(q) === model(p) ? 4 : 0) +
+        (kind && cardName(q).kind === kind ? 2 : 0) + (q.leather && q.leather === p.leather ? 1 : 0);
+    }
+    return all.filter(function (q) { return isStrap(q) === isStrap(p); })
+      .map(function (q, i) { return { q: q, i: i, s: score(q) }; })
+      .sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); })
+      .slice(0, 3).map(function (x) { return x.q; });
+  }
+
   // A tile for a whole category, on the empty cart page.
   function tile(c, items) {
     // The section's chosen lead if it is there; else a wallet, so a section is introduced by a wallet when it has any;
@@ -204,7 +266,12 @@
       var total = lineTotal(i, p); subtotal += total;
       // Prefer a photo in the colour the buyer chose.
       var ph = photos(p), color = (i.options || {}).color;
-      var pick = ph.filter(function (x) { return x.color && x.color === color; })[0] || ph[0];
+      var finish = (i.options || {}).finish;
+      var pick = ph.filter(function (x) { return (x.color && x.color === color) || (x.finish && x.finish === finish); })[0] || ph[0];
+      // No photo in that colour: show its leather swatch rather than a wallet in another colour.
+      var sw = color && !(pick && pick.color === color) ? swatch(p, color) : '';
+      if (sw) pick = { src: sw };
+      var nm = cardName(p, color);
       var thumb = pick ? el('img', { src: pick.src, alt: '', width: '72', height: '72' }) : el('div', { class: 'ph' });
       var minus = el('button', { type: 'button', 'aria-label': 'Decrease quantity of ' + p.name, text: '−' });
       var plus = el('button', { type: 'button', 'aria-label': 'Increase quantity of ' + p.name, text: '+' });
@@ -216,10 +283,12 @@
       ul.append(el('li', { class: 'cart-line' }, [
         thumb,
         el('div', {}, [
-          el('h3', { text: cardName(p).title }),
-          cardName(p).sub ? el('div', { class: 'leather', text: cardName(p).sub }) : null,
-          el('div', { class: 'opts', text: optionText(i) }),
-          el('div', { class: 'qty' }, [minus, el('output', { 'aria-label': 'Quantity', text: String(i.qty) }), plus, remove]),
+          el('h3', { text: nm.title }),
+          nm.sub ? el('div', { class: 'leather', text: nm.sub }) : null,
+          nm.kind ? el('div', { class: 'leather', text: nm.kind }) : null,
+          el('div', { class: 'opts', text: optionText(i, nm.title) }),
+          // A piece sold one per line has no stepper: "+" could never add, and "\u2212" would only remove it.
+          el('div', { class: 'qty' }, maxQty(p) > 1 ? [minus, el('output', { 'aria-label': 'Quantity', text: String(i.qty) }), plus, remove] : [remove]),
         ]),
         el('div', { class: 'line-total price', text: money(total) }),
       ]));
@@ -241,7 +310,7 @@
     btn.disabled = true; btn.textContent = 'One moment…';
     var items = readCart().map(function (i) {
       var o = i.options || {};
-      return { slug: i.slug, qty: i.qty, initials: i.initials || '', options: { color: o.color, thread: o.thread, size: o.size, snap: o.snap, sizeText: o.sizeText } };
+      return { slug: i.slug, qty: i.qty, initials: i.initials || '', options: { color: o.color, thread: o.thread, size: o.size, snap: o.snap, finish: o.finish, sizeText: o.sizeText } };
     });
     fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -288,13 +357,13 @@
   // Wires up a rendered product page: photo gallery, colour-matched photos, add to cart.
   function hydrate(box, slug) {
     var request = box.querySelector('#mto-request');
-    // Opens Crisp with the request as the first message; without Crisp the mailto link does the job.
+    // Opens Crisp with the request typed in, for the buyer to read, change and send; without Crisp the mailto link does the job.
     if (request) request.addEventListener('click', function (e) {
       if (!window.$crisp || typeof $crisp.is !== 'function') return;
       e.preventDefault();
       $crisp.push(['do', 'chat:show']);
       $crisp.push(['do', 'chat:open']);
-      $crisp.push(['do', 'message:send', ['text', request.dataset.message]]);
+      $crisp.push(['set', 'message:text', [request.dataset.message]]);
     });
     var form = box.querySelector('#add-form'); // a sold-out piece has no form
     var strip = box.querySelector('.slides');
@@ -303,12 +372,11 @@
     if (lead) { if (lead.complete) orient(); else lead.addEventListener('load', orient); }
     var slides = [].slice.call(box.querySelectorAll('.slide'));
     var thumbs = [].slice.call(box.querySelectorAll('.thumbs button'));
-    var dots = [].slice.call(box.querySelectorAll('.dots button'));
     var count = box.querySelector('.gallery-nav .count');
     var shown = slides.slice(), current = 0;
     function mark(i) {
       current = i;
-      thumbs.concat(dots).forEach(function (t, j) { t.setAttribute('aria-current', String(slides[j % slides.length] === shown[i])); });
+      thumbs.forEach(function (t, j) { t.setAttribute('aria-current', String(slides[j] === shown[i])); });
       if (count) count.textContent = (i + 1) + ' / ' + shown.length;
     }
     function go(i) {
@@ -322,7 +390,7 @@
       clearTimeout(t0);
       t0 = setTimeout(function () { mark(Math.round(strip.scrollLeft / strip.clientWidth)); }, 80);
     });
-    thumbs.concat(dots).forEach(function (t, j) { t.addEventListener('click', function () { var k = shown.indexOf(slides[j % slides.length]); if (k > -1) go(k); }); });
+    thumbs.forEach(function (t, j) { t.addEventListener('click', function () { var k = shown.indexOf(slides[j]); if (k > -1) go(k); }); });
     var prev = box.querySelector('.gallery-nav .prev'), next = box.querySelector('.gallery-nav .next');
     if (prev) prev.addEventListener('click', function () { go(current - 1); });
     if (next) next.addEventListener('click', function () { go(current + 1); });
@@ -330,16 +398,24 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
     });
-    // Picking a colour narrows the photos to that colour, when there are any.
-    var colorSel = form && form.querySelector('[name="color"]');
-    if (colorSel) colorSel.addEventListener('change', function () {
-      var match = slides.filter(function (sl) { return sl.dataset.color === colorSel.value; });
+    // Picking a colour names it beside the label, and narrows the photos to that colour when there are any.
+    if (form) form.addEventListener('change', function (e) {
+      // A buckle finish goes to its first photo; the others stay a swipe away.
+      if (e.target.name === 'finish') {
+        var at = shown.map(function (sl) { return sl.dataset.finish; }).indexOf(e.target.value);
+        if (at > -1) go(at);
+        return;
+      }
+      if (e.target.name !== 'color') return;
+      var color = e.target.value, picked = form.querySelector('.colors .picked');
+      if (picked) picked.textContent = color;
+      if (!slides.some(function (sl) { return sl.dataset.color; })) return;
+      var match = slides.filter(function (sl) { return sl.dataset.color === color; });
       shown = match.length ? match : slides.slice();
       slides.forEach(function (sl, j) {
         var on = shown.indexOf(sl) > -1;
         sl.hidden = !on;
         if (thumbs[j]) thumbs[j].hidden = !on;
-        if (dots[j]) dots[j].hidden = !on;
       });
       strip.scrollTo({ left: 0, behavior: 'instant' });
       mark(0);
@@ -352,7 +428,7 @@
       var p = product(slug);
       if (!p) { err.textContent = 'The shop is unavailable right now. Please try again.'; return; }
       var f = new FormData(form), options = {};
-      ['color', 'thread', 'size', 'snap'].forEach(function (k) { if (f.get(k)) options[k] = f.get(k); });
+      ['color', 'thread', 'size', 'snap', 'finish'].forEach(function (k) { if (f.get(k)) options[k] = f.get(k); });
       if (p.sizeInput) { options.sizeText = String(f.get('sizeText') || '').trim(); options.sizeLabel = p.sizeInput.label; }
       add({ slug: p.slug, qty: Number(f.get('qty') || 1), options: options, initials: String(f.get('initials') || '').trim().toUpperCase() });
     });
@@ -365,25 +441,6 @@
       var drafts = DRAFTS ? '?drafts=1' : '';
       var cat = CATS.filter(function (c) { return path === '/shop/' + c.slug; })[0] || null;
 
-      function card(p) {
-        var ready = p.section === 'ready', badges = [];
-        if (p.needsReview) badges.push('Draft');
-        if (p.soldOut) badges.push('Out of stock');
-        else {
-          if (ready && p.stock > 1) badges.push('Only ' + p.stock + ' left');
-        }
-        var src = tileSrc(p);
-        var nm = cardName(p), title = nm.title, sub = nm.sub;
-        return el('li', {}, [el('a', { class: 'card' + (p.soldOut ? ' out' : ''), href: '/shop/' + encodeURIComponent(p.slug) + drafts }, [
-          el('div', { class: 'card-img' }, [src ? tileImg(src) : el('span', { text: 'Photos coming soon' })]),
-          badges.length ? el('div', { class: 'badges' }, badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
-          el('div', { class: 'card-body' }, [
-            el('h2', { text: title }),
-            sub ? el('div', { class: 'leather', text: sub }) : null,
-            el('div', { class: 'price', text: money(p.amount) }),
-          ]),
-        ])]);
-      }
       // The same tabs on every shop page, so a visitor can move between the two.
       var tabs = document.getElementById('shop-tabs');
       // /shop itself redirects to Wallets, so the tabs are just the two sections.
@@ -402,7 +459,7 @@
       if (cur) cur.setAttribute('aria-current', 'page');
 
       if (cat) {
-        document.title = cat.title + ' \u2014 Handmade in Indianapolis | Traders Point Leather';
+        document.title = cat.title + ' \u2014 Handmade in Traders Point, Indiana | Traders Point Leather';
         document.getElementById('shop-title').textContent = cat.title;
         document.getElementById('shop-lede').textContent = cat.lede;
         document.getElementById('shop-lede').hidden = false;
@@ -417,7 +474,7 @@
             .sort(function (a, b) { return (a.p.soldOut - b.p.soldOut) || (a.i - b.i); })
             .map(function (x) { return x.p; });
           if (!items.length) { box.append(el('p', { class: 'muted', text: cat.empty })); return; }
-          box.append(el('ul', { class: 'grid' }, items.map(card)));
+          box.append(el('ul', { class: 'grid' }, items.map(function (p, i) { return card(p, i); })));
         } else {
           box.append(el('ul', { class: 'grid tiles' }, CATS.map(function (k) { return tile(k, all.filter(k.has)); })));
         }
@@ -431,15 +488,21 @@
       var ready = box.hasAttribute('data-ssr') ? Promise.resolve() : catalogPromise.then(function (c) {
         var p = product(slug);
         if (!p || !visible(p)) {
-          box.innerHTML = '<h1>Not available</h1><p class="lede">This piece is sold out or no longer listed.</p><a href="/shop/wallets">Back to the shop</a>';
-          return Promise.reject('missing');
+          return import('/shop/product-html.js').then(function (m) { box.innerHTML = m.NOT_FOUND; return Promise.reject('missing'); });
         }
         return import('/shop/product-html.js').then(function (m) {
           box.innerHTML = m.productHtml(p, { photos: photos(p), monogram: c.monogram });
-          document.title = p.name + ' \u2014 Handmade in Indianapolis | Traders Point Leather';
+          document.title = p.name + ' \u2014 Handmade in Traders Point, Indiana | Traders Point Leather';
         });
       });
-      ready.then(function () { return catalogPromise.catch(function () {}); }).then(function () { hydrate(box, slug); }, function () {});
+      ready.then(function () { return catalogPromise.catch(function () {}); }).then(function () {
+        hydrate(box, slug);
+        var p = product(slug), more = p ? similar(p) : [];
+        if (more.length && !box.querySelector('.related')) box.append(el('section', { class: 'related', 'aria-labelledby': 'related-title' }, [
+          el('h2', { id: 'related-title', text: 'More like this' }),
+          el('ul', { class: 'grid' }, more.map(function (q) { return card(q, 9); })),
+        ]));
+      }, function () {});
     },
 
     cart: function () { /* rendered by renderAll once the catalog loads */ },

@@ -44,7 +44,7 @@ test("home, shop, product and cart carry the same header", async () => {
     assert.deepEqual(s.links, seen[0].links, `${s.path} menu differs from the home page`);
   }
   assert.deepEqual(seen[0].links, [
-    "Process -> /#craft", "Details -> /#details", "Wallets -> /shop/wallets",
+    "Story -> /#story", "Process -> /#craft", "Details -> /#details", "Wallets -> /shop/wallets",
     "Belts -> /shop/belts", "Contact -> /#contact",
   ]);
 });

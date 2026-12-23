@@ -57,10 +57,12 @@
 </script>
 </head>
 <body data-page="cart">
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="site-header-logo" href="/" aria-label="Traders Point Leather home"><img src="/img/logo/logo-88.png" srcset="/img/logo/logo-88.png 2x, /img/logo/logo-132.png 3x" alt="" width="44" height="44" decoding="async"></a>
   <div class="site-header-end">
     <nav class="site-nav" id="site-nav" aria-label="Main">
+    <a href="/#story">Story</a>
     <a href="/#craft">Process</a>
     <a href="/#details">Details</a>
     <a href="/shop/wallets">Wallets</a>
@@ -71,7 +73,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <h1>Your cart</h1>
   <div id="cart-page" aria-live="polite"></div>
   <noscript><p class="notice">Your cart needs JavaScript. To order without it, email <a href="mailto:customer-support@traderspointleather.com">customer-support@traderspointleather.com</a>.</p></noscript>
@@ -79,7 +81,7 @@
 <footer class="site-footer">
   <img src="/logo.png" alt="Traders Point Leather" width="100" height="100" loading="lazy">
   <div class="footer-brand">Traders Point Leather</div>
-  <div class="footer-loc">Handcrafted in Traders Point, Indianapolis</div>
+  <div class="footer-loc">Handcrafted in Traders Point, Indiana</div>
   <div class="footer-links">
     <a href="https://www.etsy.com/shop/TradersPointLeather" target="_blank" rel="noopener">Also on Etsy</a>
     <a href="mailto:customer-support@traderspointleather.com">customer-support@traderspointleather.com</a>
@@ -100,6 +102,9 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[data-chat]');
   if (!a || !window.$crisp || !window.loadCrisp || a.hasAttribute('aria-busy')) return;
   e.preventDefault();
+  // Where the page has a contact section, go there too, so the click always shows something.
+  var here = document.getElementById('contact');
+  if (here) here.scrollIntoView();
   var label = a.textContent;
   a.setAttribute('aria-busy', 'true');
   a.textContent = 'Opening chat\u2026';

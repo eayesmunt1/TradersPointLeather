@@ -408,7 +408,7 @@ footer { padding: 4rem 2rem 2rem; text-align: center; border-top: 1px solid rgba
 }
 .footer-links a:hover { color: var(--tan); }
 .footer-links.footer-policy { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.8rem; margin-top: -1rem; }
-.footer-copy { font-size: 0.7rem; color: rgba(196,168,130,0.25); letter-spacing: 0.1em; }
+.footer-copy { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.1em; }
 
 body::after {
   content: '';
@@ -599,6 +599,7 @@ body { padding-top: 64px; }
   <a class="site-header-logo" href="/" aria-label="Traders Point Leather home"><img src="/img/logo/logo-88.png" srcset="/img/logo/logo-88.png 2x, /img/logo/logo-132.png 3x" alt="" width="44" height="44" decoding="async"></a>
   <div class="site-header-end">
     <nav class="site-nav" id="site-nav" aria-label="Main">
+    <a href="/#story">Story</a>
     <a href="/#craft">Process</a>
     <a href="/#details">Details</a>
     <a href="/shop/wallets">Wallets</a>
@@ -752,7 +753,7 @@ body { padding-top: 64px; }
 <footer>
   <img src="logo.png" alt="Traders Point Leather" width="100" height="100" style="height:100px;width:auto;margin-bottom:1rem;opacity:0.6;">
   <div class="footer-brand">Traders Point Leather</div>
-  <div class="footer-loc">Handcrafted in Traders Point, Indianapolis</div>
+  <div class="footer-loc">Handcrafted in Traders Point, Indiana</div>
   <div class="footer-links">
     <a href="/">Home</a>
     <a href="https://www.etsy.com/shop/TradersPointLeather" target="_blank" rel="noopener">Also on Etsy</a>
@@ -1621,7 +1622,7 @@ function swatchMarkup(group, item, kind) {
 function buildOptions() {
   const groups = [{
     key: 'model', label: 'Style', kind: 'model', items: MODEL_LIST,
-    help: 'Both are bifolds, cut and saddle-stitched by hand the same way — the classic lies flat '
+    help: 'Both are bifolds, cut and saddle-stitched the same way — the classic lies flat '
         + 'in a back pocket, the vertical stands tall in a front one.',
   }];
   TARGETS.forEach((t) => groups.push({
@@ -1931,6 +1932,9 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[data-chat]');
   if (!a || !window.$crisp || !window.loadCrisp || a.hasAttribute('aria-busy')) return;
   e.preventDefault();
+  // Where the page has a contact section, go there too, so the click always shows something.
+  var here = document.getElementById('contact');
+  if (here) here.scrollIntoView();
   var label = a.textContent;
   a.setAttribute('aria-busy', 'true');
   a.textContent = 'Opening chat\u2026';

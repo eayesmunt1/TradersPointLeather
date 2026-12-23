@@ -71,7 +71,8 @@
  ],
  "cygnet-horween-cavalier-sunflower": [
   {
-   "src": "/img/cygnet-horween-cavalier-sunflower/02.jpg"
+   "src": "/img/cygnet-horween-cavalier-sunflower/02.jpg",
+   "landscape": true
   },
   {
    "src": "/img/cygnet-horween-cavalier-sunflower/01.jpg"
@@ -167,6 +168,9 @@
  ],
  "sparrow-newbury-balmoral": [
   {
+   "src": "/img/sparrow-newbury-balmoral/06.jpg"
+  },
+  {
    "src": "/img/sparrow-newbury-balmoral/01.jpg"
   },
   {
@@ -180,9 +184,6 @@
   },
   {
    "src": "/img/sparrow-newbury-balmoral/05.jpg"
-  },
-  {
-   "src": "/img/sparrow-newbury-balmoral/06.jpg"
   },
   {
    "src": "/img/sparrow-newbury-balmoral/07.jpg"
@@ -258,6 +259,12 @@
   },
   {
    "src": "/img/belt-horween-cxl-raven/03.jpg"
+  },
+  {
+   "src": "/img/belt-size-chart/01.jpg",
+   "alt": "How to measure for a belt: from the buckle end to the hole you use now. Jean size 28 takes a 31 inch belt, 30 takes 33, 32 takes 35, 34 takes 37, 36 takes 39, 38 takes 41 and 40 takes 43. If between sizes, choose one size down.",
+   "source": "IMG_0998.jpg",
+   "drive": "https://drive.google.com/file/d/1FwCiIbrA2qE5tPw7Cfd-zH5EYxxgtY9R/view"
   }
  ],
  "sparrow-horween-cavalier-whiskey": [
@@ -300,7 +307,8 @@
  ],
  "collar-horween-cxl": [
   {
-   "src": "/img/collar-horween-cxl/02.jpg"
+   "src": "/img/collar-horween-cxl/02.jpg",
+   "landscape": true
   },
   {
    "src": "/img/collar-horween-cxl/01.jpg"
@@ -334,16 +342,26 @@
  ],
  "belt-newbury-latigo-burgundy": [
   {
-   "src": "/img/belt-newbury-latigo-burgundy/01.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/01.jpg",
+   "finish": "Natural Brass"
   },
   {
-   "src": "/img/belt-newbury-latigo-burgundy/02.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/02.jpg",
+   "finish": "Natural Brass"
   },
   {
-   "src": "/img/belt-newbury-latigo-burgundy/03.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/03.jpg",
+   "finish": "Matte Nickel"
   },
   {
-   "src": "/img/belt-newbury-latigo-burgundy/04.jpg"
+   "src": "/img/belt-newbury-latigo-burgundy/04.jpg",
+   "finish": "Matte Nickel"
+  },
+  {
+   "src": "/img/belt-size-chart/01.jpg",
+   "alt": "How to measure for a belt: from the buckle end to the hole you use now. Jean size 28 takes a 31 inch belt, 30 takes 33, 32 takes 35, 34 takes 37, 36 takes 39, 38 takes 41 and 40 takes 43. If between sizes, choose one size down.",
+   "source": "IMG_0998.jpg",
+   "drive": "https://drive.google.com/file/d/1FwCiIbrA2qE5tPw7Cfd-zH5EYxxgtY9R/view"
   }
  ],
  "siah-horween-cavalier": [

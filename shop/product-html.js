@@ -3,7 +3,7 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const money = (cents) => "$" + (cents / 100).toFixed(2).replace(/\.00$/, "");
 export const CONTACT = "customer-support@traderspointleather.com";
-// What a sold Ready to Ship piece asks the owner for. Crisp sends it as the first chat message;
+// What a sold Ready to Ship piece asks the owner for. Crisp opens with it typed in, for the buyer to send;
 // without Crisp the button is a mailto link carrying the same text.
 export const mtoMessage = (p) => `I'd like a ${p.name} made for me. It shows as sold.`;
 // What an out-of-stock piece asks the owner for, sent the same way.
@@ -64,6 +64,27 @@ export function reviewsFor(p) {
   return [...new Set(picks)].slice(0, 2).map((k) => REVIEWS[k]);
 }
 
+// A small leather swatch per Newbury Balmoral color, cut down from the leather-nb-*.jpg files the wallet
+// designer uses, except Cognac and Antique Copper, which are cropped from their CygnetV3 photos. Some are
+// recolored stand-ins (see LEATHERS in design.html), so the picker calls them a guide. shop.js shows the same swatch beside a cart line.
+const SWATCHES = {
+  Black: "black", Chocolate: "chocolate", "Antique Copper": "copper", Cognac: "cognac", "Navy Blue": "navy",
+  "Forest Green": "forest", "Kelly Green": "kelly", "Stone Brown": "stone", Red: "red", Sunflower: "sunflower",
+};
+export const swatchSrc = (p, color) =>
+  /Newbury Balmoral/.test(p.leather || p.name || "") && Object.hasOwn(SWATCHES, color || "") ? `/img/swatch/nb-${SWATCHES[color]}.jpg` : "";
+// What an address with no piece behind it shows, on the server and in the browser; the same words as 404.html.
+export const NOT_FOUND = `<h1>We couldn\u2019t find that page</h1><p class="lede">It may have moved, or the piece may no longer be listed. Everything we make is in the shop.</p><p class="not-found-links"><a class="btn" href="/shop/wallets">Wallets</a> <a class="btn" href="/shop/belts">Belts</a></p>`;
+export const COLOR_HELP = "Swatches are a guide to the color. The photos show an earlier two-tone wallet; yours is made in the color you choose.";
+// Every color as a labelled swatch: radio buttons, so arrow keys, "required" and a plain form post all work.
+function colorPicker(p) {
+  return `<fieldset class="field colors" aria-describedby="color-help"><legend>Color<span class="picked" aria-hidden="true"></span></legend>
+    <div class="swatches">${p.options.color
+      .map((c) => `<label class="swatch"><input type="radio" name="color" value="${esc(c)}" required><img src="${swatchSrc(p, c)}" alt="" width="120" height="89"><span>${esc(c)}</span></label>`)
+      .join("")}</div>
+    <p class="hint" id="color-help">${esc(COLOR_HELP)}</p></fieldset>`;
+}
+
 function select(id, label, list) {
   return `<div class="field"><label for="${id}">${esc(label)}</label>
     <select id="${id}" name="${id.replace("opt-", "")}" required><option value="">Choose…</option>${list
@@ -71,7 +92,19 @@ function select(id, label, list) {
       .join("")}</select></div>`;
 }
 
-// photos: [{src, color?}]. monogram: {amount} or null.
+// How to measure, beside the field that asks for it (the same method the belt descriptions give).
+export const BELT_HELP = "Measure a belt you own, from the tip of the buckle prong to the hole you use most. For example: 36. The last photo has a size chart by jean size.";
+// The collar comes in breed sizes, chosen from a list. No measurements on the page (owner, Dec 22).
+export const COLLAR_SIZES = ["X-Small", "Small", "Medium", "Large"];
+function sizeField(p) {
+  if (p.type === "collar") return select("opt-sizeText", "Breed size", COLLAR_SIZES);
+  const belt = /length/i.test(p.sizeInput.label || "");
+  const text = belt ? BELT_HELP : "";
+  const help = text ? `<p class="hint" id="opt-sizeText-help">${esc(text)}</p>` : "";
+  return `<div class="field"><label for="opt-sizeText">${esc(p.sizeInput.label)}</label><input id="opt-sizeText" name="sizeText" type="text" required maxlength="${p.sizeInput.max || 20}" autocomplete="off"${belt ? ' inputmode="decimal"' : ""}${text ? ' aria-describedby="opt-sizeText-help"' : ""}>${help}</div>`;
+}
+
+// photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {
   const cap = p.soldOut ? 0 : p.section === "made" ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
   // A page with a pre-built color shows that color's photos when there are any.
@@ -81,12 +114,13 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ? photos
         .map(
           (ph, i) =>
-            `<figure class="slide" data-color="${esc(ph.color || "")}"><img src="${esc(ph.src)}" alt="${i === 0 ? esc(p.name) : ""}"${i ? ' loading="lazy"' : ""}></figure>`
+            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}><img src="${esc(ph.src)}" alt="${esc(ph.alt || `${p.name}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy"' : ""}></figure>`
         )
         .join("")
     : `<figure class="slide empty"><span>Photos coming soon</span></figure>`;
   const many = photos.length > 1;
-  const gallery = `<div class="gallery">
+  // A wide lead photo (marked `landscape` in the manifest) gets its wide frame from the start, so nothing moves when it loads.
+  const gallery = `<div class="gallery${photos[0]?.landscape ? " landscape" : ""}">
     <div class="slides" tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}">${slides}</div>
     ${many ? `<div class="gallery-nav"><button type="button" class="prev" aria-label="Previous photo">\u2039</button><span class="count" aria-live="polite">1 / ${photos.length}</span><button type="button" class="next" aria-label="Next photo">\u203a</button></div>
     <div class="thumbs">${photos
@@ -94,8 +128,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
         (ph, i) =>
           `<button type="button" aria-label="Show photo ${i + 1}" aria-current="${i === 0}" data-color="${esc(ph.color || "")}"><img src="${esc(ph.src)}" alt="" loading="lazy" width="72" height="72"></button>`
       )
-      .join("")}</div>
-    <div class="dots">${photos.map((ph, i) => `<button type="button" aria-label="Show photo ${i + 1}" aria-current="${i === 0}" data-color="${esc(ph.color || "")}"></button>`).join("")}</div>` : ""}
+      .join("")}</div>` : ""}
   </div>`;
   const ready = p.section === "ready";
   // Its own category page: belts and the collar have one, every wallet shares another.
@@ -104,12 +137,10 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
   const fields = [
     ...Object.keys(p.options)
       .filter((k) => p.options[k].length)
-      .map((k) => select(`opt-${k}`, k[0].toUpperCase() + k.slice(1), p.options[k])),
-    p.sizeInput
-      ? `<div class="field"><label for="opt-sizeText">${esc(p.sizeInput.label)}</label><input id="opt-sizeText" name="sizeText" type="text" required maxlength="${p.sizeInput.max || 20}" autocomplete="off"></div>`
-      : "",
+      .map((k) => k === "color" && p.options.color.every((c) => swatchSrc(p, c)) ? colorPicker(p) : select(`opt-${k}`, k === "finish" ? "Buckle" : k[0].toUpperCase() + k.slice(1), p.options[k])),
+    p.sizeInput ? sizeField(p) : "",
     p.monogram && monogram
-      ? `<div class="field"><label for="initials">Initials (optional, +${money(monogram.amount)})</label><input id="initials" name="initials" type="text" maxlength="4" pattern="[A-Za-z]{1,4}" autocomplete="off"><p class="hint">Up to 4 letters.</p></div>`
+      ? `<div class="field"><label for="initials">Initials (optional, +${money(monogram.amount)})</label><input id="initials" name="initials" type="text" maxlength="4" pattern="[A-Za-z]{1,4}" autocomplete="off" aria-describedby="initials-help"><p class="hint" id="initials-help">Up to 4 letters. Pieces with initials are final sale.</p></div>`
       : "",
     cap > 1
       ? `<div class="field"><label for="qty">Quantity</label><select id="qty" name="qty">${Array.from({ length: cap }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select></div>`
@@ -121,9 +152,6 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <h1>${esc(p.name)}</h1>
     ${[p.build.color && `Color: ${p.build.color}`, p.build.thread && `Thread: ${p.build.thread}`].filter(Boolean).length ? `<p class="leather">${esc([p.build.color && `Color: ${p.build.color}`, p.build.thread && `Thread: ${p.build.thread}`].filter(Boolean).join(" \u00b7 "))}</p>` : ""}
     <div class="price">${money(p.amount)}</div>
-    ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
-    <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-    ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     ${p.needsReview ? `<p class="notice">Draft preview: this piece is not visible to the public yet.</p>` : ""}
     ${
       p.outOfStock
@@ -141,7 +169,10 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     </form>
     <noscript><p class="hint">Without JavaScript this button goes straight to checkout for this item.</p></noscript>`
     }
-    <p class="terms">${esc(shipLine())}</p>
+    <p class="terms">${esc(shipLine()).replace("14-day returns", '<a href="/returns">14-day returns</a>')}</p>
+    ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
+    <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     <section class="product-reviews" aria-label="Reviews">
       <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 4.9 from 38 reviews</a></p>
       ${reviewsFor(p).map((r) => `<blockquote><p>\u201c${esc(r.text)}\u201d</p><footer>${esc(r.name)} \u00b7 ${esc(r.date)}</footer></blockquote>`).join("")}
