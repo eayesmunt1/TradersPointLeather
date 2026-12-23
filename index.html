@@ -42,12 +42,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Traders Point Leather — Handmade in Traders Point, Indiana">
 <meta property="og:description" content="Full-grain leather wallets and belts, handcrafted one at a time in Traders Point, Indiana. Built to outlast the phone in your pocket.">
-<meta property="og:image" content="https://traderspointleather.com/img/home/hero-minerva.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="800">
+<meta property="og:image" content="https://traderspointleather.com/img/cygnus-italian-cognac-minerva/03.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="1200">
 <meta property="og:url" content="https://traderspointleather.com">
 <link rel="canonical" href="https://traderspointleather.com/">
-<link rel="preload" as="image" href="/img/home/hero-minerva.jpg" imagesrcset="/img/home/hero-minerva-800.jpg 800w, /img/home/hero-minerva.jpg 1200w" imagesizes="(min-width: 769px) 54vw, calc(100vw - 4rem)" fetchpriority="high">
+<link rel="preload" as="image" href="/img/cygnus-italian-cognac-minerva/03.jpg" fetchpriority="high">
 <script type="application/ld+json">
 [
   {
@@ -309,8 +309,9 @@ main:focus { outline: none; }
   max-width: 500px;
   line-height: 1.6;
 }
-/* Hero photo. On a phone it runs the full width of the text and is shown whole (the photo is 3:2);
-   on wide screens it sits beside the text (see DESKTOP). */
+/* Hero photo: a 2:3 portrait, always upright and whole, never cropped. On a phone it is centred
+   under the text, capped by height so it stays a little over half a screen tall; on wide screens it sits
+   beside the text (see DESKTOP). */
 .hero-feature {
   margin-top: 2rem;
   width: 100%;
@@ -340,9 +341,10 @@ main:focus { outline: none; }
 .hero-proof a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hero-proof a:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
 .hero-feature img {
-  width: 100%;
+  width: min(100%, calc(56vh * 2 / 3));
+  width: min(100%, calc(56svh * 2 / 3));
   height: auto;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 3;
   object-fit: cover;
   display: block;
   margin: 0 auto;
@@ -942,13 +944,13 @@ body::after {
      ladder of height breakpoints so it scales continuously — measured, the peek
      holds from 740px of viewport height upwards. */
   .hero { min-height: 88vh; }
-  /* Text on the left, the photo large on the right and shown whole. The photo's height cap is what
-     is left of the 88vh hero once the header, the padding and the cue are paid for, so the cue and
-     the peek below still fit; its width follows from the photo's 840x756 shape. */
+  /* Text on the left, the portrait photo on the right, upright and whole. Its height cap is what is
+     left of the 88vh hero once the header, the padding and the cue are paid for, so the cue and the
+     peek below still fit; its width follows from the photo's 2:3 shape. */
   .hero-main {
     display: grid;
     /* The text column is wide enough for "Traders Point" on one line at the sizes below. */
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: clamp(2rem, 4vw, 5rem);
     align-items: center;
     max-width: 1300px;
@@ -964,8 +966,8 @@ body::after {
   @media (max-width: 1099px) { .hero-shop .btn-shop { padding: 1.1rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; } }
   .hero-feature { --hero-h: calc(88vh - 13rem); margin-top: 0; max-width: none; }
   .hero-feature img {
-    width: min(100%, calc(var(--hero-h) * 3 / 2));
-    margin: 0 0 0 auto;
+    width: min(100%, calc(var(--hero-h) * 2 / 3));
+    margin: 0 auto;
   }
   /* Under the hero the products peek above the fold; the jump from the cue leaves air above them. */
   .gallery-section { padding-top: 1.75rem; scroll-margin-top: 2rem; }
@@ -1091,11 +1093,10 @@ body::after {
       <!-- Only what the page already says further down: the Etsy rating in Reviews and the shipping line under the products. -->
       <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 4.9 on Etsy</a> <span aria-hidden="true">&middot;</span> <span>Free US shipping</span> <span aria-hidden="true">&middot;</span> <span>Ships in 1&ndash;2 weeks</span></p>
     </div>
-    <!-- Loads eagerly: it is above the fold. The CygnusV3 in Cognac Minerva (a live product), open: its
-         first shop photo turned on its side so the wallet lies flat and the TP stamp reads upright,
-         1200x800 (3:2), so nothing is cropped. -->
+    <!-- Loads eagerly: it is above the fold. The CygnusV3 in Cognac Minerva (a live product), open in
+         a hand: its own shop photo, a 2:3 portrait, shown upright and whole. -->
     <div class="hero-feature">
-      <img src="img/home/hero-minerva.jpg" srcset="img/home/hero-minerva-800.jpg 800w, img/home/hero-minerva.jpg 1200w" sizes="(min-width: 769px) 54vw, calc(100vw - 4rem)" fetchpriority="high" alt="Open CygnusV3 bifold wallet in cognac Minerva leather, showing its card pockets, saddle stitching and the TP stamp, on a worn workbench" width="1200" height="800">
+      <img src="img/cygnus-italian-cognac-minerva/03.jpg" fetchpriority="high" alt="A hand holding open a CygnusV3 bifold wallet in cognac Minerva leather, showing its curved card pockets and saddle stitching, over a worn workbench" width="800" height="1200">
     </div>
   </div>
   <a class="scroll-hint" href="#details">
