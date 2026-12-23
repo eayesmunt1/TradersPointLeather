@@ -889,10 +889,13 @@ body::after {
   .gallery-section { padding-top: 1rem; }
   .hero-name-main { font-size: min(8.8vw, 2.6rem); }
   .hero-name-sub { font-size: 0.95rem; margin-top: 0.6rem; }
-  .hero-sub { font-size: 1.15rem; margin-top: 1.25rem; }
-  .hero-shop { margin-top: 1.25rem; }
-  .hero-shop .btn-shop { padding: 1.1rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; }
-  .hero-feature { margin-top: 1.5rem; }
+  /* About 30px tighter than before from the line to the photo, so the whole wallet in the hero photo
+     fits the first screen of an iPhone 15: 48px buttons and smaller gaps. */
+  .hero-sub { font-size: 1.15rem; margin-top: 1rem; line-height: 1.45; }
+  .hero-shop { margin-top: 1rem; }
+  .hero-shop .btn-shop { padding: 0.9rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; }
+  .hero-proof { margin-top: 0.75rem; }
+  .hero-feature { margin-top: 1.1rem; }
   .scroll-hint { margin-top: 24px; }
   .scroll-hint span { height: 28px; }
   .pillars { grid-template-columns: 1fr; }
