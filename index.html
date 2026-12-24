@@ -78,43 +78,14 @@
   {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "name": "Traders Point Leather Products",
+    "name": "Handmade Leather Wallets and Belts",
     "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "item": {
-          "@type": "Product",
-          "name": "Bifold Wallet",
-          "description": "Bifolds, vertical wallets and card sleeves in full-grain leather from tanneries like Horween and Badalassi Carlo. I saddle stitch them.",
-          "image": [
-            "https://traderspointleather.com/img/home/wallets-card-waxy-olmo.jpg",
-            "https://traderspointleather.com/img/cygnet-horween-cavalier-mto/whiskey-b/03.jpg",
-            "https://traderspointleather.com/IMG_7117.jpg",
-            "https://traderspointleather.com/img/cygnet-newbury-balmoral-sunflower/06.jpg",
-            "https://traderspointleather.com/img/cygnet-newbury-balmoral-antique-copper/02.jpg"
-          ],
-          "brand": { "@type": "Brand", "name": "Traders Point Leather" },
-          "material": "Full-grain leather",
-          "url": "https://traderspointleather.com/shop/wallets"
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "item": {
-          "@type": "Product",
-          "name": "Leather Belt",
-          "description": "A single piece of thick full-grain leather. No layers, no filler. Buckles in natural brass, matte nickel or matte black.",
-          "image": [
-            "https://traderspointleather.com/img/home/belt-gallery-latigo.jpg",
-            "https://traderspointleather.com/img/belt-horween-cxl-raven/01.jpg"
-          ],
-          "brand": { "@type": "Brand", "name": "Traders Point Leather" },
-          "material": "Full-grain leather",
-          "url": "https://traderspointleather.com/shop/belts"
-        }
-      }
+      { "@type": "ListItem", "position": 1, "name": "CygnetV3 Newbury Balmoral Bifold Wallet, Sunflower", "url": "https://traderspointleather.com/shop/cygnet-newbury-balmoral-sunflower" },
+      { "@type": "ListItem", "position": 2, "name": "CygnetV3 Newbury Balmoral Bifold Wallet, Antique Copper", "url": "https://traderspointleather.com/shop/cygnet-newbury-balmoral-antique-copper" },
+      { "@type": "ListItem", "position": 3, "name": "Newbury Latigo Burgundy Leather Belt, Brass Buckle", "url": "https://traderspointleather.com/shop/belt-newbury-latigo-burgundy" },
+      { "@type": "ListItem", "position": 4, "name": "CygnetV3 Horween Cavalier Bifold Wallet, Whiskey", "url": "https://traderspointleather.com/shop/cygnet-horween-cavalier-whiskey" },
+      { "@type": "ListItem", "position": 5, "name": "CygnusV3 Italian Leather Bifold Wallet, Waxy Olmo", "url": "https://traderspointleather.com/shop/cygnus-italian-waxy-olmo" },
+      { "@type": "ListItem", "position": 6, "name": "CygnetV3 Newbury Balmoral Bifold Wallet, Navy", "url": "https://traderspointleather.com/shop/cygnet-newbury-balmoral-navy" }
     ]
   }
 ]
@@ -799,6 +770,18 @@ main:focus { outline: none; }
   color: var(--cream);
   margin-bottom: 1rem;
 }
+/* On a phone a long review shows its first six lines; "Read more" opens the rest. The words are never cut
+   from the page, only folded, so the quote stays verbatim. */
+.review-more { display: none; }
+@media (max-width: 599px) {
+  .review blockquote.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .review-more {
+    display: inline-flex; align-items: center; min-height: 44px; margin: -0.5rem 0 0.5rem;
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--tan);
+  }
+  .review-more[hidden] { display: none; }
+}
 .review figcaption { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
 
 /* ── TWO PATHS ── */
@@ -1132,19 +1115,19 @@ body::after {
        spanning both. Each tile links to its product; the price (or "Out of stock") is filled in from
        /api/catalog, never written here. -->
   <div class="gallery-grid">
-    <a href="/shop/cygnet-newbury-balmoral-navy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-navy" class="gallery-item featured"><img src="img/cygnet-newbury-balmoral-navy/05.jpg" alt="Open navy blue Newbury Balmoral bifold wallet showing its card pockets and blue stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Navy Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item featured"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Sunflower Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
     <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/05.jpg" alt="Antique copper Newbury Balmoral bifold wallet opened at an angle, a deep ruddy brown, showing its curved card pockets and stitched edges" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Antique Copper Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
     <a href="/shop/belt-newbury-latigo-burgundy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" data-slug="belt-newbury-latigo-burgundy" class="gallery-item"><img src="img/home/belt-gallery-latigo.jpg" alt="A burgundy Newbury Latigo belt threaded through its solid brass buckle, coiled on a worn workbench" loading="lazy" width="900" height="900"><span class="gallery-cap"><span class="gallery-name">Burgundy Belt</span><span class="gallery-model">Latigo</span><span class="gallery-price"></span></span></a>
     <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-whiskey/03.jpg" alt="Open Horween Cavalier whiskey bifold wallet showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Whiskey Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/03.jpg" alt="Open marbled blue shell cordovan bifold wallet with a dark lining and light blue stitching, on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Inverse Marbled Bifold</span><span class="gallery-model">CygnusV3</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Sunflower Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnus-italian-waxy-olmo" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnus-italian-waxy-olmo" class="gallery-item"><img src="img/cygnus-italian-waxy-olmo/01.jpg" alt="Open CygnusV3 bifold wallet in Waxy Olmo Italian leather lying flat, showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Waxy Olmo Bifold</span><span class="gallery-model">CygnusV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnet-newbury-balmoral-navy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-navy" class="gallery-item"><img src="img/cygnet-newbury-balmoral-navy/05.jpg" alt="Open navy blue Newbury Balmoral bifold wallet showing its card pockets and blue stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Navy Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
   </div>
 
   <div class="products">
     <div class="product-cards">
       <a href="/shop/wallets" data-etsy="https://www.etsy.com/shop/TradersPointLeather?ref=shop_profile&listing_id=4401934583&section_id=58176763" class="product-card">
         <div class="product-card-img">
-          <img src="img/home/wallets-card-waxy-olmo.jpg" alt="Open Italian Waxy Olmo leather bifold wallet lying flat on a worn workbench, showing its card pockets and stitching" loading="lazy" width="800" height="1200">
+          <img src="img/home/wallets-card-waxy-olmo-hand.jpg" alt="A hand holding open a CygnusV3 bifold wallet in Waxy Olmo Italian leather, showing its card pockets and stitching" loading="lazy" width="800" height="1200">
         </div>
         <div class="product-card-body">
           <h3>Leather Wallets</h3>
@@ -1210,7 +1193,7 @@ body::after {
 <!-- REVIEWS -->
 <section class="reviews" id="reviews">
   <h2>What Buyers Say</h2>
-  <p class="proof-line"><a href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">&#9733; Etsy Star Seller &middot; 5.0 stars on Etsy</a></p>
+  <p class="proof-line"><a href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">&#9733; Etsy Star Seller &middot; 5.0 from 39 reviews</a></p>
   <div class="review-list" id="review-list"></div>
   <a class="link-secondary" href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">Read all reviews on Etsy &rarr;</a>
 </section>
@@ -1349,9 +1332,34 @@ body::after {
       q.textContent = r.text;
       var cap = document.createElement('figcaption');
       cap.textContent = r.name + ' \u00b7 ' + r.date;
-      fig.append(stars, q, cap);
+      q.className = 'clamp';
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'review-more';
+      more.textContent = 'Read more';
+      more.setAttribute('aria-expanded', 'false');
+      more.hidden = true;
+      more.addEventListener('click', function () {
+        var open = q.classList.toggle('clamp') === false;
+        more.textContent = open ? 'Show less' : 'Read more';
+        more.setAttribute('aria-expanded', String(open));
+      });
+      fig.append(stars, q, more, cap);
       list.appendChild(fig);
     });
+    // "Read more" only under a review that is actually folded (on a phone, past six lines).
+    function markLong() {
+      list.querySelectorAll('.review').forEach(function (fig) {
+        var q = fig.querySelector('blockquote'), more = fig.querySelector('.review-more');
+        if (!q.classList.contains('clamp')) return;
+        more.hidden = q.scrollHeight <= q.clientHeight + 2;
+      });
+    }
+    markLong();
+    // Measure again once the web fonts are in: before then the text is a different size.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markLong);
+    window.addEventListener('load', markLong);
+    window.addEventListener('resize', markLong);
   })();
 </script>
 

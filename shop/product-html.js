@@ -107,6 +107,23 @@ function sizeField(p) {
   return `<div class="field"><label for="opt-sizeText">${esc(p.sizeInput.label)}</label><input id="opt-sizeText" name="sizeText" type="text" required maxlength="${p.sizeInput.max || 20}" autocomplete="off"${belt ? ' inputmode="decimal"' : ""}${text ? ' aria-describedby="opt-sizeText-help"' : ""}>${help}</div>`;
 }
 
+// A product photo as WebP where a smaller copy exists (img/<slug>/tile/<name>-600.webp and -800.webp, made by
+// scripts/tiles/make-tiles.mjs; -160.webp for the thumbnails), with the original JPEG as the fallback. The
+// 800 copy is the photo's full width, so a phone screen gets the same detail at about a third of the bytes.
+// The belt size chart stays a JPEG so its small print stays sharp. A WebP copy that fails to load is dropped for the JPEG.
+const PHOTO_SIZES = "(max-width: 799px) 100vw, 45vw";
+function photoHtml(src, img, thumb = false) {
+  const m = /^(\/img\/.+\/)([^/]+)\.jpe?g$/i.exec(src || "");
+  if (!m || /\/belt-size-chart\//.test(src)) return img;
+  const base = m[1] + "tile/" + m[2];
+  const source = thumb
+    ? `<source type="image/webp" srcset="${esc(base)}-160.webp">`
+    : `<source type="image/webp" sizes="${PHOTO_SIZES}" srcset="${esc(base)}-600.webp 600w, ${esc(base)}-800.webp 800w">`;
+  // The fallback is on the image itself, so it works even when the WebP copy fails before shop.js runs.
+  return `<picture>${source}${img.replace("<img ", `<img onerror="${FALLBACK}" `)}</picture>`;
+}
+const FALLBACK = "var s=this.parentNode.querySelector('source');if(s){s.remove();this.src=this.getAttribute('src')}";
+
 // photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {
   const cap = p.soldOut ? 0 : p.section === "made" ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
@@ -117,7 +134,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ? photos
         .map(
           (ph, i) =>
-            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}><img src="${esc(ph.src)}" alt="${esc(ph.alt || `${displayName(p)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy"' : ""}></figure>`
+            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}>${photoHtml(ph.src, `<img src="${esc(ph.src)}" alt="${esc(ph.alt || `${displayName(p)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`)}</figure>`
         )
         .join("")
     : `<figure class="slide empty"><span>Photos coming soon</span></figure>`;
@@ -129,7 +146,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <div class="thumbs">${photos
       .map(
         (ph, i) =>
-          `<button type="button" aria-label="Show photo ${i + 1}" aria-current="${i === 0}" data-color="${esc(ph.color || "")}"><img src="${esc(ph.src)}" alt="" loading="lazy" width="72" height="72"></button>`
+          `<button type="button" aria-label="Show photo ${i + 1}" aria-current="${i === 0}" data-color="${esc(ph.color || "")}">${photoHtml(ph.src, `<img src="${esc(ph.src)}" alt="" loading="lazy" decoding="async" width="72" height="72">`, true)}</button>`
       )
       .join("")}</div>` : ""}
   </div>`;
@@ -177,7 +194,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
     <section class="product-reviews" aria-label="Reviews">
-      <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 5.0 stars on Etsy</a></p>
+      <p class="proof-line"><a href="${ETSY_REVIEWS}" target="_blank" rel="noopener">\u2605 Etsy Star Seller \u00b7 5.0 from 39 reviews</a></p>
       ${reviewsFor(p).map((r) => `<blockquote><p>\u201c${esc(r.text)}\u201d</p><footer>${esc(r.name)} \u00b7 ${esc(r.date)}</footer></blockquote>`).join("")}
       <a class="all-reviews" href="${ETSY_REVIEWS}" target="_blank" rel="noopener">Read all reviews on Etsy \u2192</a>
     </section>
@@ -277,4 +294,26 @@ export function shopPageHtml(slug, products, manifest = {}) {
   const tabs = SHOP_PAGES.map((c) => `<a href="/shop/${c.slug}"${c.slug === slug ? ' aria-current="page"' : ""}>${esc(c.title)}</a>`).join("");
   const grid = items.length ? `<ul class="grid">${items.map((x, i) => cardHtml(x.p, i, x.ph)).join("")}</ul>` : `<p class="muted">Nothing here right now.</p>`;
   return { title: page.title, lede: page.lede, tabs, grid };
+}
+
+// "More like this" under a product page, rendered on the server so the page carries links to other pieces
+// without JavaScript. The same pick as similar() in shop.js (keep the two in step): up to three pieces to buy
+// now, the same model first, then the same kind (bifold, vertical wallet), then the same leather, then the
+// rest of its shop page. Ties keep the catalog's order.
+export function similarTo(p, products, manifest = {}) {
+  const model = (q) => (q.name || "").split(" ")[0];
+  const kind = cardName(p).kind;
+  const score = (q) => (q.type === p.type ? 8 : 0) + (p.type === "wallet" && model(q) === model(p) ? 4 : 0) +
+    (kind && cardName(q).kind === kind ? 2 : 0) + (q.leather && q.leather === p.leather ? 1 : 0);
+  return products
+    .filter((q) => q.slug !== p.slug && q.slug !== "monogram" && !q.soldOut && photosFor(q, manifest).length && isStrap(q) === isStrap(p))
+    .map((q, i) => ({ q, i, s: score(q) }))
+    .sort((a, b) => (b.s - a.s) || (a.i - b.i))
+    .slice(0, 3)
+    .map((x) => x.q);
+}
+export function relatedHtml(p, products, manifest = {}) {
+  const more = similarTo(p, products, manifest);
+  if (!more.length) return "";
+  return `<section class="related" aria-labelledby="related-title"><h2 id="related-title">More like this</h2><ul class="grid">${more.map((q) => cardHtml(q, 9, photosFor(q, manifest))).join("")}</ul></section>`;
 }

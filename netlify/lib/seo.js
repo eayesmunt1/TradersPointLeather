@@ -98,12 +98,13 @@ export const DELIVERY_TIME = {
 };
 
 // Made to Order is always available to order and a Ready to Ship piece is in stock until it sells, unless the owner marks it out of stock.
-export function productJsonLd(p, { description, images }) {
+// name: what the piece is in full ("CygnetV3 Bifold Wallet in Horween Cavalier - Whiskey"), as its page heading says.
+export function productJsonLd(p, { name, description, images }) {
   const url = `${SITE}/shop/${p.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: p.name,
+    name: name || p.name,
     description,
     sku: p.slug,
     ...(images.length ? { image: images } : {}),

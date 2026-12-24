@@ -78,6 +78,8 @@ export function shape(price) {
     // Size sent as text: the belt's length is typed, the collar's breed size is picked from COLLAR_SIZES in product-html.js.
     sizeInput: m.size_input === "text" ? { label: m.size_label || "Size", max: m.type === "collar" ? 30 : 20 } : null,
     needsReview: Boolean(m.needs_review),
+    // When the product last changed in Stripe (seconds), for the sitemap's last-changed dates.
+    updated: p.updated || null,
   };
 }
 

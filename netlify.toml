@@ -17,6 +17,18 @@
     Strict-Transport-Security = "max-age=31536000"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
 
+# The two shop shells are templates the shop-page function fills in. Opened at their own addresses they are
+# blank, so search engines are told to leave them out.
+[[headers]]
+  for = "/shop/index.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/shop/product.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 # The repo root is the published folder, so repo-only files would otherwise be served.
 [[redirects]]
   from = "/CLAUDE.md"

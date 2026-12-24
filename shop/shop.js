@@ -208,6 +208,7 @@
     ])]);
   }
 
+  // Keep in step with similarTo() in product-html.js, which renders the same section on the server.
   // Up to three pieces like this one, to buy now: the same model first, then the same kind (bifold, vertical
   // wallet), then the same leather, then the rest of its shop page. Ties keep the catalog's order.
   function similar(p) {
@@ -355,7 +356,34 @@
 
   /* ── pages ── */
   // Wires up a rendered product page: photo gallery, colour-matched photos, add to cart.
+  // Long reviews on a product page: folded to six lines on a phone, with "Read more" under any that is cut.
+  function foldReviews(box) {
+    var quotes = [].slice.call(box.querySelectorAll('.product-reviews blockquote'));
+    if (!quotes.length) return;
+    var items = quotes.map(function (bq) {
+      var p = bq.querySelector('p');
+      p.classList.add('clamp');
+      var more = el('button', { type: 'button', class: 'review-more', text: 'Read more', 'aria-expanded': 'false' });
+      more.hidden = true;
+      more.addEventListener('click', function () {
+        var open = p.classList.toggle('clamp') === false;
+        more.textContent = open ? 'Show less' : 'Read more';
+        more.setAttribute('aria-expanded', String(open));
+      });
+      p.after(more);
+      return { p: p, more: more };
+    });
+    function mark() {
+      items.forEach(function (x) { if (x.p.classList.contains('clamp')) x.more.hidden = x.p.scrollHeight <= x.p.clientHeight + 2; });
+    }
+    mark();
+    // Measure again once the web fonts are in: before then the text is a different size.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark);
+    window.addEventListener('load', mark);
+    window.addEventListener('resize', mark);
+  }
   function hydrate(box, slug) {
+    foldReviews(box);
     var request = box.querySelector('#mto-request');
     // Opens Crisp with the request typed in, for the buyer to read, change and send; without Crisp the mailto link does the job.
     if (request) request.addEventListener('click', function (e) {
