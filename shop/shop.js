@@ -376,6 +376,9 @@
       items.forEach(function (x) { if (x.p.classList.contains('clamp')) x.more.hidden = x.p.scrollHeight <= x.p.clientHeight + 2; });
     }
     mark();
+    // Measure again once the web fonts are in: before then the text is a different size.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark);
+    window.addEventListener('load', mark);
     window.addEventListener('resize', mark);
   }
   function hydrate(box, slug) {

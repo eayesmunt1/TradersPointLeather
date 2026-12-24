@@ -1119,7 +1119,7 @@ body::after {
         <a class="btn-shop btn-outline" href="/shop/belts">Shop Belts</a>
       </div>
       <!-- Only what the page already says further down: the Etsy rating in Reviews and the shipping line under the products. -->
-      <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 5.0 from 39 Etsy reviews</a> <span aria-hidden="true">&middot;</span> <span>Free US shipping</span> <span aria-hidden="true">&middot;</span> <span>Ships in 1&ndash;2 weeks</span></p>
+      <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 5.0 on Etsy</a> <span aria-hidden="true">&middot;</span> <span>Free US shipping</span> <span aria-hidden="true">&middot;</span> <span>Ships in 1&ndash;2 weeks</span></p>
     </div>
     <!-- Loads eagerly: it is above the fold. The CygnusV3 in Cognac Minerva (a live product), open in
          a hand: its own shop photo, a 2:3 portrait, shown upright and whole. -->
@@ -1385,6 +1385,9 @@ body::after {
       });
     }
     markLong();
+    // Measure again once the web fonts are in: before then the text is a different size.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markLong);
+    window.addEventListener('load', markLong);
     window.addEventListener('resize', markLong);
   })();
 </script>
