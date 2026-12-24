@@ -1,5 +1,5 @@
 // Makes the small WebP copies the shop grid tiles load: img/<slug>/tile/<name>-600.webp and -800.webp
-// for every photo in img/manifest.json, plus each img/<slug>/tile.jpg (600 only: it is 600 wide).
+// for every photo in img/manifest.json (and a -160.webp for the product page thumbnails), plus each img/<slug>/tile.jpg (600 only: it is 600 wide).
 // The originals are never touched; product pages keep using them.
 //
 // The encoding runs in a browser, since Chromium's WebP encoder needs nothing installed:
@@ -10,7 +10,7 @@ import { readFile, writeFile, mkdir, readdir, access } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
-const OUT = /^img\/[\w./-]+\/tile\/[\w-]+-(600|800)\.webp$/;
+const OUT = /^img\/[\w./-]+\/tile\/[\w-]+-(160|600|800)\.webp$/;
 
 async function jobs() {
   const manifest = JSON.parse(await readFile(path.join(ROOT, "img/manifest.json"), "utf8"));
@@ -20,7 +20,7 @@ async function jobs() {
   }
   return [...srcs].map((src) => {
     const m = /^\/(img\/.+\/)([^/]+)\.jpe?g$/i.exec(src);
-    const widths = m[2] === "tile" ? [600] : [600, 800];
+    const widths = m[2] === "tile" ? [600] : [160, 600, 800];
     return { src, out: widths.map((w) => ({ w, path: `${m[1]}tile/${m[2]}-${w}.webp` })) };
   });
 }

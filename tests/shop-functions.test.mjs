@@ -16,7 +16,7 @@ const product = (id, name, metadata, amount = 14500) => ({
   lookup_key: id,
   unit_amount: amount,
   currency: "usd",
-  product: { id: `prod_${id}`, name, active: true, description: "", images: [], metadata },
+  product: { id: `prod_${id}`, name, active: true, description: "", images: [], metadata, updated: 1798070400 },
 });
 
 const PRICES = [
@@ -298,6 +298,9 @@ test("the sitemap lists the shop and every published product, sold ones included
   for (const gone of ["ready-to-ship", "made-to-order"]) assert.doesNotMatch(xml, new RegExp(`/shop/${gone}</loc>`)); // redirected to Wallets
   assert.match(xml, /\/shop\/plum</);
   assert.match(xml, /\/shop\/gone</); // sold out, page stays up
+  // Each product and section page says when it last changed, from Stripe.
+  assert.match(xml, /\/shop\/plum<\/loc>\n    <lastmod>2026-12-24<\/lastmod>/);
+  assert.match(xml, /\/shop\/wallets<\/loc>\n    <lastmod>2026-12-24<\/lastmod>/);
   assert.doesNotMatch(xml, /\/shop\/draft</);
   assert.doesNotMatch(xml, /\/shop\/monogram</);
 });
@@ -360,7 +363,7 @@ function stubShop() {
   globalThis.fetch = async (url, init) => {
     const u = String(url);
     if (u.endsWith("/shop/product.html") || u.endsWith("/shop/index.html")) return { ok: true, text: async () => SHELL };
-    if (u.endsWith("/img/manifest.json")) return { ok: true, json: async () => ({ plum: [{ src: "/img/plum/01.jpg" }] }) };
+    if (u.endsWith("/img/manifest.json")) return { ok: true, json: async () => ({ plum: [{ src: "/img/plum/01.jpg" }, { src: "/img/plum/02.jpg" }], cygnet: [{ src: "/img/cygnet/01.jpg" }] }) };
     return inner(url, init);
   };
 }
@@ -414,4 +417,20 @@ test("a sold piece is OutOfStock, and each section page has its own title", asyn
     assert.match(res.body, new RegExp(`canonical" href="https://traderspointleather\\.com${path}"`));
   }
   assert.equal(titles.size, 2);
+});
+
+test("a product page carries its full name in search data, links to similar pieces, and WebP photos", async () => {
+  stubShop();
+  const res = await shopPage({ rawUrl: "https://shop.test/shop/plum" });
+  const lds = [...res.body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  assert.equal(lds.find((x) => x["@type"] === "Product").name, "CygnetV2 Plum Bifold Wallet");
+  // "More like this" is in the HTML, inside the product box, so shop.js does not add a second one.
+  assert.match(res.body, /<div id="product" data-ssr>[\s\S]*<section class="related"[\s\S]*<a class="card" href="\/shop\/cygnet">[\s\S]*<\/section><\/div>/);
+  assert.doesNotMatch(res.body, /class="card[^"]*" href="\/shop\/(gone|away)"/); // nothing out of stock
+  // The lead photo loads first, as WebP with its JPEG as the fallback; thumbnails use the small copies.
+  assert.match(res.body, /<picture><source type="image\/webp" sizes="[^"]+" srcset="\/img\/plum\/tile\/01-600\.webp 600w, \/img\/plum\/tile\/01-800\.webp 800w"><img src="\/img\/plum\/01\.jpg"[^>]* fetchpriority="high">/);
+  assert.match(res.body, /srcset="\/img\/plum\/tile\/02-160\.webp"/);
+  // A draft preview leaves the section to shop.js, so its links keep ?drafts=1.
+  const draft = await shopPage({ rawUrl: "https://shop.test/shop/plum?drafts=1" });
+  assert.doesNotMatch(draft.body, /class="related"/);
 });

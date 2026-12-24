@@ -1,5 +1,5 @@
 import { loadCatalog } from "../lib/catalog.js";
-import { NOT_FOUND, productHtml, shopPageHtml } from "../../shop/product-html.js";
+import { NOT_FOUND, displayName, productHtml, relatedHtml, shopPageHtml } from "../../shop/product-html.js";
 import { PRODUCT_SEO, SECTIONS, SITE, SUFFIX, breadcrumbs, productJsonLd, summary, withHead } from "../lib/seo.js";
 
 const SLOT = /<div id="product"[^>]*>[\s\S]*?<\/div>/;
@@ -61,7 +61,8 @@ export async function handler(event) {
     );
   }
   const photos = manifest[slug] || p.images.map((src) => ({ src }));
-  const body = productHtml(p, { photos, monogram: catalog.get("monogram") });
+  // A draft preview leaves "More like this" to shop.js, whose links keep ?drafts=1.
+  const body = productHtml(p, { photos, monogram: catalog.get("monogram") }) + (drafts ? "" : relatedHtml(p, [...catalog.values()], manifest));
   // The same photos the page shows: a pre-built color shows that color's photos when there are any.
   const shown = p.build.color && photos.some((ph) => ph.color === p.build.color) ? photos.filter((ph) => ph.color === p.build.color) : photos;
   const images = shown.slice(0, 3).map((ph) => (/^https?:/.test(ph.src) ? ph.src : `${SITE}${ph.src}`));
@@ -73,7 +74,7 @@ export async function handler(event) {
     path: `/shop/${p.slug}`,
     image: images[0],
     jsonLd: [
-      productJsonLd(p, { description: p.description || description, images }),
+      productJsonLd(p, { name: displayName(p), description: p.description || description, images }),
       p.type === "belt" || p.type === "collar"
         ? breadcrumbs([["Belts and Dog Collars", "/shop/belts"], [seo ? seo.title : p.name, `/shop/${p.slug}`]])
         : breadcrumbs([["Wallets", "/shop/wallets"], [seo ? seo.title : p.name, `/shop/${p.slug}`]]),

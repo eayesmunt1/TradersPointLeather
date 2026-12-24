@@ -208,6 +208,7 @@
     ])]);
   }
 
+  // Keep in step with similarTo() in product-html.js, which renders the same section on the server.
   // Up to three pieces like this one, to buy now: the same model first, then the same kind (bifold, vertical
   // wallet), then the same leather, then the rest of its shop page. Ties keep the catalog's order.
   function similar(p) {
@@ -393,6 +394,13 @@
       $crisp.push(['set', 'message:text', [request.dataset.message]]);
     });
     var form = box.querySelector('#add-form'); // a sold-out piece has no form
+    // A product photo's WebP copy that fails to load falls back to its JPEG, as a listing tile does.
+    box.querySelectorAll('.gallery picture img').forEach(function (img) {
+      img.addEventListener('error', function () {
+        var source = img.parentNode.querySelector('source');
+        if (source) { source.remove(); img.src = img.getAttribute('src'); }
+      });
+    });
     var strip = box.querySelector('.slides');
     var lead = box.querySelector('.slide img'), frame = box.querySelector('.gallery');
     function orient() { if (frame && lead && lead.naturalWidth > lead.naturalHeight) frame.classList.add('landscape'); }

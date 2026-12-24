@@ -129,6 +129,8 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
 .slides::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; scroll-snap-align: start; margin: 0; display: flex; align-items: center; justify-content: center; }
 .slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* The WebP <picture> around a photo takes no box of its own, so the image still fills its slide or thumbnail. */
+.slide picture, .thumbs picture { display: contents; }
 .gallery.landscape { width: 100%; }
 .gallery.landscape .slides { aspect-ratio: 3/2; }
 .gallery.landscape .slide img { object-fit: cover; }
