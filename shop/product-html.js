@@ -110,7 +110,7 @@ function sizeField(p) {
 // A product photo as WebP where a smaller copy exists (img/<slug>/tile/<name>-600.webp and -800.webp, made by
 // scripts/tiles/make-tiles.mjs; -160.webp for the thumbnails), with the original JPEG as the fallback. The
 // 800 copy is the photo's full width, so a phone screen gets the same detail at about a third of the bytes.
-// The belt size chart stays a JPEG so its small print stays sharp. shop.js drops a WebP copy that fails to load.
+// The belt size chart stays a JPEG so its small print stays sharp. A WebP copy that fails to load is dropped for the JPEG.
 const PHOTO_SIZES = "(max-width: 799px) 100vw, 45vw";
 function photoHtml(src, img, thumb = false) {
   const m = /^(\/img\/.+\/)([^/]+)\.jpe?g$/i.exec(src || "");
@@ -119,8 +119,10 @@ function photoHtml(src, img, thumb = false) {
   const source = thumb
     ? `<source type="image/webp" srcset="${esc(base)}-160.webp">`
     : `<source type="image/webp" sizes="${PHOTO_SIZES}" srcset="${esc(base)}-600.webp 600w, ${esc(base)}-800.webp 800w">`;
-  return `<picture>${source}${img}</picture>`;
+  // The fallback is on the image itself, so it works even when the WebP copy fails before shop.js runs.
+  return `<picture>${source}${img.replace("<img ", `<img onerror="${FALLBACK}" `)}</picture>`;
 }
+const FALLBACK = "var s=this.parentNode.querySelector('source');if(s){s.remove();this.src=this.getAttribute('src')}";
 
 // photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {

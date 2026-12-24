@@ -428,7 +428,9 @@ test("a product page carries its full name in search data, links to similar piec
   assert.match(res.body, /<div id="product" data-ssr>[\s\S]*<section class="related"[\s\S]*<a class="card" href="\/shop\/cygnet">[\s\S]*<\/section><\/div>/);
   assert.doesNotMatch(res.body, /class="card[^"]*" href="\/shop\/(gone|away)"/); // nothing out of stock
   // The lead photo loads first, as WebP with its JPEG as the fallback; thumbnails use the small copies.
-  assert.match(res.body, /<picture><source type="image\/webp" sizes="[^"]+" srcset="\/img\/plum\/tile\/01-600\.webp 600w, \/img\/plum\/tile\/01-800\.webp 800w"><img src="\/img\/plum\/01\.jpg"[^>]* fetchpriority="high">/);
+  assert.match(res.body, /<picture><source type="image\/webp" sizes="[^"]+" srcset="\/img\/plum\/tile\/01-600\.webp 600w, \/img\/plum\/tile\/01-800\.webp 800w"><img onerror="[^"]+" src="\/img\/plum\/01\.jpg"[^>]* fetchpriority="high">/);
+  // A WebP copy that fails falls back to the JPEG from the image itself, before any script runs.
+  assert.match(res.body, /onerror="var s=this\.parentNode\.querySelector\(&#39;source&#39;\)|onerror="var s=this\.parentNode\.querySelector\('source'\)/);
   assert.match(res.body, /srcset="\/img\/plum\/tile\/02-160\.webp"/);
   // A draft preview leaves the section to shop.js, so its links keep ?drafts=1.
   const draft = await shopPage({ rawUrl: "https://shop.test/shop/plum?drafts=1" });
