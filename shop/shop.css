@@ -263,6 +263,17 @@ dialog.drawer::backdrop { background: rgba(0,0,0,0.6); }
 .product-reviews blockquote p { font-style: italic; line-height: 1.7; color: var(--cream); }
 .product-reviews blockquote footer { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem; }
 .product-reviews .all-reviews { font-size: 0.85rem; }
+/* On a phone a long review shows its first six lines; "Read more" (added by shop.js) opens the rest.
+   The words stay on the page, only folded, so the quote stays verbatim. */
+.review-more { display: none; }
+@media (max-width: 599px) {
+  .product-reviews blockquote p.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .review-more {
+    display: inline-flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--tan);
+  }
+  .review-more[hidden] { display: none; }
+}
 .order-lines { list-style: none; margin: 0 0 1rem; padding: 0; }
 .order-lines li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid rgba(196,168,130,0.12); }
 .order-name { color: var(--white); }

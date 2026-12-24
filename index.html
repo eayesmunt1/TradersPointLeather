@@ -799,6 +799,18 @@ main:focus { outline: none; }
   color: var(--cream);
   margin-bottom: 1rem;
 }
+/* On a phone a long review shows its first six lines; "Read more" opens the rest. The words are never cut
+   from the page, only folded, so the quote stays verbatim. */
+.review-more { display: none; }
+@media (max-width: 599px) {
+  .review blockquote.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .review-more {
+    display: inline-flex; align-items: center; min-height: 44px; margin: -0.5rem 0 0.5rem;
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--tan);
+  }
+  .review-more[hidden] { display: none; }
+}
 .review figcaption { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
 
 /* ── TWO PATHS ── */
@@ -1107,7 +1119,7 @@ body::after {
         <a class="btn-shop btn-outline" href="/shop/belts">Shop Belts</a>
       </div>
       <!-- Only what the page already says further down: the Etsy rating in Reviews and the shipping line under the products. -->
-      <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 5.0 on Etsy</a> <span aria-hidden="true">&middot;</span> <span>Free US shipping</span> <span aria-hidden="true">&middot;</span> <span>Ships in 1&ndash;2 weeks</span></p>
+      <p class="hero-proof"><a href="#reviews"><span aria-hidden="true">&#9733;</span> 5.0 from 39 Etsy reviews</a> <span aria-hidden="true">&middot;</span> <span>Free US shipping</span> <span aria-hidden="true">&middot;</span> <span>Ships in 1&ndash;2 weeks</span></p>
     </div>
     <!-- Loads eagerly: it is above the fold. The CygnusV3 in Cognac Minerva (a live product), open in
          a hand: its own shop photo, a 2:3 portrait, shown upright and whole. -->
@@ -1136,7 +1148,7 @@ body::after {
     <a href="/shop/cygnet-newbury-balmoral-antique-copper" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnet-newbury-balmoral-antique-copper" class="gallery-item"><img src="img/cygnet-newbury-balmoral-antique-copper/05.jpg" alt="Antique copper Newbury Balmoral bifold wallet opened at an angle, a deep ruddy brown, showing its curved card pockets and stitched edges" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Antique Copper Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
     <a href="/shop/belt-newbury-latigo-burgundy" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58173348" data-slug="belt-newbury-latigo-burgundy" class="gallery-item"><img src="img/home/belt-gallery-latigo.jpg" alt="A burgundy Newbury Latigo belt threaded through its solid brass buckle, coiled on a worn workbench" loading="lazy" width="900" height="900"><span class="gallery-cap"><span class="gallery-name">Burgundy Belt</span><span class="gallery-model">Latigo</span><span class="gallery-price"></span></span></a>
     <a href="/shop/cygnet-horween-cavalier-whiskey" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-horween-cavalier-whiskey" class="gallery-item"><img src="img/cygnet-horween-cavalier-whiskey/03.jpg" alt="Open Horween Cavalier whiskey bifold wallet showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Whiskey Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
-    <a href="/shop/cygnus-shell-cordovan-inverse-marbled" data-etsy="https://www.etsy.com/shop/TradersPointLeather" data-slug="cygnus-shell-cordovan-inverse-marbled" class="gallery-item"><img src="img/cygnus-shell-cordovan-inverse-marbled/03.jpg" alt="Open marbled blue shell cordovan bifold wallet with a dark lining and light blue stitching, on a worn workbench" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Inverse Marbled Bifold</span><span class="gallery-model">CygnusV3</span><span class="gallery-price"></span></span></a>
+    <a href="/shop/cygnus-italian-waxy-olmo" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnus-italian-waxy-olmo" class="gallery-item"><img src="img/cygnus-italian-waxy-olmo/01.jpg" alt="Open CygnusV3 bifold wallet in Waxy Olmo Italian leather lying flat, showing its card pockets and stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Waxy Olmo Bifold</span><span class="gallery-model">CygnusV3</span><span class="gallery-price"></span></span></a>
     <a href="/shop/cygnet-newbury-balmoral-sunflower" data-etsy="https://www.etsy.com/shop/TradersPointLeather?section_id=58176763" data-slug="cygnet-newbury-balmoral-sunflower" class="gallery-item"><img src="img/cygnet-newbury-balmoral-sunflower/02.jpg" alt="Open sunflower Newbury Balmoral bifold wallet in olive gold, showing its card pockets and cream stitching" loading="lazy" width="800" height="1200"><span class="gallery-cap"><span class="gallery-name">Sunflower Bifold</span><span class="gallery-model">CygnetV3</span><span class="gallery-price"></span></span></a>
   </div>
 
@@ -1210,7 +1222,7 @@ body::after {
 <!-- REVIEWS -->
 <section class="reviews" id="reviews">
   <h2>What Buyers Say</h2>
-  <p class="proof-line"><a href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">&#9733; Etsy Star Seller &middot; 5.0 stars on Etsy</a></p>
+  <p class="proof-line"><a href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">&#9733; Etsy Star Seller &middot; 5.0 from 39 reviews</a></p>
   <div class="review-list" id="review-list"></div>
   <a class="link-secondary" href="https://www.etsy.com/shop/TradersPointLeather/reviews" target="_blank" rel="noopener">Read all reviews on Etsy &rarr;</a>
 </section>
@@ -1349,9 +1361,31 @@ body::after {
       q.textContent = r.text;
       var cap = document.createElement('figcaption');
       cap.textContent = r.name + ' \u00b7 ' + r.date;
-      fig.append(stars, q, cap);
+      q.className = 'clamp';
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'review-more';
+      more.textContent = 'Read more';
+      more.setAttribute('aria-expanded', 'false');
+      more.hidden = true;
+      more.addEventListener('click', function () {
+        var open = q.classList.toggle('clamp') === false;
+        more.textContent = open ? 'Show less' : 'Read more';
+        more.setAttribute('aria-expanded', String(open));
+      });
+      fig.append(stars, q, more, cap);
       list.appendChild(fig);
     });
+    // "Read more" only under a review that is actually folded (on a phone, past six lines).
+    function markLong() {
+      list.querySelectorAll('.review').forEach(function (fig) {
+        var q = fig.querySelector('blockquote'), more = fig.querySelector('.review-more');
+        if (!q.classList.contains('clamp')) return;
+        more.hidden = q.scrollHeight <= q.clientHeight + 2;
+      });
+    }
+    markLong();
+    window.addEventListener('resize', markLong);
   })();
 </script>
 

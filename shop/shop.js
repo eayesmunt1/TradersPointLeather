@@ -355,7 +355,31 @@
 
   /* ── pages ── */
   // Wires up a rendered product page: photo gallery, colour-matched photos, add to cart.
+  // Long reviews on a product page: folded to six lines on a phone, with "Read more" under any that is cut.
+  function foldReviews(box) {
+    var quotes = [].slice.call(box.querySelectorAll('.product-reviews blockquote'));
+    if (!quotes.length) return;
+    var items = quotes.map(function (bq) {
+      var p = bq.querySelector('p');
+      p.classList.add('clamp');
+      var more = el('button', { type: 'button', class: 'review-more', text: 'Read more', 'aria-expanded': 'false' });
+      more.hidden = true;
+      more.addEventListener('click', function () {
+        var open = p.classList.toggle('clamp') === false;
+        more.textContent = open ? 'Show less' : 'Read more';
+        more.setAttribute('aria-expanded', String(open));
+      });
+      p.after(more);
+      return { p: p, more: more };
+    });
+    function mark() {
+      items.forEach(function (x) { if (x.p.classList.contains('clamp')) x.more.hidden = x.p.scrollHeight <= x.p.clientHeight + 2; });
+    }
+    mark();
+    window.addEventListener('resize', mark);
+  }
   function hydrate(box, slug) {
+    foldReviews(box);
     var request = box.querySelector('#mto-request');
     // Opens Crisp with the request typed in, for the buyer to read, change and send; without Crisp the mailto link does the job.
     if (request) request.addEventListener('click', function (e) {
