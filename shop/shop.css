@@ -176,6 +176,20 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
 .swatch:hover { border-color: var(--tan-light); }
 .swatch:has(input:checked) { border-color: var(--tan-light); box-shadow: 0 0 0 2px var(--tan-light); color: var(--white); }
 .swatch:has(input:focus-visible) { outline: 2px solid var(--white); outline-offset: 4px; }
+/* Gift-ready line: product page (under Add to cart) and cart (before Checkout). The thumbnail is a
+   landscape photo shown whole, never cropped. */
+.gift-line { display: flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-muted); }
+.gift-line img { flex: none; width: 60px; height: 40px; display: block; border-radius: 3px; }
+.gift-line strong { color: var(--cream); font-weight: 500; }
+.gift-line a { color: var(--tan); }
+.cart-summary .gift-line { margin: 0.75rem 0 0; }
+/* Shipping page: the two packing photos, whole, side by side from 600px. */
+.packing-photos { display: grid; gap: 1rem; margin: 1rem 0 0.5rem; }
+.packing-photos figure { margin: 0; }
+.packing-photos img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.packing-photos figcaption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem; }
+@media (min-width: 600px) { .packing-photos { grid-template-columns: 1fr 1fr; } }
+.policy h2[id] { scroll-margin-top: 80px; }
 .terms { margin-top: 1.5rem; font-size: 0.9rem; line-height: 1.7; color: var(--text-muted); }
 
 /* Cart (drawer and page share these) */

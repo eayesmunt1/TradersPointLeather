@@ -245,6 +245,17 @@
   }
 
 
+  // Every order comes gift-ready at no extra cost; one line before checkout, with the box photo whole.
+  // Matches GIFT_LINE in product-html.js and the packing section on /shipping.
+  function giftLine() {
+    var img = el('img', { src: '/img/gift/box-240.jpg', alt: '', width: '60', height: '40', loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', function () { var s = img.parentNode.querySelector('source'); if (s) { s.remove(); img.src = img.getAttribute('src'); } });
+    return el('p', { class: 'gift-line' }, [
+      el('picture', {}, [el('source', { type: 'image/webp', srcset: '/img/gift/box-240.webp' }), img]),
+      el('span', {}, [el('strong', { text: 'Arrives gift-ready.' }), document.createTextNode(' Every order, at no extra cost.')]),
+    ]);
+  }
+
   function lineTotal(i, p) { return (p.amount + (i.initials && catalog.monogram ? catalog.monogram.amount : 0)) * i.qty; }
 
   function renderCartInto(box, onCheckout) {
@@ -300,6 +311,7 @@
     box.append(ul, el('div', { class: 'cart-summary' }, [
       el('div', { class: 'row subtotal' }, [el('span', { text: 'Subtotal' }), el('span', { text: money(subtotal) })]),
       el('div', { class: 'row muted' }, [el('span', { text: 'Shipping' }), el('span', { text: 'Free' })]),
+      giftLine(),
       el('p', { class: 'terms', text: shipText() }),
       el('p', { class: 'cart-policy' }, [el('a', { href: '/shipping', text: 'Shipping' }), document.createTextNode(' \u00b7 '), el('a', { href: '/returns', text: 'Returns' }), document.createTextNode(' \u00b7 '), el('a', { href: '/terms', text: 'Terms' }), document.createTextNode(' \u00b7 '), el('a', { href: '/privacy', text: 'Privacy' })]),
       btn, err,

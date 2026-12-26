@@ -124,6 +124,10 @@ function photoHtml(src, img, thumb = false) {
 }
 const FALLBACK = "var s=this.parentNode.querySelector('source');if(s){s.remove();this.src=this.getAttribute('src')}";
 
+// Every order comes gift-ready at no extra cost (owner, Dec 26). Under the buy button, with the pouch photo
+// as a small landscape thumbnail, shown whole. The cart (shop.js) and /shipping carry the same news.
+export const GIFT_LINE = `<p class="gift-line"><picture><source type="image/webp" srcset="/img/gift/pouch-240.webp"><img onerror="${FALLBACK}" src="/img/gift/pouch-240.jpg" alt="A cream cotton drawstring pouch printed with the Traders Point Leather logo" width="60" height="40" loading="lazy" decoding="async"></picture><span><strong>Arrives gift-ready.</strong> Every order, at no extra cost. <a href="/shipping#packing">How it's packed</a></span></p>`;
+
 // photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {
   const cap = p.soldOut ? 0 : p.section === "made" ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
@@ -187,7 +191,8 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
       <button type="submit" class="btn">Add to cart</button>
       <p class="error" role="alert"></p>
     </form>
-    <noscript><p class="hint">Without JavaScript this button goes straight to checkout for this item.</p></noscript>`
+    <noscript><p class="hint">Without JavaScript this button goes straight to checkout for this item.</p></noscript>
+    ${GIFT_LINE}`
     }
     <p class="terms">${esc(shipLine()).replace("14-day returns", '<a href="/returns">14-day returns</a>')}</p>
     ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
