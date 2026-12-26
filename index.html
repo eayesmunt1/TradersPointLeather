@@ -617,26 +617,33 @@ main:focus { outline: none; }
   line-height: 1.6;
   margin-bottom: 1.5rem;
 }
-/* The gift box: a small strip under the two category cards rather than a third card. */
-.gift-note {
-  display: flex;
+/* Ready to Give: how every order is packed, after the story. The box photo is landscape and shown
+   whole, never cropped. Phones: photo over the copy. From 769px: photo and copy side by side. */
+.gift {
+  display: grid;
+  gap: 2rem;
   align-items: center;
-  gap: 1.5rem;
-  max-width: 900px;
-  margin: 2rem auto 0;
-  padding: 1rem;
-  background: var(--bg-warm);
-  border: 1px solid rgba(196,168,130,0.08);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.4s;
+  padding: 1rem 2rem 4rem;
+  max-width: 1200px;
+  margin: 0 auto;
 }
-.gift-note:hover { border-color: rgba(196,168,130,0.25); }
-.gift-note:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
-.gift-note img { flex: none; width: 88px; height: 132px; object-fit: cover; display: block; }
-.gift-note-body { display: flex; flex-direction: column; gap: 0.35rem; }
-.gift-note-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--white); }
-.gift-note-text { font-size: 0.95rem; line-height: 1.6; color: var(--text-muted); }
+.gift-photo img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.gift-copy h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  color: var(--white);
+  margin-bottom: 1.25rem;
+}
+.gift-copy p {
+  text-wrap: pretty;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+@media (min-width: 769px) {
+  .gift { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; padding-bottom: 5rem; }
+}
 .product-note {
   margin-top: 2rem;
   text-align: center;
@@ -916,7 +923,6 @@ body::after {
   .video-wrapper .vid iframe { top: 50%; height: auto; aspect-ratio: 360 / 628; transform: translateY(-50%); }
   /* The proof line on one line on a 375px phone. */
   .hero-proof { font-size: 0.75rem; letter-spacing: 0.02em; }
-  .gift-note { gap: 1rem; }
   .paths { grid-template-columns: 1fr; padding-bottom: 4rem; }
   /* Stacked full width rather than side by side: at 375px the two labels
      wrap mid-word if they share a line. */
@@ -1028,7 +1034,6 @@ body::after {
   .gallery-item img,
   .gallery-item::after,
   .product-card,
-  .gift-note,
   .product-card-img img,
   .card-cta,
   .btn-shop,
@@ -1104,7 +1109,7 @@ body::after {
   </a>
 </section>
 
-<!-- DETAILS: featured pieces, the two categories and the gift box, in one section, right after the hero so
+<!-- DETAILS: featured pieces and the two categories, in one section, right after the hero so
      the products come first. The scroll cue in the hero links to #details. -->
 <section class="gallery-section" id="details">
   <!-- The heading says what is sold, for search and for a first-time visitor; "From the Bench" stays above it. -->
@@ -1146,13 +1151,6 @@ body::after {
         </div>
       </a>
     </div>
-    <a class="gift-note" href="/shop/wallets" data-etsy="https://www.etsy.com/shop/TradersPointLeather">
-      <img src="IMG_6451.jpeg" alt="Open kraft shipping box printed with the Traders Point Leather logo, holding a wallet wrapped in navy tissue and tied with natural twine" loading="lazy" width="600" height="900">
-      <span class="gift-note-body">
-        <span class="gift-note-title">Gift-Ready</span>
-        <span class="gift-note-text">Every order ships in my branded box, wrapped in tissue and tied with natural twine. Ready to give, or to keep for yourself.</span>
-      </span>
-    </a>
     <p class="product-note">Free shipping (US) &middot; Ships in 1&ndash;2 weeks &middot; Delivery takes 5&ndash;7 days in the lower 48 &middot; <a class="inline-link" href="/returns">Returns</a></p>
   </div>
 </section>
@@ -1168,6 +1166,18 @@ body::after {
   </div>
   <div class="video-wrapper">
     <div class="vid" data-vimeo="1257176301" data-title="Traders Point Leather — Process"><img src="poster-process.jpg" alt="A hand holding a shaped piece of tan leather on a cutting mat while a blade trims its edge" width="720" height="1256"></div>
+  </div>
+</section>
+
+<!-- GIFT: every order is packed gift-ready at no extra cost. The photo is landscape and shown whole. -->
+<section class="gift" id="gift">
+  <div class="gift-photo">
+    <picture><source type="image/webp" sizes="(min-width: 1200px) 640px, (min-width: 769px) 56vw, calc(100vw - 4rem)" srcset="img/gift/box-800.webp 800w, img/gift/box-1600.webp 1600w"><img onerror="var s=this.parentNode.querySelector('source');if(s){s.remove();this.src=this.getAttribute('src')}" src="img/gift/box-800.jpg" srcset="img/gift/box-800.jpg 800w, img/gift/box-1600.jpg 1600w" sizes="(min-width: 1200px) 640px, (min-width: 769px) 56vw, calc(100vw - 4rem)" alt="An open kraft box printed with the Traders Point Leather logo, holding a piece wrapped in vintage newsprint paper and tied with twine" loading="lazy" width="1600" height="1067"></picture>
+  </div>
+  <div class="gift-copy">
+    <h2>Ready to Give</h2>
+    <p>Every order arrives gift-ready, at no extra cost. Your piece comes wrapped in vintage newsprint paper, tied with twine and packed in my logo box. Give it as it comes, or keep it for yourself.</p>
+    <a class="link-secondary" href="/shipping#packing">How every piece is packed &rarr;</a>
   </div>
 </section>
 
