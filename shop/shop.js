@@ -38,6 +38,42 @@
   }
   function lineKey(i) { return [i.slug, JSON.stringify(i.options || {}), i.initials || ''].join('|'); }
 
+  /* ── analytics ── */
+  // GA4 ecommerce events. gtag() is defined in each page's head and queues in dataLayer until
+  // gtag.js loads (it loads late, once the page is idle), so an event sent early is not lost.
+  // Initials are sent only as "Initials", never the letters.
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {}
+  }
+  function gaItem(i, p) {
+    var o = i.options || {}, variant = [];
+    ['color', 'thread', 'size', 'snap', 'finish'].forEach(function (k) { if (o[k]) variant.push(o[k]); });
+    if (o.sizeText) variant.push(o.sizeText);
+    if (i.initials) variant.push('Initials');
+    var it = { item_id: i.slug, item_name: p ? p.name : i.slug, item_brand: 'Traders Point Leather',
+      price: p ? lineTotal({ initials: i.initials, qty: 1 }, p) / 100 : 0, quantity: i.qty || 1 };
+    if (p && p.type) it.item_category = p.type;
+    if (variant.length) it.item_variant = variant.join(' / ');
+    return it;
+  }
+  // value: the items' total, in dollars.
+  function ecommerce(lines) {
+    var items = lines.map(function (l) { return gaItem(l, product(l.slug)); }).filter(function (x) { return x.price > 0; });
+    var value = items.reduce(function (n, x) { return n + x.price * x.quantity; }, 0);
+    return { currency: 'USD', value: Math.round(value * 100) / 100, items: items };
+  }
+  function trackCart(name) { if (catalog) track(name, ecommerce(readCart())); }
+  // For an event sent just before leaving the page: done() runs once GA has sent it, or after ms
+  // at most (gtag.js may not be in yet, or blocked).
+  function trackThen(name, params, ms, done) {
+    var called = false;
+    function go() { if (!called) { called = true; done(); } }
+    params.event_callback = go;
+    params.transport_type = 'beacon';
+    track(name, params);
+    setTimeout(go, ms);
+  }
+
   /* ── helpers ── */
   // The same leather swatches the color picker uses, for a cart line (see SWATCHES in product-html.js).
   function swatch(p, color) { return swatchSrc ? swatchSrc(p, color) : ''; }
@@ -122,15 +158,19 @@
   /* ── cart actions ── */
   function add(item) {
     var items = readCart(), k = lineKey(item), found = false;
-    var p = product(item.slug), cap = p ? maxQty(p) : 10;
-    items.forEach(function (i) { if (lineKey(i) === k) { i.qty = Math.min(i.qty + item.qty, cap); found = true; } });
+    var p = product(item.slug), cap = p ? maxQty(p) : 10, added = item.qty;
+    items.forEach(function (i) { if (lineKey(i) === k) { added = Math.min(i.qty + item.qty, cap) - i.qty; i.qty += added; found = true; } });
     if (!found) items.push(item);
+    if (added > 0) track('add_to_cart', ecommerce([Object.assign({}, item, { qty: added })]));
     notice = '';
     writeCart(items);
     openDrawer();
   }
   function setQty(index, qty) {
-    var items = readCart();
+    var items = readCart(), line = items[index];
+    if (!line) return;
+    var diff = Math.max(qty, 0) - line.qty;
+    if (diff) track(diff > 0 ? 'add_to_cart' : 'remove_from_cart', ecommerce([Object.assign({}, line, { qty: Math.abs(diff) })]));
     if (qty < 1) items.splice(index, 1); else items[index].qty = qty;
     notice = '';
     writeCart(items);
@@ -321,6 +361,10 @@
   function checkout(btn, err) {
     err.textContent = '';
     btn.disabled = true; btn.textContent = 'One moment…';
+    // Sent now, so it is in GA's queue well before the redirect to Stripe; the redirect waits
+    // for it to go out (a second at most).
+    var sent = false, waiting = null;
+    trackThen('begin_checkout', ecommerce(readCart()), 1000, function () { sent = true; if (waiting) waiting(); });
     var items = readCart().map(function (i) {
       var o = i.options || {};
       return { slug: i.slug, qty: i.qty, initials: i.initials || '', options: { color: o.color, thread: o.thread, size: o.size, snap: o.snap, finish: o.finish, sizeText: o.sizeText } };
@@ -328,7 +372,11 @@
     fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (res.ok && res.d.url) { window.location.assign(res.d.url); return; }
+        if (res.ok && res.d.url) {
+          var go = function () { window.location.assign(res.d.url); };
+          if (sent) go(); else waiting = go;
+          return;
+        }
         throw new Error(res.d.error || 'Could not start checkout.');
       })
       .catch(function (e) {
@@ -540,6 +588,10 @@
       ready.then(function () { return catalogPromise.catch(function () {}); }).then(function () {
         hydrate(box, slug);
         var p = product(slug), more = p ? similar(p) : [];
+        if (p) {
+          var v = { slug: p.slug, qty: 1, options: p.build && p.build.color ? { color: p.build.color } : {} };
+          track('view_item', ecommerce([v]));
+        }
         if (more.length && !box.querySelector('.related')) box.append(el('section', { class: 'related', 'aria-labelledby': 'related-title' }, [
           el('h2', { id: 'related-title', text: 'More like this' }),
           el('ul', { class: 'grid' }, more.map(function (q) { return card(q, 9); })),
@@ -547,7 +599,8 @@
       }, function () {});
     },
 
-    cart: function () { /* rendered by renderAll once the catalog loads */ },
+    // Rendered by renderAll once the catalog loads.
+    cart: function () { catalogPromise.then(function () { trackCart('view_cart'); }, function () {}); },
 
     thanks: function () {
       var box = document.getElementById('thanks');
@@ -558,6 +611,7 @@
         .then(function (o) {
           box.replaceChildren();
           if (!o.paid) { box.append(el('p', { text: 'Your payment has not completed yet. If you were charged, email customer-support@traderspointleather.com.' })); return; }
+          trackPurchase(id, o);
           writeCart([]);
           var MAIL = 'customer-support@traderspointleather.com';
           // One row per line: the name, its choices (or a designer build's spec) under it, and its price.
@@ -590,6 +644,26 @@
     },
   };
 
+  // One purchase event per order: a reload or a second visit to the thanks page sends nothing.
+  // Test-mode orders (deploy previews read the Stripe sandbox) are never sent, so GA's revenue is real.
+  function trackPurchase(id, o) {
+    var key = 'tpl-ga-purchase-' + id;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
+    if (/^cs_test_/.test(id)) return;
+    catalogPromise.catch(function () {}).then(function () {
+      var items = (o.items || []).map(function (i) {
+        var name = String(i.name || ''), q = i.quantity || 1;
+        var p = catalog && catalog.products.filter(function (x) { return x.name === name; })[0];
+        var it = { item_id: p ? p.slug : /^Initials for /.test(name) ? 'monogram' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+          item_name: name, item_brand: 'Traders Point Leather', price: Math.round(i.total / q) / 100, quantity: q };
+        if (p && p.type) it.item_category = p.type;
+        if (/^Custom wallet/.test(name)) it.item_category = 'wallet';
+        return it;
+      });
+      track('purchase', { transaction_id: id, currency: String(o.currency || 'usd').toUpperCase(), value: (o.total || 0) / 100, shipping: 0, items: items });
+    });
+  }
+
   // Header menu (phones), the same as the home page's.
   function wireMenu() {
     var btn = document.querySelector('.nav-toggle'), nav = document.getElementById('site-nav');
@@ -614,6 +688,7 @@
       // On the cart page the page itself is the cart.
       if (document.getElementById('cart-page')) return;
       openDrawer();
+      trackCart('view_cart');
     });
     renderAll();
     var page = pages[document.body.dataset.page];
