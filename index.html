@@ -1408,7 +1408,7 @@ body::after {
         });
         if (!box._manual) {
           // Ask once more now the player can hear us, in case its own autoplay fired too early.
-          if (box._inView && !/vtestblock/.test(location.search)) send(frameOf(box), 'play'); // TEMP test hook
+          if (box._inView) send(frameOf(box), 'play');
           clearTimeout(box._blockCheck);
           box._blockCheck = setTimeout(function () { if (!box._started) setBlocked(box, true); }, BLOCK_MS);
         }
@@ -1447,7 +1447,7 @@ body::after {
         box._inView = e.isIntersecting;
         if (e.isIntersecting && !frame) {
           frame = document.createElement('iframe');
-          frame.src = BASE + box.dataset.vimeo + (/vtestblock/.test(location.search) ? BG.replace('autoplay=1', 'autoplay=0') : BG); // TEMP test hook
+          frame.src = BASE + box.dataset.vimeo + BG;
           frame.allow = 'autoplay; picture-in-picture';
           frame.title = box.dataset.title;
           frame.setAttribute('frameborder', '0');
