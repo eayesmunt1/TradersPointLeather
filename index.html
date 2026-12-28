@@ -566,36 +566,6 @@ main:focus { outline: none; }
   animation: vidSpin 0.9s linear infinite;
 }
 .vid.loading::after { opacity: 1; visibility: visible; transition: opacity 0.25s 0.15s, visibility 0s 0.15s; }
-/* Where the phone won't autoplay (iPhone Safari), a play button sits on the poster; a tap starts the video. */
-.vid-play {
-  position: absolute;
-  top: 50%; left: 50%;
-  width: 60px; height: 60px;
-  margin: -30px 0 0 -30px;
-  padding: 0;
-  border: 1.5px solid var(--tan);
-  border-radius: 50%;
-  background: rgba(15, 13, 11, 0.55);
-  box-shadow: 0 0 14px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  z-index: 2;
-  display: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.vid-play::before {
-  content: "";
-  position: absolute;
-  top: 50%; left: 50%;
-  margin: -10px 0 0 -6px;
-  border-style: solid;
-  border-width: 10px 0 10px 17px;
-  border-color: transparent transparent transparent var(--cream);
-}
-.vid-play:focus-visible { outline: 2px solid var(--tan-light); outline-offset: 3px; }
-@media (hover: hover) { .vid-play:hover { background: rgba(15, 13, 11, 0.75); } }
-.vid.blocked .vid-play { display: block; }
-/* Last resort: Vimeo's own player, with its own play button, shown in place of the poster. */
-.vid.manual iframe { opacity: 1; }
 @keyframes vidSpin { to { transform: rotate(360deg); } }
 .video-wrapper {
   position: relative;
@@ -1339,18 +1309,12 @@ body::after {
   // A spinner shows while a video in view loads, and again if it stalls. Vimeo's background
   // player sends no clock events, so the page asks it for the current time twice a second:
   // if the time stops moving for a moment the spinner comes back until it moves again.
-  // iPhone Safari loads the player but won't autoplay it, so a video that hasn't started a few
-  // seconds after its player is ready shows a play button on the poster. The tap is passed to
-  // the player with the play request, which Safari accepts. If even that doesn't start it, the
-  // poster gives way to Vimeo's own player and its play button.
+  // Some phones never autoplay (an iPhone in Low Power Mode blocks it), so a video that has
+  // not started after a few seconds drops the spinner and keeps its poster for good.
   (function () {
     var boxes = document.querySelectorAll('.vid');
     if (!boxes.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var POLL_MS = 500, STALL_MS = 1500, GIVE_UP_MS = 10000, BLOCK_MS = 4000, TAP_MS = 4000;
-    var BASE = 'https://player.vimeo.com/video/';
-    var BG = '?background=1&autoplay=1&muted=1&loop=1&controls=0&autopause=0&playsinline=1&title=0&byline=0&portrait=0';
-    var MANUAL = '?autoplay=0&muted=1&loop=1&controls=1&autopause=0&playsinline=1&title=0&byline=0&portrait=0';
-    function frameOf(box) { return box.querySelector('iframe'); }
+    var POLL_MS = 500, STALL_MS = 1500, GIVE_UP_MS = 8000;
     function send(frame, method) {
       try { frame.contentWindow.postMessage(JSON.stringify({ method: method }), 'https://player.vimeo.com'); } catch (e) {}
     }
@@ -1358,77 +1322,44 @@ body::after {
       if (on === box.classList.contains('loading')) return;
       clearTimeout(box._giveUp);
       box.classList.toggle('loading', on);
-      if (on) box._giveUp = setTimeout(function () { box.classList.remove('loading'); box._gaveUp = true; }, GIVE_UP_MS);
-    }
-    function setBlocked(box, on) {
-      box.classList.toggle('blocked', on);
-      if (on) setLoading(box, false);
+      if (on) box._giveUp = setTimeout(function () {
+        box.classList.remove('loading');
+        box._gaveUp = true;
+        if (!box._started) box._blocked = true; // never played: autoplay is off here, keep the poster
+      }, GIVE_UP_MS);
     }
     function moved(box) { box._moved = Date.now(); box._gaveUp = false; }
-    // The play button: shown only once autoplay has failed.
-    boxes.forEach(function (box) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'vid-play';
-      btn.setAttribute('aria-label', 'Play video: ' + (box.dataset.title || 'video').replace(/^.*\u2014\s*/, ''));
-      btn.addEventListener('click', function () {
-        var frame = frameOf(box);
-        if (!frame) return;
-        send(frame, 'play'); // inside the tap, so Safari counts it as the visitor's
-        setBlocked(box, false);
-        setLoading(box, true);
-        moved(box);
-        clearTimeout(box._tapCheck);
-        box._tapCheck = setTimeout(function () {
-          if (box._started) return;
-          // Still nothing: hand over to Vimeo's own player and its play button.
-          box._manual = true;
-          box._ready = false;
-          box._t = undefined;
-          setLoading(box, false);
-          box.classList.add('manual');
-          frame.removeAttribute('tabindex');
-          frame.src = BASE + box.dataset.vimeo + MANUAL;
-        }, TAP_MS);
-      });
-      box.append(btn);
-    });
     // Vimeo posts "ready", then the events asked for and the answers to our time checks.
     window.addEventListener('message', function (e) {
       if (e.origin !== 'https://player.vimeo.com') return;
-      var box = [].filter.call(boxes, function (b) { var f = frameOf(b); return f && f.contentWindow === e.source; })[0];
+      var box = [].filter.call(boxes, function (b) { var f = b.querySelector('iframe'); return f && f.contentWindow === e.source; })[0];
       if (!box) return;
       var d = e.data;
       try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
       if (d.event === 'ready') {
         box._ready = true;
         moved(box);
+        // Ask once more now the player can hear us, in case its own autoplay fired too early.
+        if (box._inView) send(box.querySelector('iframe'), 'play');
         ['play', 'timeupdate', 'bufferstart', 'bufferend', 'error'].forEach(function (n) {
           e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), e.origin);
         });
-        if (!box._manual) {
-          // Ask once more now the player can hear us, in case its own autoplay fired too early.
-          if (box._inView) send(frameOf(box), 'play');
-          clearTimeout(box._blockCheck);
-          box._blockCheck = setTimeout(function () { if (!box._started) setBlocked(box, true); }, BLOCK_MS);
-        }
       }
       if (d.event === 'play' || d.event === 'timeupdate') box.classList.add('playing');
-      if (d.event === 'bufferstart' && box._inView && box._started) setLoading(box, true);
+      if (d.event === 'bufferstart' && box._inView) setLoading(box, true);
       if (d.event === 'bufferend') setLoading(box, false);
-      if (d.event === 'error') { setLoading(box, false); }
+      if (d.event === 'error') { box._ready = false; setLoading(box, false); }
       if (d.method === 'getCurrentTime' && typeof d.value === 'number') {
         if (box._t === undefined) {
           box._t = d.value; // first answer: nothing to compare yet
         } else if (d.value !== box._t) {
           box._t = d.value;
           box._started = true;
-          clearTimeout(box._tapCheck);
-          setBlocked(box, false);
+          box._blocked = false;
           moved(box);
           box.classList.add('playing');
           setLoading(box, false);
-        } else if (box._started && Date.now() - box._moved > STALL_MS && !box._gaveUp) {
+        } else if (Date.now() - box._moved > STALL_MS && !box._gaveUp && !box._blocked) {
           setLoading(box, true);
         }
       }
@@ -1437,29 +1368,28 @@ body::after {
     setInterval(function () {
       if (document.hidden) return;
       boxes.forEach(function (b) {
-        var f = frameOf(b);
+        var f = b.querySelector('iframe');
         if (f && b._ready && b._inView) send(f, 'getCurrentTime');
       });
     }, POLL_MS);
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        var box = e.target, frame = frameOf(box);
+        var box = e.target, frame = box.querySelector('iframe');
         box._inView = e.isIntersecting;
         if (e.isIntersecting && !frame) {
           frame = document.createElement('iframe');
-          frame.src = BASE + box.dataset.vimeo + BG;
+          frame.src = 'https://player.vimeo.com/video/' + box.dataset.vimeo +
+            '?background=1&autoplay=1&muted=1&loop=1&controls=0&autopause=0&title=0&byline=0&portrait=0';
           frame.allow = 'autoplay; picture-in-picture';
           frame.title = box.dataset.title;
           frame.setAttribute('frameborder', '0');
           frame.setAttribute('tabindex', '-1');
-          box.insertBefore(frame, box.querySelector('.vid-play'));
+          box.append(frame);
           setLoading(box, true);
-        } else if (frame && !box._manual) {
-          if (e.isIntersecting && (box._started || !box.classList.contains('blocked'))) send(frame, 'play');
-          if (!e.isIntersecting) { send(frame, 'pause'); setLoading(box, false); }
+        } else if (frame) {
+          send(frame, e.isIntersecting ? 'play' : 'pause');
           moved(box);
-        } else if (frame && !e.isIntersecting) {
-          send(frame, 'pause');
+          if (!e.isIntersecting) setLoading(box, false);
         }
       });
     }, { threshold: 0.4 });
