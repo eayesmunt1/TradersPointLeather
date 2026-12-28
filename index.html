@@ -1308,12 +1308,13 @@ body::after {
   // reduced motion keep the poster still.
   // A spinner shows while a video in view loads, and again if it stalls. Vimeo's background
   // player sends no clock events, so the page asks it for the current time twice a second:
-  // if the time stops moving for a moment the spinner comes back until it moves again. It
-  // gives up after a while, so a blocked player leaves the poster, not a ring that spins for ever.
+  // if the time stops moving for a moment the spinner comes back until it moves again.
+  // Some phones never autoplay (an iPhone in Low Power Mode blocks it), so a video that has
+  // not started after a few seconds drops the spinner and keeps its poster for good.
   (function () {
     var boxes = document.querySelectorAll('.vid');
     if (!boxes.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var POLL_MS = 500, STALL_MS = 1500, GIVE_UP_MS = 20000;
+    var POLL_MS = 500, STALL_MS = 1500, GIVE_UP_MS = 8000;
     function send(frame, method) {
       try { frame.contentWindow.postMessage(JSON.stringify({ method: method }), 'https://player.vimeo.com'); } catch (e) {}
     }
@@ -1321,7 +1322,11 @@ body::after {
       if (on === box.classList.contains('loading')) return;
       clearTimeout(box._giveUp);
       box.classList.toggle('loading', on);
-      if (on) box._giveUp = setTimeout(function () { box.classList.remove('loading'); box._gaveUp = true; }, GIVE_UP_MS);
+      if (on) box._giveUp = setTimeout(function () {
+        box.classList.remove('loading');
+        box._gaveUp = true;
+        if (!box._started) box._blocked = true; // never played: autoplay is off here, keep the poster
+      }, GIVE_UP_MS);
     }
     function moved(box) { box._moved = Date.now(); box._gaveUp = false; }
     // Vimeo posts "ready", then the events asked for and the answers to our time checks.
@@ -1334,6 +1339,8 @@ body::after {
       if (d.event === 'ready') {
         box._ready = true;
         moved(box);
+        // Ask once more now the player can hear us, in case its own autoplay fired too early.
+        if (box._inView) send(box.querySelector('iframe'), 'play');
         ['play', 'timeupdate', 'bufferstart', 'bufferend', 'error'].forEach(function (n) {
           e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), e.origin);
         });
@@ -1343,12 +1350,16 @@ body::after {
       if (d.event === 'bufferend') setLoading(box, false);
       if (d.event === 'error') { box._ready = false; setLoading(box, false); }
       if (d.method === 'getCurrentTime' && typeof d.value === 'number') {
-        if (d.value !== box._t) {
+        if (box._t === undefined) {
+          box._t = d.value; // first answer: nothing to compare yet
+        } else if (d.value !== box._t) {
           box._t = d.value;
+          box._started = true;
+          box._blocked = false;
           moved(box);
           box.classList.add('playing');
           setLoading(box, false);
-        } else if (Date.now() - box._moved > STALL_MS && !box._gaveUp) {
+        } else if (Date.now() - box._moved > STALL_MS && !box._gaveUp && !box._blocked) {
           setLoading(box, true);
         }
       }
