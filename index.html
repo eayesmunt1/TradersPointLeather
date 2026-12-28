@@ -1338,7 +1338,7 @@ body::after {
       if (!box) return;
       var d = e.data;
       try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
-      if (/vdebug/.test(location.search)) { window._vlog = window._vlog || {}; var k = box.dataset.vimeo.slice(-3) + ':' + (d.event || d.method); window._vlog[k] = (window._vlog[k] || 0) + 1; document.title = JSON.stringify(window._vlog) + ' L' + [].map.call(boxes, function (b) { return b.classList.contains('loading') ? 1 : 0; }).join(''); }
+      if (/vdebug/.test(location.search)) { var c = box._c = box._c || { t: 0, p: 0, s: 0, e: 0 }; var m = { timeupdate: 't', play: 'p', bufferstart: 's', bufferend: 'e' }[d.event]; if (m) c[m]++; document.title = [].map.call(boxes, function (b) { var q = b._c || {}; return b.dataset.vimeo.slice(-2) + ':t' + (q.t || 0) + 'p' + (q.p || 0) + 's' + (q.s || 0) + 'e' + (q.e || 0) + (b.classList.contains('loading') ? 'L' : '') + (b._inView ? 'V' : ''); }).join(' '); }
       if (d.event === 'ready') ['play', 'timeupdate', 'bufferstart', 'bufferend', 'error'].forEach(function (n) {
         e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), e.origin);
       });
