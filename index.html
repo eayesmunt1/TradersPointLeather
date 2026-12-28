@@ -565,6 +565,8 @@ main:focus { outline: none; }
   z-index: 1;
   animation: vidSpin 0.9s linear infinite;
 }
+.vdebug .vid iframe { opacity: 1 !important; } /* TEMP: ?vdebug shows the player even before it reports playing */
+.vlog { position: absolute; left: 4px; top: 4px; z-index: 2; max-width: calc(100% - 8px); padding: 4px 6px; font: 11px/1.3 monospace; color: #fff; background: rgba(0,0,0,0.75); border-radius: 4px; pointer-events: none; white-space: pre-wrap; }
 .vid.loading::after { opacity: 1; visibility: visible; transition: opacity 0.25s 0.15s, visibility 0s 0.15s; }
 @keyframes vidSpin { to { transform: rotate(360deg); } }
 .video-wrapper {
@@ -1315,6 +1317,18 @@ body::after {
     var boxes = document.querySelectorAll('.vid');
     if (!boxes.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var POLL_MS = 500, STALL_MS = 1500, GIVE_UP_MS = 8000;
+    // TEMP: ?vdebug writes what each player reports into a box over the video.
+    var DEBUG = /vdebug/.test(location.search);
+    if (DEBUG) document.documentElement.classList.add('vdebug');
+    function log(box, k, v) {
+      if (!DEBUG) return;
+      var st = box._log = box._log || { iframe: 'no', ready: 'no', play: 0, time: '-', paused: '-', buf: 0, err: '-' };
+      if (k) st[k] = v;
+      var el = box.querySelector('.vlog');
+      if (!el) { el = document.createElement('div'); el.className = 'vlog'; box.append(el); }
+      el.textContent = Object.keys(st).map(function (n) { return n + ': ' + st[n]; }).join('\n') +
+        '\nstate: ' + (box.classList.contains('playing') ? 'shown ' : 'hidden ') + (box.classList.contains('loading') ? 'spin ' : '') + (box._blocked ? 'blocked' : '');
+    }
     function send(frame, method) {
       try { frame.contentWindow.postMessage(JSON.stringify({ method: method }), 'https://player.vimeo.com'); } catch (e) {}
     }
@@ -1336,6 +1350,14 @@ body::after {
       if (!box) return;
       var d = e.data;
       try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+      if (DEBUG) {
+        if (d.event === 'ready') log(box, 'ready', 'yes');
+        if (d.event === 'play') log(box, 'play', (box._log ? box._log.play : 0) + 1);
+        if (d.event === 'bufferstart') log(box, 'buf', (box._log ? box._log.buf : 0) + 1);
+        if (d.event === 'error') log(box, 'err', JSON.stringify(d.data || '').slice(0, 80));
+        if (d.method === 'getCurrentTime') log(box, 'time', d.value);
+        if (d.method === 'getPaused') log(box, 'paused', d.value);
+      }
       if (d.event === 'ready') {
         box._ready = true;
         moved(box);
@@ -1369,7 +1391,7 @@ body::after {
       if (document.hidden) return;
       boxes.forEach(function (b) {
         var f = b.querySelector('iframe');
-        if (f && b._ready && b._inView) send(f, 'getCurrentTime');
+        if (f && b._ready && b._inView) { send(f, 'getCurrentTime'); if (DEBUG) { send(f, 'getPaused'); log(b); } }
       });
     }, POLL_MS);
     var io = new IntersectionObserver(function (entries) {
@@ -1386,6 +1408,7 @@ body::after {
           frame.setAttribute('tabindex', '-1');
           box.append(frame);
           setLoading(box, true);
+          log(box, 'iframe', 'yes');
         } else if (frame) {
           send(frame, e.isIntersecting ? 'play' : 'pause');
           moved(box);
