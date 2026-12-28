@@ -1331,7 +1331,6 @@ body::after {
       if (!box) return;
       var d = e.data;
       try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
-      if (/vdebug/.test(location.search)) { var c = box._c = box._c || { g: 0, p: 0, s: 0, e: 0 }; var m = { play: 'p', bufferstart: 's', bufferend: 'e' }[d.event] || (d.method === 'getCurrentTime' ? 'g' : ''); if (m) c[m]++; document.title = [].map.call(boxes, function (b) { var q = b._c || {}; return b.dataset.vimeo.slice(-3) + ':g' + (q.g || 0) + 'p' + (q.p || 0) + 's' + (q.s || 0) + 'e' + (q.e || 0) + (b.classList.contains('loading') ? 'L' : '') + (b._inView ? 'V' : ''); }).join(' '); }
       if (d.event === 'ready') {
         box._ready = true;
         moved(box);
