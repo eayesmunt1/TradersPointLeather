@@ -547,6 +547,26 @@ main:focus { outline: none; }
 /* The poster stays in view until Vimeo says the video is playing, so a slow or blocked player is never a black box. */
 .vid iframe { opacity: 0; transition: opacity 0.4s; }
 .vid.playing iframe { opacity: 1; }
+/* A thin tan ring over the poster or the paused frame while a video loads, and again if it stalls to buffer. */
+.vid::after {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 34px; height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 240, 234, 0.22);
+  border-top-color: var(--tan);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+  pointer-events: none;
+  z-index: 1;
+  animation: vidSpin 0.9s linear infinite;
+}
+.vid.loading::after { opacity: 1; visibility: visible; transition: opacity 0.25s 0.15s, visibility 0s 0.15s; }
+@keyframes vidSpin { to { transform: rotate(360deg); } }
 .video-wrapper {
   position: relative;
   width: 100%;
@@ -1286,12 +1306,31 @@ body::after {
   // Videos: muted, looped, no controls. Each one starts when it scrolls into view
   // and pauses when it leaves; until then the poster shows. Visitors who ask for
   // reduced motion keep the poster still.
+  // A spinner shows while a video in view loads, and again if it stalls: when Vimeo says it is
+  // buffering, or when its clock stops moving for a moment. It gives up after a while so a
+  // blocked player leaves the poster, not a ring that spins for ever.
   (function () {
     var boxes = document.querySelectorAll('.vid');
     if (!boxes.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var STALL_MS = 1500, GIVE_UP_MS = 20000;
     function send(frame, method) {
       try { frame.contentWindow.postMessage(JSON.stringify({ method: method }), 'https://player.vimeo.com'); } catch (e) {}
     }
+    function setLoading(box, on) {
+      clearTimeout(box._giveUp);
+      box.classList.toggle('loading', on);
+      if (on) box._giveUp = setTimeout(function () { box.classList.remove('loading'); }, GIVE_UP_MS);
+    }
+    // Each tick of the clock pushes the stall check back; if the ticks stop while the video
+    // should be playing, the spinner comes back until they start again.
+    function watch(box) {
+      clearTimeout(box._stall);
+      if (!box._inView) return;
+      box._stall = setTimeout(function () {
+        if (box._inView && !document.hidden) setLoading(box, true);
+      }, STALL_MS);
+    }
+    function stop(box) { clearTimeout(box._stall); setLoading(box, false); }
     // Vimeo posts "ready", then the events asked for; the first sign of playback uncovers the player.
     window.addEventListener('message', function (e) {
       if (e.origin !== 'https://player.vimeo.com') return;
@@ -1299,14 +1338,18 @@ body::after {
       if (!box) return;
       var d = e.data;
       try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
-      if (d.event === 'ready') ['play', 'timeupdate'].forEach(function (n) {
+      if (d.event === 'ready') ['play', 'timeupdate', 'bufferstart', 'bufferend', 'error'].forEach(function (n) {
         e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), e.origin);
       });
       if (d.event === 'play' || d.event === 'timeupdate') box.classList.add('playing');
+      if (d.event === 'timeupdate' || d.event === 'bufferend') { setLoading(box, false); watch(box); }
+      if (d.event === 'bufferstart' && box._inView) setLoading(box, true);
+      if (d.event === 'error') stop(box);
     });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var box = e.target, frame = box.querySelector('iframe');
+        box._inView = e.isIntersecting;
         if (e.isIntersecting && !frame) {
           frame = document.createElement('iframe');
           frame.src = 'https://player.vimeo.com/video/' + box.dataset.vimeo +
@@ -1316,12 +1359,18 @@ body::after {
           frame.setAttribute('frameborder', '0');
           frame.setAttribute('tabindex', '-1');
           box.append(frame);
+          setLoading(box, true);
         } else if (frame) {
           send(frame, e.isIntersecting ? 'play' : 'pause');
+          if (e.isIntersecting) watch(box); else stop(box);
         }
       });
     }, { threshold: 0.4 });
     boxes.forEach(function (b) { io.observe(b); });
+    // A tab in the background stops the clock; start the stall check fresh on return.
+    document.addEventListener('visibilitychange', function () {
+      boxes.forEach(function (b) { if (document.hidden) clearTimeout(b._stall); else watch(b); });
+    });
   })();
 
   // Reviews: render only the entries that have text
