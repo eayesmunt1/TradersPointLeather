@@ -7,6 +7,17 @@ const clean = (v, n = 40) => String(v ?? "").replace(/[\r\n]+/g, " ").trim().sli
 // The designer's styles and their price. Money is decided here, never read from the request.
 const DESIGNER = { classic: { name: "Classic Bifold", amount: 15500 }, vertical: { name: "Vertical Bifold", amount: 14500 } };
 
+// Products named by a valid coupon that is limited to certain products. If Stripe can't be read,
+// checkout goes on as before and such a code just won't apply.
+async function discountableProducts() {
+  try {
+    const res = await stripe("GET", "/coupons", { limit: 100, expand: ["data.applies_to"] });
+    return new Set((res.data || []).filter((c) => c.valid).flatMap((c) => c.applies_to?.products || []));
+  } catch {
+    return new Set();
+  }
+}
+
 // Builds a Stripe Checkout Session from {slug, qty, options, initials} entries.
 // Prices are looked up here from Stripe; nothing about money is read from the request.
 export async function handler(event) {
@@ -51,6 +62,7 @@ export async function handler(event) {
   } catch {
     return reply(502, { error: "The shop is unavailable right now. Please try again." });
   }
+  const discountable = await discountableProducts();
 
   const lineItems = [];
   const metadata = {};
@@ -123,11 +135,17 @@ export async function handler(event) {
       price_data: {
         currency: product.currency,
         unit_amount: product.amount,
-        product_data: {
-          name: product.name,
-          ...(description ? { description } : {}),
-          ...(product.images[0] ? { images: [product.images[0]] } : {}),
-        },
+        // A coupon limited to certain products only matches a line that points at that Stripe product,
+        // so those lines name it. Every other line keeps its own name and choices, as before.
+        ...(discountable.has(product.productId)
+          ? { product: product.productId }
+          : {
+              product_data: {
+                name: product.name,
+                ...(description ? { description } : {}),
+                ...(product.images[0] ? { images: [product.images[0]] } : {}),
+              },
+            }),
       },
     });
     if (initials) {
@@ -183,6 +201,8 @@ export async function handler(event) {
       mode: "payment",
       line_items: lineItems,
       metadata,
+      // Shows Stripe's "Add promotion code" box. Codes are made in the Stripe dashboard.
+      allow_promotion_codes: true,
       shipping_address_collection: { allowed_countries: ["US"] },
       shipping_options: [
         {
