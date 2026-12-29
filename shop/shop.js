@@ -662,8 +662,10 @@
     catalogPromise.catch(function () {}).then(function () {
       var items = (o.items || []).map(function (i) {
         var name = String(i.name || ''), q = i.quantity || 1;
+        // An initials line names the letters ("Initials for X: KRB"); GA only ever gets "Initials".
+        if (/^Initials for /.test(name)) name = 'Initials';
         var p = catalog && catalog.products.filter(function (x) { return x.name === name; })[0];
-        var it = { item_id: p ? p.slug : /^Initials for /.test(name) ? 'monogram' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+        var it = { item_id: p ? p.slug : name === 'Initials' ? 'monogram' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
           item_name: name, item_brand: 'Traders Point Leather', price: Math.round(i.total / q) / 100, quantity: q };
         if (p && p.type) it.item_category = p.type;
         if (/^Custom wallet/.test(name)) it.item_category = 'wallet';
