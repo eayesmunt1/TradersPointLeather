@@ -155,7 +155,10 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
 .product .price { font-size: 1.3rem; margin: 0.5rem 0 1.25rem; }
 .product .desc { color: var(--text-muted); line-height: 1.8; margin-bottom: 1.5rem; white-space: pre-line; }
 /* The buy block comes straight after the price; the description, specs and leather note follow it. */
-.product .terms { margin-bottom: 1.75rem; }
+.product .terms { margin-bottom: 0.75rem; }
+.warranty-line { margin: 0 0 1.75rem; font-size: 0.9rem; line-height: 1.7; color: var(--text-muted); }
+.warranty-line strong { color: var(--cream); font-weight: 500; }
+.warranty-line a { color: var(--tan); }
 .specs { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1.25rem; margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; }
 .specs dt { color: var(--text-muted); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 0.15rem; }
 .specs dd { margin: 0; color: var(--cream); }
