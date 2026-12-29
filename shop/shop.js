@@ -248,6 +248,14 @@
     ])]);
   }
 
+  // Wallets are listed grouped by model, in the owner's order (Dec 29): CygnusV3, then CygnetV3, SparrowV2,
+  // JonasV3, any other model, and the GV1 and SiahV2 card holders last. Keep in step with modelRank() in product-html.js.
+  var MODEL_ORDER = [/^Cygnus/i, /^Cygnet/i, /^Sparrow/i, /^Jonas/i, null, /^GV1\b/i, /^Siah/i];
+  function modelRank(p) {
+    for (var i = 0; i < MODEL_ORDER.length; i++) if (MODEL_ORDER[i] && MODEL_ORDER[i].test(p.name || '')) return i;
+    return MODEL_ORDER.indexOf(null);
+  }
+
   // Keep in step with similarTo() in product-html.js, which renders the same section on the server.
   // Up to three pieces like this one, to buy now: the same model first, then the same kind (bifold, vertical
   // wallet), then the same leather, then the rest of its shop page. Ties keep the catalog's order.
@@ -559,9 +567,10 @@
         var all = c.products.filter(function (p) { return p.slug !== 'monogram'; });
         box.replaceChildren();
         if (cat) {
-          // Pieces that can be bought come first; ones that are out of stock follow. Otherwise the catalog's order.
+          // Grouped by model (see modelRank); within a model, pieces that can be bought come first, then
+          // ones that are out of stock. Otherwise the catalog's order.
           var items = all.filter(cat.has).map(function (p, i) { return { p: p, i: i }; })
-            .sort(function (a, b) { return (a.p.soldOut - b.p.soldOut) || (a.i - b.i); })
+            .sort(function (a, b) { return (modelRank(a.p) - modelRank(b.p)) || (a.p.soldOut - b.p.soldOut) || (a.i - b.i); })
             .map(function (x) { return x.p; });
           if (!items.length) { box.append(el('p', { class: 'muted', text: cat.empty })); return; }
           box.append(el('ul', { class: 'grid' }, items.map(function (p, i) { return card(p, i); })));

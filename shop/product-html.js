@@ -287,6 +287,13 @@ export function cardHtml(p, i, photos) {
     badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge">${esc(b)}</span>`).join("")}</div>` : ""
   }<div class="card-body"><h2>${esc(nm.title)}</h2>${nm.sub ? `<div class="leather">${esc(nm.sub)}</div>` : ""}${nm.kind ? `<div class="kind">${esc(nm.kind)}</div>` : ""}<div class="price">${money(p.amount)}</div></div></a></li>`;
 }
+// Wallets are listed grouped by model, in the owner's order (Dec 29): CygnusV3, then CygnetV3, SparrowV2,
+// JonasV3, any other model, and the GV1 and SiahV2 card holders last. Keep in step with modelRank() in shop.js.
+const MODEL_ORDER = [/^Cygnus/i, /^Cygnet/i, /^Sparrow/i, /^Jonas/i, null, /^GV1\b/i, /^Siah/i];
+export function modelRank(p) {
+  const i = MODEL_ORDER.findIndex((re) => re && re.test(p.name || ""));
+  return i === -1 ? MODEL_ORDER.indexOf(null) : i;
+}
 // The page's heading, lede, tabs and grid. products: the catalog's products in its order.
 export function shopPageHtml(slug, products, manifest = {}) {
   const page = SHOP_PAGES.find((c) => c.slug === slug);
@@ -295,7 +302,8 @@ export function shopPageHtml(slug, products, manifest = {}) {
     .filter((p) => p.slug !== "monogram")
     .map((p, i) => ({ p, i, ph: photosFor(p, manifest) }))
     .filter((x) => page.has(x.p, x.ph))
-    .sort((a, b) => (a.p.soldOut - b.p.soldOut) || (a.i - b.i));
+    // Grouped by model; within a model, pieces to buy now come first, then the catalog's order.
+    .sort((a, b) => (modelRank(a.p) - modelRank(b.p)) || (a.p.soldOut - b.p.soldOut) || (a.i - b.i));
   const tabs = SHOP_PAGES.map((c) => `<a href="/shop/${c.slug}"${c.slug === slug ? ' aria-current="page"' : ""}>${esc(c.title)}</a>`).join("");
   const grid = items.length ? `<ul class="grid">${items.map((x, i) => cardHtml(x.p, i, x.ph)).join("")}</ul>` : `<p class="muted">Nothing here right now.</p>`;
   return { title: page.title, lede: page.lede, tabs, grid };
