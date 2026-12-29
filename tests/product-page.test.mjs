@@ -122,3 +122,23 @@ test("a product heading says what the piece is, and keeps the model's V3 or V2",
   assert.equal(displayName({ name: "SiahV2 in Horween Cavalier - Card Sleeve", type: "wallet" }), "SiahV2 in Horween Cavalier - Card Sleeve");
   assert.equal(displayName({ name: "Newbury Latigo Burgundy No.3 Belt", type: "belt" }), "Newbury Latigo Burgundy No.3 Belt");
 });
+
+test("the Wallets page groups wallets by model: CygnusV3, CygnetV3, SparrowV2, JonasV3, then GV1 and SiahV2", async () => {
+  const { shopPageHtml, modelRank } = await import("../shop/product-html.js");
+  const w = (slug, name, extra = {}) => ({ slug, name, type: "wallet", section: "made", soldOut: false, outOfStock: false, images: [`https://img.test/${slug}.jpg`], ...extra });
+  const products = [
+    w("siah", "SiahV2 in Horween Cavalier"),
+    w("sparrow-a", "SparrowV2 in Horween Cavalier - Ink Blue"),
+    w("gv1", "GV1 in Buttero"),
+    w("cygnus-a", "CygnusV3 in Shell Cordovan - Turquoise"),
+    w("jonas", "JonasV3 in Badalassi Minerva"),
+    w("cygnet", "CygnetV3 in Horween Dublin"),
+    w("cygnus-out", "CygnusV3 in Shell Cordovan - Tannery Stamp", { soldOut: true, outOfStock: true }),
+    w("sparrow-b", "SparrowV2 in Horween Balmoral - Whiskey"),
+    w("cygnus-b", "CygnusV3 in Shell Cordovan - Ocean Blue"),
+  ];
+  const { grid } = shopPageHtml("wallets", products);
+  const order = [...grid.matchAll(/href="\/shop\/([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ["cygnus-a", "cygnus-b", "cygnus-out", "cygnet", "sparrow-a", "sparrow-b", "jonas", "gv1", "siah"]);
+  assert.ok(modelRank({ name: "Belt" }) < modelRank({ name: "GV1 in Buttero" }));
+});
