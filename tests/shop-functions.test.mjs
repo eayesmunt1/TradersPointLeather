@@ -85,7 +85,7 @@ test("a designer classic is one $155 line plus a $10 initials line, priced on th
   assert.match(s["line_items[0][price_data][product_data][name]"], /Custom wallet/);
   assert.match(s["line_items[0][price_data][product_data][description]"], /Exterior: Newbury Cognac/);
   assert.equal(s["line_items[1][price_data][unit_amount]"], "1000");
-  assert.equal(s["line_items[1][price_data][product_data][name]"], "Initials for custom wallet");
+  assert.equal(s["line_items[1][price_data][product_data][name]"], "Initials for custom wallet: ABC");
   assert.match(s["metadata[item_1]"], /^designer-classic x1/);
   assert.equal(s["managed_payments[enabled]"], "false");
   stubStripe();
@@ -94,11 +94,23 @@ test("a designer classic is one $155 line plus a $10 initials line, priced on th
   }
 });
 
-test("an initials line is named Initials, not Monogram", async () => {
+test("an initials line is named Initials, not Monogram, and shows the letters", async () => {
   stubStripe();
   await order([{ slug: "cygnet", qty: 1, initials: "ey", options: {} }]);
-  assert.equal(session()["line_items[1][price_data][product_data][name]"], "Initials for CygnetV2 Cavalier");
+  assert.equal(session()["line_items[1][price_data][product_data][name]"], "Initials for CygnetV2 Cavalier: EY");
   assert.equal(session()["line_items[1][price_data][product_data][description]"], undefined);
+});
+
+test("the payment itself carries the order lines, so the Dashboard payment page shows the initials", async () => {
+  stubStripe();
+  await order([{ slug: "cygnet", qty: 1, initials: "krb", options: {} }, { slug: "plum", qty: 2, options: {} }]);
+  const s = session();
+  assert.equal(s["payment_intent_data[description]"], "CygnetV2 Cavalier (Color: Whiskey · Thread: Cream · Initials: KRB); CygnetV2 Plum x2");
+  assert.equal(s["payment_intent_data[metadata][item_1]"], s["metadata[item_1]"]);
+  assert.match(s["payment_intent_data[metadata][item_1]"], /Initials: KRB/);
+  assert.equal(s["payment_intent_data[metadata][item_2]"], "plum x2");
+  // No product-pointing line here, so nothing extra under the Pay button.
+  assert.equal(s["custom_text[after_submit][message]"], undefined);
 });
 
 test("a sold-out piece is refused", async () => {
@@ -460,6 +472,9 @@ test("checkout shows the code box, and a line a product-limited coupon names poi
   assert.equal(s["line_items[1][price_data][product_data][name]"], "CygnetV2 Plum");
   // The owner still gets the build in the metadata.
   assert.match(s.item_1 ?? s["metadata[item_1]"], /^cygnet x1 \| Color: Whiskey/);
+  // The product-pointing line shows no choices of its own, so the buyer sees them under Pay.
+  assert.equal(s["custom_text[after_submit][message]"], "Your choices: CygnetV2 Cavalier: Color: Whiskey · Thread: Cream");
+  assert.match(s["custom_text[submit][message]"], /terms and returns policy/);
 });
 
 test("checkout still works when coupons can't be read", async () => {
