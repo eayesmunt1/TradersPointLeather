@@ -126,6 +126,8 @@ const FALLBACK = "var s=this.parentNode.querySelector('source');if(s){s.remove()
 
 // Every order comes gift-ready at no extra cost (owner, Dec 26). Under the buy button, with the pouch photo
 // as a small landscape thumbnail, shown whole. The cart (shop.js) and /shipping carry the same news.
+// The lifetime warranty (owner, Dec 29). Full terms in the Lifetime warranty section of /returns.
+export const WARRANTY_LINE = `<p class="warranty-line"><strong>Lifetime warranty.</strong> If the stitching or workmanship ever fails, I repair it, or replace it if it can't be repaired. <a href="/returns#warranty">Warranty terms</a></p>`;
 export const GIFT_LINE = `<p class="gift-line"><picture><source type="image/webp" srcset="/img/gift/pouch-240.webp"><img onerror="${FALLBACK}" src="/img/gift/pouch-240.jpg" alt="A cream cotton drawstring pouch printed with the Traders Point Leather logo" width="60" height="40" loading="lazy" decoding="async"></picture><span><strong>Arrives gift-ready.</strong> Every order, at no extra cost. <a href="/shipping#packing">How it's packed</a></span></p>`;
 
 // photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
@@ -195,6 +197,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ${GIFT_LINE}`
     }
     <p class="terms">${esc(shipLine()).replace("14-day returns", '<a href="/returns">14-day returns</a>')}</p>
+    ${WARRANTY_LINE}
     ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
     <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
