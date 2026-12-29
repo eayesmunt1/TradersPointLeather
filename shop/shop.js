@@ -557,9 +557,9 @@
         .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(function (o) {
           box.replaceChildren();
-          if (!o.paid) { box.append(el('p', { text: 'Your payment has not completed yet. If you were charged, email customer-support@traderspointleather.com.' })); return; }
+          if (!o.paid) { box.append(el('p', { text: 'Your payment has not completed yet. If you were charged, email cs@traderspointleather.com.' })); return; }
           writeCart([]);
-          var MAIL = 'customer-support@traderspointleather.com';
+          var MAIL = 'cs@traderspointleather.com';
           // One row per line: the name, its choices (or a designer build's spec) under it, and its price.
           var ul = el('ul', { class: 'order-lines' });
           o.items.forEach(function (i) {
