@@ -2,7 +2,7 @@
 // so the page works without JavaScript, and by shop.js when it has to render in the browser.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const money = (cents) => "$" + (cents / 100).toFixed(2).replace(/\.00$/, "");
-export const CONTACT = "customer-support@traderspointleather.com";
+export const CONTACT = "cs@traderspointleather.com";
 // What a sold Ready to Ship piece asks the owner for. Crisp opens with it typed in, for the buyer to send;
 // without Crisp the button is a mailto link carrying the same text.
 export const mtoMessage = (p) => `I'd like a ${p.name} made for me. It shows as sold.`;
