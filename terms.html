@@ -92,6 +92,16 @@
 <p><a href="mailto:customer-support@traderspointleather.com">customer-support@traderspointleather.com</a></p>
 </main>
 <footer class="site-footer">
+  <form class="kit-signup" action="https://app.kit.com/forms/9379679/subscriptions" method="post" aria-labelledby="signup-title">
+    <p class="signup-title" id="signup-title">Subscribe</p>
+    <p class="signup-text">Stay up to date on new releases. We keep them few and far between.</p>
+    <div class="signup-row">
+      <label class="signup-label" for="signup-email">Email address</label>
+      <input id="signup-email" type="email" name="email_address" autocomplete="email" placeholder="Email address" required>
+      <button type="submit">Subscribe</button>
+    </div>
+    <p class="signup-status" role="status" aria-live="polite"></p>
+  </form>
   <img src="/img/logo/logo-200.png" srcset="/img/logo/logo-200.png 2x, /img/logo/logo-300.png 3x" alt="Traders Point Leather" width="100" height="100" loading="lazy">
   <div class="footer-brand">Traders Point Leather</div>
   <div class="footer-loc">Handcrafted in Traders Point, Indiana</div>
@@ -140,5 +150,6 @@ document.addEventListener('click', function (e) {
   }, 0); });
 });
 </script>
+<script src="/signup.js" defer></script>
 </body>
 </html>
