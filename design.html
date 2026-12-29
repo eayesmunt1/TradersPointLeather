@@ -1821,6 +1821,20 @@ async function buyBuild(btn) {
   buying = true;
   const label = btn.textContent;
   document.querySelectorAll('[data-buy]').forEach((a) => { a.textContent = 'One moment\u2026'; });
+  // GA4 begin_checkout, sent before the request so it is queued well ahead of the redirect to Stripe;
+  // the redirect waits for it to go out, a second at most. Initials are sent as "Initials", never the letters.
+  let sent = false, waiting = null;
+  const m = currentModel(), initials = !!state.monogram;
+  const price = m.price + (initials ? INITIALS_PRICE : 0);
+  const done = () => { if (!sent) { sent = true; if (waiting) waiting(); } };
+  try {
+    gtag('event', 'begin_checkout', {
+      currency: 'USD', value: price, transport_type: 'beacon', event_callback: done,
+      items: [{ item_id: 'designer-' + state.model, item_name: 'Custom wallet \u2014 ' + m.name, item_brand: 'Traders Point Leather',
+        item_category: 'wallet', item_variant: [state.family, initials ? 'Initials' : ''].filter(Boolean).join(' / '), price, quantity: 1 }],
+    });
+  } catch (e) {}
+  setTimeout(done, 1000);
   try {
     const res = await fetch('/api/checkout', {
       method: 'POST',
@@ -1828,7 +1842,11 @@ async function buyBuild(btn) {
       body: JSON.stringify({ build: { model: state.model, spec: buildSpec(), code: buildCode(), initials: state.monogram } }),
     });
     const data = await res.json().catch(() => ({}));
-    if (res.ok && data.url) { window.location.assign(data.url); return; }
+    if (res.ok && data.url) {
+      const go = () => window.location.assign(data.url);
+      if (sent) go(); else waiting = go;
+      return;
+    }
     throw new Error(data.error || 'Could not start checkout.');
   } catch (e) {
     alert(e.message + ' You can use Discuss Your Build to order instead.');
