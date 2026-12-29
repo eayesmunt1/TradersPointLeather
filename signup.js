@@ -21,7 +21,7 @@
       function done() {
         form.classList.add('is-done');
         input.value = '';
-        say('Thanks. Check your email (and junk folder) to confirm.');
+        say('Thanks. Confirm from the email we just sent (check your junk folder), and your 15% off code comes in your welcome email.');
         if (typeof window.gtag === 'function') window.gtag('event', 'sign_up', { method: 'Footer email' });
       }
       fetch(form.action, opts)
