@@ -547,6 +547,26 @@ main:focus { outline: none; }
 /* The poster stays in view until Vimeo says the video is playing, so a slow or blocked player is never a black box. */
 .vid iframe { opacity: 0; transition: opacity 0.4s; }
 .vid.playing iframe { opacity: 1; }
+/* A thin tan ring over the poster or the paused frame while a video loads, and again if it stalls to buffer. */
+.vid::after {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 34px; height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 240, 234, 0.22);
+  border-top-color: var(--tan);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+  pointer-events: none;
+  z-index: 1;
+  animation: vidSpin 0.9s linear infinite;
+}
+.vid.loading::after { opacity: 1; visibility: visible; transition: opacity 0.25s 0.15s, visibility 0s 0.15s; }
+@keyframes vidSpin { to { transform: rotate(360deg); } }
 .video-wrapper {
   position: relative;
   width: 100%;
@@ -1286,27 +1306,76 @@ body::after {
   // Videos: muted, looped, no controls. Each one starts when it scrolls into view
   // and pauses when it leaves; until then the poster shows. Visitors who ask for
   // reduced motion keep the poster still.
+  // A spinner shows while a video in view loads, and again if it stalls. Vimeo's background
+  // player sends no clock events, so the page asks it for the current time twice a second:
+  // if the time stops moving for a moment the spinner comes back until it moves again.
+  // Some phones never autoplay (an iPhone in Low Power Mode blocks it), so a video that has
+  // not started after a few seconds drops the spinner and keeps its poster for good.
   (function () {
     var boxes = document.querySelectorAll('.vid');
     if (!boxes.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var POLL_MS = 500, STALL_MS = 1500, GIVE_UP_MS = 8000;
     function send(frame, method) {
       try { frame.contentWindow.postMessage(JSON.stringify({ method: method }), 'https://player.vimeo.com'); } catch (e) {}
     }
-    // Vimeo posts "ready", then the events asked for; the first sign of playback uncovers the player.
+    function setLoading(box, on) {
+      if (on === box.classList.contains('loading')) return;
+      clearTimeout(box._giveUp);
+      box.classList.toggle('loading', on);
+      if (on) box._giveUp = setTimeout(function () {
+        box.classList.remove('loading');
+        box._gaveUp = true;
+        if (!box._started) box._blocked = true; // never played: autoplay is off here, keep the poster
+      }, GIVE_UP_MS);
+    }
+    function moved(box) { box._moved = Date.now(); box._gaveUp = false; }
+    // Vimeo posts "ready", then the events asked for and the answers to our time checks.
     window.addEventListener('message', function (e) {
       if (e.origin !== 'https://player.vimeo.com') return;
       var box = [].filter.call(boxes, function (b) { var f = b.querySelector('iframe'); return f && f.contentWindow === e.source; })[0];
       if (!box) return;
       var d = e.data;
       try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
-      if (d.event === 'ready') ['play', 'timeupdate'].forEach(function (n) {
-        e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), e.origin);
-      });
+      if (d.event === 'ready') {
+        box._ready = true;
+        moved(box);
+        // Ask once more now the player can hear us, in case its own autoplay fired too early.
+        if (box._inView) send(box.querySelector('iframe'), 'play');
+        ['play', 'timeupdate', 'bufferstart', 'bufferend', 'error'].forEach(function (n) {
+          e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), e.origin);
+        });
+      }
       if (d.event === 'play' || d.event === 'timeupdate') box.classList.add('playing');
+      if (d.event === 'bufferstart' && box._inView) setLoading(box, true);
+      if (d.event === 'bufferend') setLoading(box, false);
+      if (d.event === 'error') { box._ready = false; setLoading(box, false); }
+      if (d.method === 'getCurrentTime' && typeof d.value === 'number') {
+        if (box._t === undefined) {
+          box._t = d.value; // first answer: nothing to compare yet
+        } else if (d.value !== box._t) {
+          box._t = d.value;
+          box._started = true;
+          box._blocked = false;
+          moved(box);
+          box.classList.add('playing');
+          setLoading(box, false);
+        } else if (Date.now() - box._moved > STALL_MS && !box._gaveUp && !box._blocked) {
+          setLoading(box, true);
+        }
+      }
     });
+    // Ask each video in view for its time; a video that isn't in view or isn't ready is left alone.
+    setInterval(function () {
+      if (document.hidden) return;
+      boxes.forEach(function (b) {
+        var f = b.querySelector('iframe');
+        if (f && b._ready && b._inView) send(f, 'getCurrentTime');
+      });
+    }, POLL_MS);
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var box = e.target, frame = box.querySelector('iframe');
+        box._inView = e.isIntersecting;
         if (e.isIntersecting && !frame) {
           frame = document.createElement('iframe');
           frame.src = 'https://player.vimeo.com/video/' + box.dataset.vimeo +
@@ -1316,12 +1385,19 @@ body::after {
           frame.setAttribute('frameborder', '0');
           frame.setAttribute('tabindex', '-1');
           box.append(frame);
+          setLoading(box, true);
         } else if (frame) {
           send(frame, e.isIntersecting ? 'play' : 'pause');
+          moved(box);
+          if (!e.isIntersecting) setLoading(box, false);
         }
       });
     }, { threshold: 0.4 });
     boxes.forEach(function (b) { io.observe(b); });
+    // A tab in the background stops the clock; start the stall check fresh on return.
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) boxes.forEach(moved);
+    });
   })();
 
   // Reviews: render only the entries that have text
