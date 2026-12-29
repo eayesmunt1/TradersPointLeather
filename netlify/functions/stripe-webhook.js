@@ -49,6 +49,7 @@ async function emailOwner(session, items, oversold = "") {
     ...(oversold ? [`OVERSOLD, refund or remake: ${oversold}`, ""] : []),
     `New order ${session.id}`,
     `Total: $${(session.amount_total / 100).toFixed(2)} ${session.currency.toUpperCase()}`,
+    ...(session.total_details?.amount_discount ? [`Discount code: -$${(session.total_details.amount_discount / 100).toFixed(2)}`] : []),
     `Buyer: ${session.customer_details?.name || ""} <${session.customer_details?.email || ""}>`,
     "",
     "Items:",

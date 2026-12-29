@@ -8,6 +8,17 @@ export async function handler(event) {
     const s = await stripe("GET", `/checkout/sessions/${id}`, { expand: ["line_items.data.price.product", "shipping_cost.shipping_rate"] });
     if (s.payment_status !== "paid") return json(200, { paid: false });
     const ship = shippingOf(s);
+    // A line that points at the shop's own Stripe product (so a product-limited code can apply)
+    // carries the product's page text, not the buyer's choices; those are in the session metadata.
+    const chosen = new Map(
+      Object.entries(s.metadata || {})
+        .filter(([k]) => /^item_\d+$/.test(k))
+        .map(([, v]) => { const [head, ...rest] = String(v).split(" | "); return [head.split(" x")[0], rest.join(" | ")]; })
+    );
+    const choicesOf = (l) => {
+      const p = l.price?.product;
+      return p?.metadata?.slug ? chosen.get(p.metadata.slug) || "" : p?.description || "";
+    };
     const addr = ship?.address || {};
     return json(
       200,
@@ -20,11 +31,11 @@ export async function handler(event) {
           name: l.description,
           quantity: l.quantity,
           total: l.amount_total,
-          choices: l.price?.product?.description || "",
+          choices: choicesOf(l),
         })),
         // One readable line per item: the name, then its choices and initials from the product description.
         details: s.line_items.data.map((l) => {
-          const choices = l.price?.product?.description;
+          const choices = choicesOf(l);
           return `${l.description}${l.quantity > 1 ? ` x${l.quantity}` : ""}${choices ? ` \u2014 ${choices}` : ""}`;
         }),
         total: s.amount_total,

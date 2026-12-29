@@ -436,3 +436,36 @@ test("a product page carries its full name in search data, links to similar piec
   const draft = await shopPage({ rawUrl: "https://shop.test/shop/plum?drafts=1" });
   assert.doesNotMatch(draft.body, /class="related"/);
 });
+
+test("checkout shows the code box, and a line a product-limited coupon names points at its product", async () => {
+  calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(url);
+    const method = init.method || "GET";
+    const path = u.pathname.replace("/v1", "");
+    calls.push({ method, path, body: init.body ? Object.fromEntries(new URLSearchParams(init.body)) : {} });
+    const reply = (data) => ({ ok: true, status: 200, json: async () => data });
+    if (path === "/prices") return reply({ data: PRICES });
+    if (path === "/coupons") return reply({ data: [{ id: "c1", valid: true, applies_to: { products: ["prod_cygnet"] } }, { id: "c2", valid: false, applies_to: { products: ["prod_plum"] } }] });
+    if (path === "/checkout/sessions" && method === "POST") return reply({ url: "https://checkout.test/s" });
+    return reply({});
+  };
+  const res = await order([{ slug: "cygnet", qty: 1, options: {} }, { slug: "plum", qty: 1, options: {} }]);
+  assert.equal(res.statusCode, 200);
+  const s = session();
+  assert.equal(s.allow_promotion_codes, "true");
+  assert.equal(s["line_items[0][price_data][product]"], "prod_cygnet");
+  assert.equal(s["line_items[0][price_data][product_data][name]"], undefined);
+  assert.equal(s["line_items[1][price_data][product]"], undefined);
+  assert.equal(s["line_items[1][price_data][product_data][name]"], "CygnetV2 Plum");
+  // The owner still gets the build in the metadata.
+  assert.match(s.item_1 ?? s["metadata[item_1]"], /^cygnet x1 \| Color: Whiskey/);
+});
+
+test("checkout still works when coupons can't be read", async () => {
+  stubStripe({ "GET /coupons": null });
+  globalThis.fetch = ((inner) => async (url, init) => (new URL(url).pathname === "/v1/coupons" ? { ok: false, status: 500, json: async () => ({ error: { message: "down" } }) } : inner(url, init)))(globalThis.fetch);
+  const res = await order([{ slug: "cygnet", qty: 1, options: {} }]);
+  assert.equal(res.statusCode, 200);
+  assert.equal(session()["line_items[0][price_data][product_data][name]"], "CygnetV2 Cavalier");
+});
