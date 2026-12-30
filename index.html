@@ -954,9 +954,12 @@ body::after {
      peek below still fit; its width follows from the photo's 2:3 shape. */
   .hero-main {
     display: grid;
-    /* The text column is wide enough for "Traders Point" on one line at the sizes below. */
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: clamp(2rem, 4vw, 5rem);
+    /* Both columns hug their content and the pair is centred, so on a wide screen the text and the
+       photo sit together in the middle instead of drifting to opposite edges (owner, Dec 29). The
+       text column may shrink on a narrow laptop, where the tagline wraps. */
+    grid-template-columns: minmax(0, max-content) auto;
+    justify-content: center;
+    gap: clamp(2.5rem, 5vw, 6rem);
     align-items: center;
     max-width: 1300px;
   }
@@ -969,9 +972,10 @@ body::after {
   .hero-shop { margin-top: clamp(1.5rem, 4vh, 2.5rem); flex-wrap: wrap; justify-content: flex-start; }
   /* The text column is narrow here; tighter buttons keep the pair clear of the photo. */
   @media (max-width: 1099px) { .hero-shop .btn-shop { padding: 1.1rem 1.1rem; font-size: 0.8rem; letter-spacing: 0.1em; } }
-  .hero-feature { --hero-h: calc(88vh - 16.5rem); margin-top: 0; max-width: none; }
+  .hero-feature { --hero-h: calc(88vh - 14rem); margin-top: 0; max-width: none; width: auto; }
   .hero-feature img {
-    width: min(100%, calc(var(--hero-h) * 2 / 3));
+    width: calc(var(--hero-h) * 2 / 3);
+    max-width: 100%;
     margin: 0 auto;
   }
   /* Under the hero the products peek above the fold; the jump from the cue leaves air above them. */
