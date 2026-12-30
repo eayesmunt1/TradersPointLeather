@@ -37,7 +37,7 @@ async function applyInventory(items) {
 
 async function emailOwner(session, items, oversold = "") {
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.ORDER_EMAIL_TO || "customer-support@traderspointleather.com";
+  const to = process.env.ORDER_EMAIL_TO || "cs@traderspointleather.com";
   const from = process.env.ORDER_EMAIL_FROM;
   if (!key || !from) {
     console.warn("RESEND_API_KEY or ORDER_EMAIL_FROM not set: order email skipped for", session.id);

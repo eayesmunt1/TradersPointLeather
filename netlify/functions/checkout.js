@@ -18,6 +18,20 @@ async function discountableProducts() {
   }
 }
 
+// The buyer's Stripe customer for an email, found or made, so a code limited to first orders (WELCOME15)
+// can check whether that email has paid before. If Stripe can't be read, checkout goes on without one.
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+async function customerFor(email) {
+  try {
+    const found = await stripe("GET", "/customers", { email, limit: 1 });
+    if (found.data?.[0]?.id) return found.data[0].id;
+    const made = await stripe("POST", "/customers", { email });
+    return made.id || null;
+  } catch {
+    return null;
+  }
+}
+
 // Builds a Stripe Checkout Session from {slug, qty, options, initials} entries.
 // Prices are looked up here from Stripe; nothing about money is read from the request.
 export async function handler(event) {
@@ -37,7 +51,7 @@ export async function handler(event) {
             body: `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Checkout</title><body style="font-family:sans-serif;padding:2rem"><p>${String(body.error).replace(/</g, "&lt;")}</p><p><a href="javascript:history.back()">Go back</a></p>`,
           };
 
-  let items, build = null;
+  let items, build = null, email = "";
   try {
     if (isForm) {
       const f = Object.fromEntries(new URLSearchParams(event.isBase64Encoded ? Buffer.from(event.body, "base64").toString() : event.body));
@@ -45,6 +59,7 @@ export async function handler(event) {
     } else {
       const body = JSON.parse(event.body || "{}");
       items = body.items;
+      email = clean(body.email, 254).toLowerCase();
       // The designer posts one custom build instead of cart items.
       if (body.build) { build = body.build; items = []; }
     }
@@ -62,10 +77,15 @@ export async function handler(event) {
   } catch {
     return reply(502, { error: "The shop is unavailable right now. Please try again." });
   }
-  const discountable = await discountableProducts();
+  if (email && !EMAIL.test(email)) return reply(400, { error: "Please check your email address." });
+  const [discountable, customer] = await Promise.all([discountableProducts(), email ? customerFor(email) : null]);
 
   const lineItems = [];
   const metadata = {};
+  // One readable line per piece, for the payment's description in the Stripe Dashboard.
+  const summary = [];
+  // Choices on lines that point at a Stripe product, which Checkout shows without them.
+  const hiddenChoices = [];
   const wanted = new Map(); // slug -> total qty, to catch a split line over-ordering
   const problems = [];
 
@@ -159,12 +179,14 @@ export async function handler(event) {
         price_data: {
           currency: mono.currency,
           unit_amount: mono.amount,
-          product_data: { name: `Initials for ${product.name}` },
+          product_data: { name: `Initials for ${product.name}: ${initials}` },
         },
       });
     }
     // Keyed by line so the webhook knows what to mark sold and the owner what to make.
     metadata[`item_${i + 1}`] = `${slug} x${qty}${description ? ` | ${description}` : ""}`.slice(0, 500);
+    summary.push(`${product.name}${qty > 1 ? ` x${qty}` : ""}${description ? ` (${description})` : ""}`);
+    if (description && discountable.has(product.productId)) hiddenChoices.push(`${product.name}: ${description}`);
   });
 
   if (build) {
@@ -186,9 +208,10 @@ export async function handler(event) {
     if (initials) {
       const mono = catalog.get("monogram");
       if (!mono) problems.push("Initials are unavailable right now.");
-      else lineItems.push({ quantity: 1, price_data: { currency: mono.currency, unit_amount: mono.amount, product_data: { name: "Initials for custom wallet" } } });
+      else lineItems.push({ quantity: 1, price_data: { currency: mono.currency, unit_amount: mono.amount, product_data: { name: `Initials for custom wallet: ${initials}` } } });
     }
     metadata.item_1 = `designer-${build.model} x1 | ${code}${initials ? ` | Initials: ${initials}` : ""}`.slice(0, 500);
+    summary.push(`Custom wallet, ${style.name}${initials ? ` (Initials: ${initials})` : ""}`);
   }
 
   if (problems.length) return reply(400, { error: [...new Set(problems)].join(" ") });
@@ -199,8 +222,14 @@ export async function handler(event) {
   try {
     const session = await stripe("POST", "/checkout/sessions", {
       mode: "payment",
+      // With the buyer's customer set, Checkout fills in their email and a first-order-only code can
+      // tell whether this email has paid before.
+      ...(customer ? { customer } : email ? { customer_email: email } : {}),
       line_items: lineItems,
       metadata,
+      // The payment page in the Stripe Dashboard shows the payment's own description and metadata,
+      // not the session's, so the same lines go there too: what to make, initials included.
+      payment_intent_data: { description: summary.join("; ").slice(0, 1000), metadata },
       // Shows Stripe's "Add promotion code" box. Codes are made in the Stripe dashboard.
       allow_promotion_codes: true,
       shipping_address_collection: { allowed_countries: ["US"] },
@@ -220,7 +249,12 @@ export async function handler(event) {
       cancel_url: build ? `${origin}/shop/wallets` : `${origin}/cart`,
       // Shown above the Pay button. Stripe's own consent checkbox needs the terms URL set in the
       // dashboard (Settings > Public details) first, so the links are given as text here.
-      custom_text: { submit: { message: `By paying you agree to our terms and returns policy: ${origin}/terms and ${origin}/returns. Returns are accepted within 14 days if the piece is undamaged and has no initials.` } },
+      custom_text: {
+        submit: { message: `By paying you agree to our terms and returns policy: ${origin}/terms and ${origin}/returns. Returns are accepted within 14 days if the piece is undamaged and has no initials.` },
+        // A line that points at a Stripe product (so a discount code can match it) shows only the
+        // product's own name, so the buyer's choices for it are spelled out under the Pay button.
+        ...(hiddenChoices.length ? { after_submit: { message: `Your choices: ${hiddenChoices.join("; ")}`.slice(0, 1200) } } : {}),
+      },
       ...(process.env.STRIPE_TAX === "true" ? { automatic_tax: { enabled: true } } : {}),
       // Managed Payments is off for this shop: accounts with it on by default reject our shipping
       // address collection and line items with no product tax code. Set STRIPE_MANAGED_PAYMENTS=true

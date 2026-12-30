@@ -2,7 +2,7 @@
 // so the page works without JavaScript, and by shop.js when it has to render in the browser.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const money = (cents) => "$" + (cents / 100).toFixed(2).replace(/\.00$/, "");
-export const CONTACT = "customer-support@traderspointleather.com";
+export const CONTACT = "cs@traderspointleather.com";
 // What a sold Ready to Ship piece asks the owner for. Crisp opens with it typed in, for the buyer to send;
 // without Crisp the button is a mailto link carrying the same text.
 export const mtoMessage = (p) => `I'd like a ${p.name} made for me. It shows as sold.`;
@@ -126,6 +126,8 @@ const FALLBACK = "var s=this.parentNode.querySelector('source');if(s){s.remove()
 
 // Every order comes gift-ready at no extra cost (owner, Dec 26). Under the buy button, with the pouch photo
 // as a small landscape thumbnail, shown whole. The cart (shop.js) and /shipping carry the same news.
+// The lifetime warranty (owner, Dec 29). Full terms in the Lifetime warranty section of /returns.
+export const WARRANTY_LINE = `<p class="warranty-line"><strong>Lifetime warranty.</strong> If the stitching or workmanship ever fails, I repair it, or replace it if it can't be repaired. <a href="/returns#warranty">Warranty terms</a></p>`;
 export const GIFT_LINE = `<p class="gift-line"><picture><source type="image/webp" srcset="/img/gift/pouch-240.webp"><img onerror="${FALLBACK}" src="/img/gift/pouch-240.jpg" alt="A cream cotton drawstring pouch printed with the Traders Point Leather logo" width="60" height="40" loading="lazy" decoding="async"></picture><span><strong>Arrives gift-ready.</strong> Every order, at no extra cost. <a href="/shipping#packing">How it's packed</a></span></p>`;
 
 // photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
@@ -195,6 +197,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ${GIFT_LINE}`
     }
     <p class="terms">${esc(shipLine()).replace("14-day returns", '<a href="/returns">14-day returns</a>')}</p>
+    ${WARRANTY_LINE}
     ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
     <dl class="specs">${specRows(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${leatherNote(p) ? `<p class="leather-note"><strong>${esc(p.leather)}.</strong> ${esc(leatherNote(p))}</p>` : ""}
@@ -287,6 +290,13 @@ export function cardHtml(p, i, photos) {
     badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge">${esc(b)}</span>`).join("")}</div>` : ""
   }<div class="card-body"><h2>${esc(nm.title)}</h2>${nm.sub ? `<div class="leather">${esc(nm.sub)}</div>` : ""}${nm.kind ? `<div class="kind">${esc(nm.kind)}</div>` : ""}<div class="price">${money(p.amount)}</div></div></a></li>`;
 }
+// Wallets are listed grouped by model, in the owner's order (Dec 29): CygnusV3, then CygnetV3, SparrowV2,
+// JonasV3, any other model, and the GV1 and SiahV2 card holders last. Keep in step with modelRank() in shop.js.
+const MODEL_ORDER = [/^Cygnus/i, /^Cygnet/i, /^Sparrow/i, /^Jonas/i, null, /^GV1\b/i, /^Siah/i];
+export function modelRank(p) {
+  const i = MODEL_ORDER.findIndex((re) => re && re.test(p.name || ""));
+  return i === -1 ? MODEL_ORDER.indexOf(null) : i;
+}
 // The page's heading, lede, tabs and grid. products: the catalog's products in its order.
 export function shopPageHtml(slug, products, manifest = {}) {
   const page = SHOP_PAGES.find((c) => c.slug === slug);
@@ -295,7 +305,8 @@ export function shopPageHtml(slug, products, manifest = {}) {
     .filter((p) => p.slug !== "monogram")
     .map((p, i) => ({ p, i, ph: photosFor(p, manifest) }))
     .filter((x) => page.has(x.p, x.ph))
-    .sort((a, b) => (a.p.soldOut - b.p.soldOut) || (a.i - b.i));
+    // Grouped by model; within a model, pieces to buy now come first, then the catalog's order.
+    .sort((a, b) => (modelRank(a.p) - modelRank(b.p)) || (a.p.soldOut - b.p.soldOut) || (a.i - b.i));
   const tabs = SHOP_PAGES.map((c) => `<a href="/shop/${c.slug}"${c.slug === slug ? ' aria-current="page"' : ""}>${esc(c.title)}</a>`).join("");
   const grid = items.length ? `<ul class="grid">${items.map((x, i) => cardHtml(x.p, i, x.ph)).join("")}</ul>` : `<p class="muted">Nothing here right now.</p>`;
   return { title: page.title, lede: page.lede, tabs, grid };
