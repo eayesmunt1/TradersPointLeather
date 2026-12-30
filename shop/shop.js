@@ -304,6 +304,10 @@
     ]);
   }
 
+  // The email asked for in the cart, kept while the cart redraws. Checkout uses it to find the buyer in
+  // Stripe, so a first-order code like WELCOME15 works once per email. Never sent to analytics.
+  var cartEmail = '';
+
   function lineTotal(i, p) { return (p.amount + (i.initials && catalog.monogram ? catalog.monogram.amount : 0)) * i.qty; }
 
   function renderCartInto(box, onCheckout) {
@@ -355,14 +359,28 @@
     });
     var btn = el('button', { type: 'button', class: 'btn', text: 'Checkout' });
     var err = el('p', { class: 'error', role: 'alert' });
-    btn.addEventListener('click', function () { checkout(btn, err); });
+    var emailId = 'cart-email-' + (box.id || 'drawer');
+    var email = el('input', { id: emailId, type: 'email', name: 'email', autocomplete: 'email', inputmode: 'email', required: '', placeholder: 'you@example.com', 'aria-describedby': emailId + '-hint' });
+    email.value = cartEmail;
+    email.addEventListener('input', function () { cartEmail = email.value.trim(); });
+    email.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+    var emailField = el('div', { class: 'cart-email' }, [
+      el('label', { for: emailId, text: 'Email for your order' }),
+      email,
+      el('p', { class: 'hint', id: emailId + '-hint', text: 'Have a welcome code? It works on your first order with this email.' }),
+    ]);
+    btn.addEventListener('click', function () {
+      cartEmail = email.value.trim();
+      if (!cartEmail || !email.checkValidity()) { err.textContent = 'Please enter your email to check out.'; email.focus(); return; }
+      checkout(btn, err);
+    });
     box.append(ul, el('div', { class: 'cart-summary' }, [
       el('div', { class: 'row subtotal' }, [el('span', { text: 'Subtotal' }), el('span', { text: money(subtotal) })]),
       el('div', { class: 'row muted' }, [el('span', { text: 'Shipping' }), el('span', { text: 'Free' })]),
       giftLine(),
       el('p', { class: 'terms', text: shipText() }),
       el('p', { class: 'cart-policy' }, [el('a', { href: '/shipping', text: 'Shipping' }), document.createTextNode(' \u00b7 '), el('a', { href: '/returns', text: 'Returns' }), document.createTextNode(' \u00b7 '), el('a', { href: '/terms', text: 'Terms' }), document.createTextNode(' \u00b7 '), el('a', { href: '/privacy', text: 'Privacy' })]),
-      btn, err,
+      emailField, btn, err,
     ]));
   }
 
@@ -377,7 +395,7 @@
       var o = i.options || {};
       return { slug: i.slug, qty: i.qty, initials: i.initials || '', options: { color: o.color, thread: o.thread, size: o.size, snap: o.snap, finish: o.finish, sizeText: o.sizeText } };
     });
-    fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items }) })
+    fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items, email: cartEmail }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
         if (res.ok && res.d.url) {

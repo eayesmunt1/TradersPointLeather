@@ -484,3 +484,27 @@ test("checkout still works when coupons can't be read", async () => {
   assert.equal(res.statusCode, 200);
   assert.equal(session()["line_items[0][price_data][product_data][name]"], "CygnetV2 Cavalier");
 });
+
+test("an email from the cart puts the buyer's Stripe customer on the session, so a first-order code can check it", async () => {
+  stubStripe({ "GET /customers": { data: [{ id: "cus_known" }] } });
+  let res = await checkout({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: [{ slug: "plum", qty: 1, options: {} }], email: " Buyer@Example.com " }) });
+  assert.equal(res.statusCode, 200);
+  assert.equal(calls.find((c) => c.path === "/customers").body.email, undefined); // GET: query string, not body
+  assert.equal(session().customer, "cus_known");
+  assert.equal(session().customer_email, undefined);
+  assert.equal(session().allow_promotion_codes, "true");
+
+  // A new email gets a new customer.
+  stubStripe({ "GET /customers": { data: [] }, "POST /customers": { id: "cus_new" } });
+  await checkout({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: [{ slug: "plum", qty: 1, options: {} }], email: "new@example.com" }) });
+  assert.equal(calls.find((c) => c.method === "POST" && c.path === "/customers").body.email, "new@example.com");
+  assert.equal(session().customer, "cus_new");
+
+  // A bad address is refused; no email at all still checks out as before.
+  stubStripe();
+  res = await checkout({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: [{ slug: "plum", qty: 1, options: {} }], email: "not-an-email" }) });
+  assert.equal(res.statusCode, 400);
+  stubStripe();
+  await order([{ slug: "plum", qty: 1, options: {} }]);
+  assert.equal(session().customer, undefined);
+});

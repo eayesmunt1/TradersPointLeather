@@ -18,6 +18,20 @@ async function discountableProducts() {
   }
 }
 
+// The buyer's Stripe customer for an email, found or made, so a code limited to first orders (WELCOME15)
+// can check whether that email has paid before. If Stripe can't be read, checkout goes on without one.
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+async function customerFor(email) {
+  try {
+    const found = await stripe("GET", "/customers", { email, limit: 1 });
+    if (found.data?.[0]?.id) return found.data[0].id;
+    const made = await stripe("POST", "/customers", { email });
+    return made.id || null;
+  } catch {
+    return null;
+  }
+}
+
 // Builds a Stripe Checkout Session from {slug, qty, options, initials} entries.
 // Prices are looked up here from Stripe; nothing about money is read from the request.
 export async function handler(event) {
@@ -37,7 +51,7 @@ export async function handler(event) {
             body: `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Checkout</title><body style="font-family:sans-serif;padding:2rem"><p>${String(body.error).replace(/</g, "&lt;")}</p><p><a href="javascript:history.back()">Go back</a></p>`,
           };
 
-  let items, build = null;
+  let items, build = null, email = "";
   try {
     if (isForm) {
       const f = Object.fromEntries(new URLSearchParams(event.isBase64Encoded ? Buffer.from(event.body, "base64").toString() : event.body));
@@ -45,6 +59,7 @@ export async function handler(event) {
     } else {
       const body = JSON.parse(event.body || "{}");
       items = body.items;
+      email = clean(body.email, 254).toLowerCase();
       // The designer posts one custom build instead of cart items.
       if (body.build) { build = body.build; items = []; }
     }
@@ -62,7 +77,8 @@ export async function handler(event) {
   } catch {
     return reply(502, { error: "The shop is unavailable right now. Please try again." });
   }
-  const discountable = await discountableProducts();
+  if (email && !EMAIL.test(email)) return reply(400, { error: "Please check your email address." });
+  const [discountable, customer] = await Promise.all([discountableProducts(), email ? customerFor(email) : null]);
 
   const lineItems = [];
   const metadata = {};
@@ -206,6 +222,9 @@ export async function handler(event) {
   try {
     const session = await stripe("POST", "/checkout/sessions", {
       mode: "payment",
+      // With the buyer's customer set, Checkout fills in their email and a first-order-only code can
+      // tell whether this email has paid before.
+      ...(customer ? { customer } : email ? { customer_email: email } : {}),
       line_items: lineItems,
       metadata,
       // The payment page in the Stripe Dashboard shows the payment's own description and metadata,

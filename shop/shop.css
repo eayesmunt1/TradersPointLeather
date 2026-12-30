@@ -214,6 +214,11 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
 .cart-summary .subtotal { font-size: 1.1rem; color: var(--white); }
 .cart-summary .terms { margin: 0.75rem 0 1.25rem; }
 .cart-summary .btn { width: 100%; }
+.cart-email { margin: 0 0 1rem; }
+.cart-email label { display: block; font-size: 0.85rem; color: var(--cream); margin-bottom: 0.35rem; }
+.cart-email input { width: 100%; min-height: 44px; padding: 0 0.8rem; font: inherit; font-size: 16px; color: var(--cream); background: var(--bg); border: 1px solid var(--edge); border-radius: 2px; }
+.cart-email input:focus { outline: 2px solid var(--tan); outline-offset: 1px; }
+.cart-email .hint { font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); margin-top: 0.35rem; }
 .cart-empty { color: var(--text-muted); padding: 2rem 0; }
 /* The cart page: the summary beside the lines on a wide screen. Both lists hold most of a screen while the
    catalog loads, so the footer starts below the fold and nothing on screen jumps when it arrives. */
