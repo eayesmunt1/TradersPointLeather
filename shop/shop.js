@@ -38,6 +38,42 @@
   }
   function lineKey(i) { return [i.slug, JSON.stringify(i.options || {}), i.initials || ''].join('|'); }
 
+  /* ── analytics ── */
+  // GA4 ecommerce events. gtag() is defined in each page's head and queues in dataLayer until
+  // gtag.js loads (it loads late, once the page is idle), so an event sent early is not lost.
+  // Initials are sent only as "Initials", never the letters.
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {}
+  }
+  function gaItem(i, p) {
+    var o = i.options || {}, variant = [];
+    ['color', 'thread', 'size', 'snap', 'finish'].forEach(function (k) { if (o[k]) variant.push(o[k]); });
+    if (o.sizeText) variant.push(o.sizeText);
+    if (i.initials) variant.push('Initials');
+    var it = { item_id: i.slug, item_name: p ? p.name : i.slug, item_brand: 'Traders Point Leather',
+      price: p ? lineTotal({ initials: i.initials, qty: 1 }, p) / 100 : 0, quantity: i.qty || 1 };
+    if (p && p.type) it.item_category = p.type;
+    if (variant.length) it.item_variant = variant.join(' / ');
+    return it;
+  }
+  // value: the items' total, in dollars.
+  function ecommerce(lines) {
+    var items = lines.map(function (l) { return gaItem(l, product(l.slug)); }).filter(function (x) { return x.price > 0; });
+    var value = items.reduce(function (n, x) { return n + x.price * x.quantity; }, 0);
+    return { currency: 'USD', value: Math.round(value * 100) / 100, items: items };
+  }
+  function trackCart(name) { if (catalog) track(name, ecommerce(readCart())); }
+  // For an event sent just before leaving the page: done() runs once GA has sent it, or after ms
+  // at most (gtag.js may not be in yet, or blocked).
+  function trackThen(name, params, ms, done) {
+    var called = false;
+    function go() { if (!called) { called = true; done(); } }
+    params.event_callback = go;
+    params.transport_type = 'beacon';
+    track(name, params);
+    setTimeout(go, ms);
+  }
+
   /* ── helpers ── */
   // The same leather swatches the color picker uses, for a cart line (see SWATCHES in product-html.js).
   function swatch(p, color) { return swatchSrc ? swatchSrc(p, color) : ''; }
@@ -122,15 +158,19 @@
   /* ── cart actions ── */
   function add(item) {
     var items = readCart(), k = lineKey(item), found = false;
-    var p = product(item.slug), cap = p ? maxQty(p) : 10;
-    items.forEach(function (i) { if (lineKey(i) === k) { i.qty = Math.min(i.qty + item.qty, cap); found = true; } });
+    var p = product(item.slug), cap = p ? maxQty(p) : 10, added = item.qty;
+    items.forEach(function (i) { if (lineKey(i) === k) { added = Math.min(i.qty + item.qty, cap) - i.qty; i.qty += added; found = true; } });
     if (!found) items.push(item);
+    if (added > 0) track('add_to_cart', ecommerce([Object.assign({}, item, { qty: added })]));
     notice = '';
     writeCart(items);
     openDrawer();
   }
   function setQty(index, qty) {
-    var items = readCart();
+    var items = readCart(), line = items[index];
+    if (!line) return;
+    var diff = Math.max(qty, 0) - line.qty;
+    if (diff) track(diff > 0 ? 'add_to_cart' : 'remove_from_cart', ecommerce([Object.assign({}, line, { qty: Math.abs(diff) })]));
     if (qty < 1) items.splice(index, 1); else items[index].qty = qty;
     notice = '';
     writeCart(items);
@@ -208,6 +248,14 @@
     ])]);
   }
 
+  // Wallets are listed grouped by model, in the owner's order (Dec 29): CygnusV3, then CygnetV3, SparrowV2,
+  // JonasV3, any other model, and the GV1 and SiahV2 card holders last. Keep in step with modelRank() in product-html.js.
+  var MODEL_ORDER = [/^Cygnus/i, /^Cygnet/i, /^Sparrow/i, /^Jonas/i, null, /^GV1\b/i, /^Siah/i];
+  function modelRank(p) {
+    for (var i = 0; i < MODEL_ORDER.length; i++) if (MODEL_ORDER[i] && MODEL_ORDER[i].test(p.name || '')) return i;
+    return MODEL_ORDER.indexOf(null);
+  }
+
   // Keep in step with similarTo() in product-html.js, which renders the same section on the server.
   // Up to three pieces like this one, to buy now: the same model first, then the same kind (bifold, vertical
   // wallet), then the same leather, then the rest of its shop page. Ties keep the catalog's order.
@@ -255,6 +303,10 @@
       el('span', {}, [el('strong', { text: 'Arrives gift-ready.' }), document.createTextNode(' Every order, at no extra cost.')]),
     ]);
   }
+
+  // The email asked for in the cart, kept while the cart redraws. Checkout uses it to find the buyer in
+  // Stripe, so a first-order code like WELCOME15 works once per email. Never sent to analytics.
+  var cartEmail = '';
 
   function lineTotal(i, p) { return (p.amount + (i.initials && catalog.monogram ? catalog.monogram.amount : 0)) * i.qty; }
 
@@ -307,28 +359,50 @@
     });
     var btn = el('button', { type: 'button', class: 'btn', text: 'Checkout' });
     var err = el('p', { class: 'error', role: 'alert' });
-    btn.addEventListener('click', function () { checkout(btn, err); });
+    var emailId = 'cart-email-' + (box.id || 'drawer');
+    var email = el('input', { id: emailId, type: 'email', name: 'email', autocomplete: 'email', inputmode: 'email', required: '', placeholder: 'you@example.com', 'aria-describedby': emailId + '-hint' });
+    email.value = cartEmail;
+    email.addEventListener('input', function () { cartEmail = email.value.trim(); });
+    email.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+    var emailField = el('div', { class: 'cart-email' }, [
+      el('label', { for: emailId, text: 'Email for your order' }),
+      email,
+      el('p', { class: 'hint', id: emailId + '-hint', text: 'Have a welcome code? It works on your first order with this email.' }),
+    ]);
+    btn.addEventListener('click', function () {
+      cartEmail = email.value.trim();
+      if (!cartEmail || !email.checkValidity()) { err.textContent = 'Please enter your email to check out.'; email.focus(); return; }
+      checkout(btn, err);
+    });
     box.append(ul, el('div', { class: 'cart-summary' }, [
       el('div', { class: 'row subtotal' }, [el('span', { text: 'Subtotal' }), el('span', { text: money(subtotal) })]),
       el('div', { class: 'row muted' }, [el('span', { text: 'Shipping' }), el('span', { text: 'Free' })]),
       giftLine(),
       el('p', { class: 'terms', text: shipText() }),
       el('p', { class: 'cart-policy' }, [el('a', { href: '/shipping', text: 'Shipping' }), document.createTextNode(' \u00b7 '), el('a', { href: '/returns', text: 'Returns' }), document.createTextNode(' \u00b7 '), el('a', { href: '/terms', text: 'Terms' }), document.createTextNode(' \u00b7 '), el('a', { href: '/privacy', text: 'Privacy' })]),
-      btn, err,
+      emailField, btn, err,
     ]));
   }
 
   function checkout(btn, err) {
     err.textContent = '';
     btn.disabled = true; btn.textContent = 'One moment…';
+    // Sent now, so it is in GA's queue well before the redirect to Stripe; the redirect waits
+    // for it to go out (a second at most).
+    var sent = false, waiting = null;
+    trackThen('begin_checkout', ecommerce(readCart()), 1000, function () { sent = true; if (waiting) waiting(); });
     var items = readCart().map(function (i) {
       var o = i.options || {};
       return { slug: i.slug, qty: i.qty, initials: i.initials || '', options: { color: o.color, thread: o.thread, size: o.size, snap: o.snap, finish: o.finish, sizeText: o.sizeText } };
     });
-    fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items }) })
+    fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items, email: cartEmail }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (res.ok && res.d.url) { window.location.assign(res.d.url); return; }
+        if (res.ok && res.d.url) {
+          var go = function () { window.location.assign(res.d.url); };
+          if (sent) go(); else waiting = go;
+          return;
+        }
         throw new Error(res.d.error || 'Could not start checkout.');
       })
       .catch(function (e) {
@@ -511,9 +585,10 @@
         var all = c.products.filter(function (p) { return p.slug !== 'monogram'; });
         box.replaceChildren();
         if (cat) {
-          // Pieces that can be bought come first; ones that are out of stock follow. Otherwise the catalog's order.
+          // Grouped by model (see modelRank); within a model, pieces that can be bought come first, then
+          // ones that are out of stock. Otherwise the catalog's order.
           var items = all.filter(cat.has).map(function (p, i) { return { p: p, i: i }; })
-            .sort(function (a, b) { return (a.p.soldOut - b.p.soldOut) || (a.i - b.i); })
+            .sort(function (a, b) { return (modelRank(a.p) - modelRank(b.p)) || (a.p.soldOut - b.p.soldOut) || (a.i - b.i); })
             .map(function (x) { return x.p; });
           if (!items.length) { box.append(el('p', { class: 'muted', text: cat.empty })); return; }
           box.append(el('ul', { class: 'grid' }, items.map(function (p, i) { return card(p, i); })));
@@ -540,6 +615,10 @@
       ready.then(function () { return catalogPromise.catch(function () {}); }).then(function () {
         hydrate(box, slug);
         var p = product(slug), more = p ? similar(p) : [];
+        if (p) {
+          var v = { slug: p.slug, qty: 1, options: p.build && p.build.color ? { color: p.build.color } : {} };
+          track('view_item', ecommerce([v]));
+        }
         if (more.length && !box.querySelector('.related')) box.append(el('section', { class: 'related', 'aria-labelledby': 'related-title' }, [
           el('h2', { id: 'related-title', text: 'More like this' }),
           el('ul', { class: 'grid' }, more.map(function (q) { return card(q, 9); })),
@@ -547,7 +626,8 @@
       }, function () {});
     },
 
-    cart: function () { /* rendered by renderAll once the catalog loads */ },
+    // Rendered by renderAll once the catalog loads.
+    cart: function () { catalogPromise.then(function () { trackCart('view_cart'); }, function () {}); },
 
     thanks: function () {
       var box = document.getElementById('thanks');
@@ -557,9 +637,10 @@
         .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(function (o) {
           box.replaceChildren();
-          if (!o.paid) { box.append(el('p', { text: 'Your payment has not completed yet. If you were charged, email customer-support@traderspointleather.com.' })); return; }
+          if (!o.paid) { box.append(el('p', { text: 'Your payment has not completed yet. If you were charged, email cs@traderspointleather.com.' })); return; }
+          trackPurchase(id, o);
           writeCart([]);
-          var MAIL = 'customer-support@traderspointleather.com';
+          var MAIL = 'cs@traderspointleather.com';
           // One row per line: the name, its choices (or a designer build's spec) under it, and its price.
           var ul = el('ul', { class: 'order-lines' });
           o.items.forEach(function (i) {
@@ -590,6 +671,28 @@
     },
   };
 
+  // One purchase event per order: a reload or a second visit to the thanks page sends nothing.
+  // Test-mode orders (deploy previews read the Stripe sandbox) are never sent, so GA's revenue is real.
+  function trackPurchase(id, o) {
+    var key = 'tpl-ga-purchase-' + id;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
+    if (/^cs_test_/.test(id)) return;
+    catalogPromise.catch(function () {}).then(function () {
+      var items = (o.items || []).map(function (i) {
+        var name = String(i.name || ''), q = i.quantity || 1;
+        // An initials line names the letters ("Initials for X: KRB"); GA only ever gets "Initials".
+        if (/^Initials for /.test(name)) name = 'Initials';
+        var p = catalog && catalog.products.filter(function (x) { return x.name === name; })[0];
+        var it = { item_id: p ? p.slug : name === 'Initials' ? 'monogram' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+          item_name: name, item_brand: 'Traders Point Leather', price: Math.round(i.total / q) / 100, quantity: q };
+        if (p && p.type) it.item_category = p.type;
+        if (/^Custom wallet/.test(name)) it.item_category = 'wallet';
+        return it;
+      });
+      track('purchase', { transaction_id: id, currency: String(o.currency || 'usd').toUpperCase(), value: (o.total || 0) / 100, shipping: 0, items: items });
+    });
+  }
+
   // Header menu (phones), the same as the home page's.
   function wireMenu() {
     var btn = document.querySelector('.nav-toggle'), nav = document.getElementById('site-nav');
@@ -614,6 +717,7 @@
       // On the cart page the page itself is the cart.
       if (document.getElementById('cart-page')) return;
       openDrawer();
+      trackCart('view_cart');
     });
     renderAll();
     var page = pages[document.body.dataset.page];
