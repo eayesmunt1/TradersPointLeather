@@ -130,7 +130,16 @@ const FALLBACK = "var s=this.parentNode.querySelector('source');if(s){s.remove()
 export const WARRANTY_LINE = `<p class="warranty-line"><strong>Lifetime warranty.</strong> If the stitching or workmanship ever fails, I repair it, or replace it if it can't be repaired. <a href="/returns#warranty">Warranty terms</a></p>`;
 export const GIFT_LINE = `<p class="gift-line"><picture><source type="image/webp" srcset="/img/gift/pouch-240.webp"><img onerror="${FALLBACK}" src="/img/gift/pouch-240.jpg" alt="A cream cotton drawstring pouch printed with the Traders Point Leather logo" width="60" height="40" loading="lazy" decoding="async"></picture><span><strong>Arrives gift-ready.</strong> Every order, at no extra cost. <a href="/shipping#packing">How it's packed</a></span></p>`;
 
-// photos: [{src, color?, finish?, alt?, landscape?}]. monogram: {amount} or null.
+// A product video (owner, Jan 1): a manifest entry with `video` (the MP4, hosted on the site under img/<slug>/)
+// and `src` (its still frame). Muted, looped, no controls and no play button (owner, Dec 28): shop.js plays it
+// while its slide is in view and pauses it otherwise. preload="none", so a page that is never swiped costs only
+// the still frame. Where a phone blocks autoplay, the still frame stays. Made by scripts/videos/add-video.sh.
+function videoSlide(p, ph) {
+  const label = ph.alt || `${displayName(p)}, video`;
+  return `<figure class="slide video" data-color="${esc(ph.color || "")}"><video muted loop playsinline preload="none" disablepictureinpicture poster="${esc(ph.src)}" aria-label="${esc(label)}"><source src="${esc(ph.video)}" type="video/mp4"></video></figure>`;
+}
+
+// photos: [{src, color?, finish?, alt?, landscape?, video?}]. monogram: {amount} or null.
 export function productHtml(p, { photos: allPhotos = [], monogram = null } = {}) {
   const cap = p.soldOut ? 0 : p.section === "made" ? 1 : p.stock !== null ? Math.min(p.stock, 10) : p.oneOfAKind ? 1 : 10;
   // A page with a pre-built color shows that color's photos when there are any.
@@ -140,7 +149,9 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     ? photos
         .map(
           (ph, i) =>
-            `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}>${photoHtml(ph.src, `<img src="${esc(ph.src)}" alt="${esc(ph.alt || `${displayName(p)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`)}</figure>`
+            ph.video
+              ? videoSlide(p, ph)
+              : `<figure class="slide" data-color="${esc(ph.color || "")}"${ph.finish ? ` data-finish="${esc(ph.finish)}"` : ""}>${photoHtml(ph.src, `<img src="${esc(ph.src)}" alt="${esc(ph.alt || `${displayName(p)}${i ? `, photo ${i + 1} of ${photos.length}` : ""}`)}"${i ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`)}</figure>`
         )
         .join("")
     : `<figure class="slide empty"><span>Photos coming soon</span></figure>`;
@@ -152,7 +163,7 @@ export function productHtml(p, { photos: allPhotos = [], monogram = null } = {})
     <div class="thumbs">${photos
       .map(
         (ph, i) =>
-          `<button type="button" aria-label="Show photo ${i + 1}" aria-current="${i === 0}" data-color="${esc(ph.color || "")}">${photoHtml(ph.src, `<img src="${esc(ph.src)}" alt="" loading="lazy" decoding="async" width="72" height="72">`, true)}</button>`
+          `<button type="button" aria-label="Show ${ph.video ? "the video" : `photo ${i + 1}`}" aria-current="${i === 0}" data-color="${esc(ph.color || "")}"${ph.video ? ' class="is-video"' : ""}>${ph.video ? `<img src="${esc(ph.src)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : photoHtml(ph.src, `<img src="${esc(ph.src)}" alt="" loading="lazy" decoding="async" width="72" height="72">`, true)}</button>`
       )
       .join("")}</div>` : ""}
   </div>`;

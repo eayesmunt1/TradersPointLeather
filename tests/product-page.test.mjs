@@ -142,3 +142,19 @@ test("the Wallets page groups wallets by model: CygnusV3, CygnetV3, SparrowV2, J
   assert.deepEqual(order, ["cygnus-a", "cygnus-b", "cygnus-out", "cygnet", "sparrow-a", "sparrow-b", "jonas", "gv1", "siah"]);
   assert.ok(modelRank({ name: "Belt" }) < modelRank({ name: "GV1 in Buttero" }));
 });
+
+test("a product video sits in the gallery muted, looped, inline, with no controls and its still frame as poster", () => {
+  const p = make({ section: "made", type: "wallet" });
+  const photos = [
+    { src: "/img/x/01.jpg", alt: "Open" },
+    { src: "/img/x/video-poster.jpg", video: "/img/x/video.mp4", alt: "Thing, video" },
+    { src: "/img/x/02.jpg" },
+  ];
+  const html = productHtml(p, { photos });
+  assert.match(html, /<figure class="slide video"[^>]*><video muted loop playsinline preload="none" disablepictureinpicture poster="\/img\/x\/video-poster.jpg" aria-label="Thing, video"><source src="\/img\/x\/video.mp4" type="video\/mp4"><\/video><\/figure>/);
+  assert.doesNotMatch(html, /<video[^>]*\bcontrols\b/);
+  assert.doesNotMatch(html, /autoplay/);
+  // The lead photo stays first.
+  assert.ok(html.indexOf("/img/x/01.jpg") < html.indexOf("video.mp4"));
+  assert.match(html, /aria-label="Show the video"[^>]*class="is-video"/);
+});

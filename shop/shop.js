@@ -512,6 +512,43 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
     });
+    // Product videos: play, muted, while their slide is at least half in view and the tab is open; pause
+    // otherwise. No controls and no play button (owner, Dec 28). A tan ring shows while a video loads or
+    // stalls. Where autoplay is blocked, play() fails quietly and the still frame stays.
+    var vids = [].slice.call(box.querySelectorAll('.slide.video video'));
+    if (vids.length && strip && 'IntersectionObserver' in window) {
+      var seen = new Map();
+      var sync = function (v) {
+        var fig = v.parentNode;
+        if (seen.get(v) && !fig.hidden && !document.hidden) {
+          if (v.preload === 'none') v.preload = 'auto';
+          if (v.paused) {
+            fig.classList.add('loading');
+            var p = v.play();
+            if (p && p.catch) p.catch(function () { fig.classList.remove('loading'); });
+          }
+        } else if (!v.paused) v.pause();
+      };
+      vids.forEach(function (v) {
+        var fig = v.parentNode;
+        v.muted = true; // set as a property too, or some browsers refuse to autoplay
+        v.addEventListener('playing', function () { fig.classList.remove('loading'); });
+        v.addEventListener('waiting', function () { if (!v.paused) fig.classList.add('loading'); });
+        v.addEventListener('pause', function () { fig.classList.remove('loading'); });
+        v.addEventListener('error', function () { fig.classList.remove('loading'); }, true);
+      });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { var v = en.target.querySelector('video'); seen.set(v, en.intersectionRatio >= 0.5); sync(v); });
+      }, { root: strip, threshold: [0, 0.5] });
+      // The strip itself can scroll out of view on a phone, so watch the page too.
+      var page = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (!en.isIntersecting) vids.forEach(function (v) { if (!v.paused) v.pause(); }); else vids.forEach(sync); });
+      });
+      vids.forEach(function (v) { io.observe(v.parentNode); });
+      page.observe(strip);
+      document.addEventListener('visibilitychange', function () { vids.forEach(sync); });
+      box.addEventListener('change', function () { setTimeout(function () { vids.forEach(sync); }, 0); });
+    }
     // Picking a colour names it beside the label, and narrows the photos to that colour when there are any.
     if (form) form.addEventListener('change', function (e) {
       // A buckle finish goes to its first photo; the others stay a swipe away.
